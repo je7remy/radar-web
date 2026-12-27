@@ -10,42 +10,23 @@ import os
 import re
 import shutil
 import sys
-from datetime import date, datetime, timezone
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from . import net
-from .config import ROOT, settings
+from . import core, net
+from .config import ROOT
 from .listing import FILE, format_line, read_list
 from .providers import ProviderError, detect
 
-DEFAULT_RUMBLE = "https://openrss.org/rumble.com/{path}"
-REVIEW_HOUR = 18  # hora local a partir de la cual se recuerda revisar los canales sin feed
 KEEP = 100  # publicaciones por canal
+ZONE = ZoneInfo(os.environ.get("RADAR_TZ") or "America/Santo_Domingo")
 
 
-def readable(provider, channel) -> bool:
-    """Si hay de dónde leer el canal. Rumble y X solo se leen con un feed o un token que haya puesto el usuario."""
-    if provider.key == "youtube" or channel.feed_url:
-        return True
-    if provider.key == "rumble":
-        return settings.rumble_feed_template not in ("", DEFAULT_RUMBLE)
-    return bool(settings.x_bearer_token or settings.x_feed_template)
-
-
-def remind(source: dict, provider, channel, now: datetime) -> dict | None:
-    """Deja un único recordatorio pendiente por canal y devuelve el nuevo, si toca. No afirma que haya novedades."""
-    local = now.astimezone(ZoneInfo(os.environ.get("RADAR_TZ") or "America/Santo_Domingo"))
-    last = source["items"][0]["external_id"].removeprefix("revisar:") if source["items"] else None
-    if not channel.review_days:
-        source["items"] = []
-        return None
-    if last and ((local.date() - date.fromisoformat(last)).days < channel.review_days or local.hour < REVIEW_HOUR):
-        return None
-    stamp = now.isoformat(timespec="seconds")
-    return {"external_id": f"revisar:{local.date()}", "title": f"Toca revisar {channel.name} en {provider.name}",
-            "url": channel.url, "thumbnail": None, "published_at": stamp, "detected_at": stamp, "reminder": True}
+def _kind(entry: dict) -> str:
+    return entry.get("kind") or (core.REVIEW if entry.get("reminder") else core.POST)
 
 
 def build(web: Path, listing: Path = FILE) -> list[dict]:
@@ -58,59 +39,49 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
     sources, news = [], []
     channels, problems = read_list(listing)
 
-    def new_id() -> int:
+    def add(source: dict, provider, kind: str, external_id: str, title: str, url: str, published: str, *,
+            image: str | None = None, history: bool = False) -> None:
+        entry = {"id": data["next_id"], "external_id": external_id, "kind": kind, "title": title, "url": url,
+                 "thumbnail": image, "published_at": published, "detected_at": stamp}
         data["next_id"] += 1
-        return data["next_id"] - 1
+        if history:
+            entry["history"] = True  # ya estaba al agregar el canal: cuenta como completado
+        else:
+            key = f"{provider.key}:{external_id}"
+            news.append(core.payload(kind, platform=provider.name, source=source["name"], title=title, url=url,
+                                     tag=key, id=key, icon=source["avatar"], image=image))
+        source["items"].append(entry)
 
     for provider, channel in channels:
-        source = previous.get((provider.key, channel.external_id)) or {
-            "id": new_id(), "platform": provider.key, "external_id": channel.external_id, "avatar": None,
-            "last_success_at": None, "items": []}
+        source = previous.get((provider.key, channel.external_id))
+        if not source:
+            source = {"id": data["next_id"], "platform": provider.key, "external_id": channel.external_id,
+                      "avatar": None, "last_success_at": None, "items": []}
+            data["next_id"] += 1
         source["avatar"] = channel.avatar_url or source["avatar"]
-        source.update(name=channel.name, url=channel.url, last_check_at=stamp, error=None)
+        source.update(name=channel.name, url=channel.url, error=None, review_days=channel.review_days)
         sources.append(source)
-        source["review_days"] = None if readable(provider, channel) else channel.review_days
-        if source["review_days"] is None:
-            source["items"] = [i for i in source["items"] if not i.get("reminder")]
-        else:
-            if source["items"] and not source["items"][0].get("reminder"):
-                continue  # tuvo feed: se conserva lo leído
-            if entry := remind(source, provider, channel, now):
-                source["items"] = [{"id": new_id(), **entry}]
-                news.append({"title": entry["title"], "body": "Ábrelo para ver si hay algo nuevo.", "url": channel.url,
-                             "id": f"{provider.key}:{entry['external_id']}", "tag": f"{provider.key}:{channel.external_id}"})
-            continue
-        try:
-            result = provider.fetch(SimpleNamespace(
-                external_id=channel.external_id, url=channel.url, feed_url=channel.feed_url,
-                avatar_url=source["avatar"], extra=source.get("extra") or {}, etag=None, last_modified=None))
-        except ProviderError as exc:
-            source["error"] = str(exc)
-            print(f"{channel.name}: {exc}")
-            continue
-        first_read = source["last_success_at"] is None
-        source["last_success_at"] = stamp
-        if result.extra:
-            source["extra"] = result.extra
-        source["avatar"] = source["avatar"] or result.avatar_url
-        known = {i["external_id"] for i in source["items"]}
-        oldest = min((i["published_at"] for i in source["items"]), default=None)
-        for item in result.items:
-            if item.external_id in known:
-                continue
-            known.add(item.external_id)
-            published = min(item.published_at or now, now).isoformat(timespec="seconds")
-            entry = {"id": new_id(), "external_id": item.external_id, "title": item.title, "url": item.url,
-                     "thumbnail": item.thumbnail_url, "published_at": published, "detected_at": stamp}
-            if first_read:
-                entry["history"] = True  # ya estaba al agregar el canal: cuenta como completado
-            source["items"].append(entry)
-            if not first_read and published >= (oldest or ""):
-                news.append({"title": f"Nueva publicación en {provider.name}", "body": f"{channel.name}\n{item.title[:300]}",
-                             "url": item.url, "id": f"{provider.key}:{item.external_id}",
-                             "tag": f"{provider.key}:{item.external_id}", "image": item.thumbnail_url})
+        last = max((i["published_at"] for i in source["items"] if _kind(i) == core.REVIEW), default=None)
+        last_day = datetime.fromisoformat(last).astimezone(ZONE).date() if last else None
+        due = core.reminder_due(last_day, now, ZONE, channel.review_days)
+
+        def mode() -> str:
+            return provider.mode(channel.feed_url, source.get("feed_verified", False))
+
+        # Sin feed conocido solo se prueba una vez, junto con el recordatorio.
+        if mode() != core.REMINDER or due or source.get("mode") is None:
+            _read(source, provider, channel, now, stamp, add, quiet=mode() == core.REMINDER)
+        source["mode"] = mode()
+        if source["mode"] != core.REMINDER:
+            source["items"] = [i for i in source["items"] if _kind(i) != core.REVIEW]
+        elif due or not channel.review_days:
+            source["items"] = [i for i in source["items"] if _kind(i) != core.REVIEW]
+            if due:
+                local = now.astimezone(ZONE).date()
+                add(source, provider, core.REVIEW, f"revisar:{local}", core.reminder_text(channel.name, provider.name),
+                    channel.url, stamp)
         source["items"] = sorted(source["items"], key=lambda i: i["published_at"], reverse=True)[:KEEP]
-        print(f"{channel.name}: {len(source['items'])} publicaciones")
+        print(f"{channel.name} ({provider.name}, {source['mode']}): {source['error'] or 'bien'}")
     for problem in problems:
         print(f"Omitida {problem}")
     if set(previous) != {(s["platform"], s["external_id"]) for s in sources}:
@@ -118,6 +89,31 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
     data.update(sources=sources, generated_at=stamp)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return news
+
+
+def _read(source: dict, provider, channel, now: datetime, stamp: str, add, *, quiet: bool) -> None:
+    """Lee una fuente. `quiet`: es solo una prueba, y que falle no es un error."""
+    source["last_check_at"] = stamp
+    try:
+        result = provider.fetch(SimpleNamespace(
+            external_id=channel.external_id, url=channel.url, feed_url=channel.feed_url, avatar_url=source["avatar"],
+            extra=source.get("extra") or {}, etag=None, last_modified=None))
+    except ProviderError as exc:
+        source["error"] = None if quiet else str(exc)
+        return
+    first_read, source["last_success_at"] = source["last_success_at"] is None, stamp
+    source["feed_verified"] = source.get("feed_verified", False) or result.method == "feed"
+    if result.extra:
+        source["extra"] = result.extra
+    source["avatar"] = source["avatar"] or result.avatar_url
+    known = {i["external_id"]: i for i in source["items"] if _kind(i) == core.POST}
+    for item in result.items:
+        if old := known.get(item.external_id):
+            old.update(title=item.title or old["title"], thumbnail=item.thumbnail_url or old["thumbnail"])
+    oldest = min((datetime.fromisoformat(i["published_at"]) for i in known.values()), default=None)
+    for f in core.select_new(result.items, known, oldest=oldest, now=now, baseline_done=not first_read, since=None):
+        add(source, provider, core.POST, f.item.external_id, f.item.title, f.item.url,
+            (f.published or now).isoformat(timespec="seconds"), image=f.item.thumbnail_url, history=not f.is_new)
 
 
 def apply(requests: list[dict], listing: Path = FILE) -> dict[int, str]:
@@ -152,9 +148,9 @@ def _add(listing: Path, url: str, feed: str | None = None) -> str:
     try:
         channel = provider.resolve(url, feed)
     except ProviderError:
-        if provider.key != "x":
+        if provider.key == "youtube":
             raise
-        channel = provider.offline(url, feed)  # se agrega y mostrará que falta el token
+        channel = provider.offline(url, feed)
     known = {(p.key, c.external_id) for p, c in read_list(listing)[0]}
     if (provider.key, channel.external_id) in known:
         if not feed:
@@ -213,18 +209,32 @@ def notify(news: list[dict]) -> None:
             device = json.loads(line)
             if not net.valid_endpoint(device["endpoint"]):
                 raise ValueError("servicio push desconocido")
-            for payload in news[:20]:
-                webpush({"endpoint": device["endpoint"], "keys": device["keys"]},
-                        data=json.dumps(payload, ensure_ascii=False).encode(), vapid_private_key=device["vapid"],
-                        vapid_claims={"sub": "https://github.com"}, ttl=86400, headers={"Urgency": "high"}, timeout=15)
-            print(f"Dispositivo {number}: {len(news[:20])} avisos enviados")
+            payloads = news if len(news) < core.GROUP_FROM else [core.group(news)]
+            for payload in payloads:
+                _send(webpush, device, payload)
+            print(f"Dispositivo {number}: {len(news)} novedades en {len(payloads)} avisos")
         except Exception as exc:  # el mensaje podría contener la dirección del dispositivo
             status = getattr(getattr(exc, "response", None), "status_code", None)
             print(f"Dispositivo {number}: no se pudo enviar ({status or type(exc).__name__})")
 
 
+def _send(webpush, device: dict, payload: dict) -> None:
+    """Tres intentos: aquí no hay una cola que lo repita más tarde."""
+    for attempt in range(3):
+        try:
+            webpush({"endpoint": device["endpoint"], "keys": device["keys"]},
+                    data=json.dumps(payload, ensure_ascii=False).encode(), vapid_private_key=device["vapid"],
+                    vapid_claims={"sub": "https://github.com"}, ttl=86400, headers={"Urgency": "high"}, timeout=15)
+            return
+        except Exception as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if attempt == 2 or status in (400, 401, 403, 404, 410, 413):
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
 def export(target: Path, repo: str) -> None:
-    code = ["__init__.py", "config.py", "net.py", "listing.py", "site.py", "providers"]
+    code = ["__init__.py", "config.py", "core.py", "net.py", "listing.py", "site.py", "providers"]
     for name in ["radar", "web/js", "web/fonts", "web/icons", ".github"]:
         shutil.rmtree(target / name, ignore_errors=True)
     (target / "radar").mkdir(parents=True)

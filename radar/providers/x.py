@@ -9,6 +9,7 @@ import httpx
 
 from .. import net
 from ..config import settings
+from ..core import AUTO, FEED, REMINDER
 from . import feeds
 from .base import Channel, FetchResult, Item, Provider, ProviderError
 from .feeds import parse_date
@@ -34,6 +35,11 @@ class X(Provider):
     key = "x"
     name = "X"
     min_interval = 15
+
+    def mode(self, feed_url: str | None = None, verified: bool = False) -> str:
+        if feed_url or settings.x_feed_template:
+            return FEED
+        return AUTO if settings.x_bearer_token else REMINDER
 
     @property
     def default_interval(self) -> int:
@@ -73,7 +79,7 @@ class X(Provider):
         if feed_url or settings.x_feed_template:
             return channel
         if not settings.x_bearer_token:
-            raise ProviderError(NO_TOKEN)
+            return channel  # se seguirá con recordatorios
         user = self._user(channel.external_id)
         channel.name, channel.avatar_url = user.get("name") or channel.name, user.get("profile_image_url")
         channel.extra = {"user_id": user["id"]}

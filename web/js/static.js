@@ -5,7 +5,7 @@ export const REPO = document.documentElement.dataset.repo || '';
 const KEY = 'radar-estado';
 let data = null, loadedAt = 0;
 
-let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [] };
+let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [], display: {}, quiet: {} };
 try { mine = { ...mine, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* almacenamiento bloqueado */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* solo dura esta visita */ } };
 
@@ -38,16 +38,18 @@ function pub(s, i) {
   return {
     id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at,
     is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: own.seen ?? done, completed: done,
-    reminder: !!i.reminder,
+    kind: i.kind || (i.reminder ? 'reminder' : 'post'),
     source: { id: s.id, name: s.name, platform: s.platform, avatar: s.avatar },
   };
 }
 const byDate = (a, b) => (a.published_at < b.published_at ? 1 : a.published_at > b.published_at ? -1 : b.id - a.id);
+const isPost = (p) => p.kind !== 'reminder'; // un recordatorio no es una publicación
 const everything = () => data.sources.flatMap((s) => s.items.map((i) => pub(s, i))).sort(byDate);
 const sourceJson = (s) => ({
-  id: s.id, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, paused: false, push: true,
+  id: s.id, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: null,
+  mode: s.mode || 'auto', review_days: s.review_days ?? 1, paused: false, push: true,
   last_check_at: s.last_check_at, last_success_at: s.last_success_at, error: s.error, failures: s.error ? 1 : 0,
-  publications: s.items.length, review_days: s.review_days ?? null,
+  publications: s.items.filter((i) => (i.kind || 'post') !== 'reminder' && !i.reminder).length,
 });
 const inbox = (p) => p.is_new && !p.dismissed;
 const plain = (t) => t.toLowerCase();
@@ -60,6 +62,9 @@ function patch(s, i, body) {
   mine.pubs[keyOf(s, i)] = { ...mine.pubs[keyOf(s, i)], ...body, ...(body.seen || body.completed ? { read: true, seen: true } : {}) };
 }
 
+const display = () => ({ start: '', per_channel: 10, group_inbox: false, ...mine.display });
+export const preferences = () => ({ push_mode: 'all', timezone: state.tz, quiet_start: null, quiet_end: null, ...mine.quiet, display: display() });
+
 function overview() {
   const now = new Date().toISOString();
   if (!mine.last || Date.now() - new Date(mine.last) > 30 * 60000) mine.previous = mine.last;
@@ -68,16 +73,17 @@ function overview() {
   const today = dayKey(new Date());
   const monday = new Date(`${today}T12:00Z`);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-  const week = monday.toISOString().slice(0, 10), pubs = everything();
+  const week = monday.toISOString().slice(0, 10), entries = everything(), pubs = entries.filter(isPost);
   const failing = data.sources.filter((s) => s.error).length;
   return {
     today: pubs.filter((p) => dayKey(new Date(p.published_at)) >= today).length,
     week: pubs.filter((p) => dayKey(new Date(p.published_at)) >= week).length,
-    pending: pubs.filter((p) => inbox(p) && !p.read).length, saved: pubs.filter((p) => p.saved).length,
+    pending: entries.filter((p) => inbox(p) && !p.read).length, saved: pubs.filter((p) => p.saved).length,
     sources: { total: data.sources.length, active: data.sources.length, failing },
     previous_visit_at: mine.previous,
-    since_visit: mine.previous ? pubs.filter((p) => p.detected_at >= mine.previous).length : null,
+    since_visit: mine.previous ? pubs.filter((p) => p.is_new && p.detected_at >= mine.previous).length : null,
     worker: { at: data.generated_at, alive: Date.now() - new Date(data.generated_at) < 3 * 36e5 },
+    notifier: { at: null, alive: true }, quota: null, display: display(),
     timezone: state.tz, username: '', capabilities: { x: data.sources.some((s) => s.platform === 'x') },
   };
 }
@@ -92,7 +98,7 @@ function publications(q) {
   const text = plain(get('q')), start = Number(get('cursor')) || 0;
   const found = everything().filter((p) => {
     const day = dayKey(new Date(p.published_at));
-    return (get('view') === 'all' || (get('view') === 'saved' ? p.saved : inbox(p)))
+    return (get('view') === 'all' ? isPost(p) || get('source_id') : get('view') === 'saved' ? p.saved : inbox(p))
       && (!get('status') || STATUS[get('status')](p))
       && (!get('platform') || p.source.platform === get('platform'))
       && (!get('source_id') || p.source.id === Number(get('source_id')))
@@ -104,17 +110,36 @@ function publications(q) {
 
 function calendar(q) {
   const days = {};
-  everything().filter((p) => !q.get('platform') || p.source.platform === q.get('platform')).forEach((p) => {
+  everything().filter(isPost).filter((p) => !q.get('platform') || p.source.platform === q.get('platform')).forEach((p) => {
     const day = dayKey(new Date(p.published_at));
     if (day.startsWith(q.get('month'))) (days[day] ||= []).push(p);
   });
   return { days, today: dayKey(new Date()) };
 }
 
-const latest = () => [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map((s) => {
-  const items = s.items.map((i) => pub(s, i)).sort(byDate);
-  return { source: sourceJson(s), items: items.slice(0, 10), last_seen: items.find((p) => p.seen) || null };
+const latest = (per) => [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map((s) => {
+  const items = s.items.map((i) => pub(s, i)).sort(byDate), posts = items.filter(isPost);
+  return { source: sourceJson(s), items: posts.slice(0, per), last_seen: posts.find((p) => p.seen) || null, reminder: items.find((p) => !isPost(p)) || null };
 });
+
+/** Copia de seguridad: el mismo formato que admite la versión con servidor. */
+export function backup() {
+  const pubs = {};
+  data.sources.forEach((s) => s.items.map((i) => [i, pub(s, i)]).filter(([, p]) => isPost(p)).forEach(([i, p]) => {
+    const flags = Object.fromEntries(['seen', 'completed', 'saved'].filter((k) => p[k]).map((k) => [k, true]));
+    if (Object.keys(flags).length) pubs[keyOf(s, i)] = flags;
+  }));
+  return { radar: 1, timezone: state.tz, pubs, sources: data.sources.map((s) => ({ platform: s.platform, url: s.url, name: s.name, review_days: s.review_days ?? 1 })) };
+}
+export function restore(copy) {
+  if (copy?.radar !== 1 || typeof copy.pubs !== 'object') throw new ApiError('Ese archivo no es una copia de RADAR', 400);
+  let marked = 0;
+  Object.entries(copy.pubs).forEach(([key, flags]) => {
+    ['seen', 'completed', 'saved'].filter((k) => flags[k] === true && !mine.pubs[key]?.[k]).forEach((k) => { mine.pubs[key] = { ...mine.pubs[key], [k]: true }; marked += 1; });
+  });
+  save();
+  return marked;
+}
 
 export async function staticApi(path, { method = 'GET', body } = {}) {
   if (path === 'session') {
@@ -128,14 +153,21 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
   if (method === 'GET') {
     if (head === 'overview') return overview();
     if (head === 'calendar') return calendar(q);
-    if (head === 'latest') return latest();
+    if (head === 'latest') return latest(Number(q.get('per')) || 10);
     if (head === 'publications') return publications(q);
     if (head === 'sources' && tail === 'checks') {
       const s = data.sources.find((x) => x.id === Number(id));
       return s ? [{ at: s.last_check_at, ok: !s.error, new: 0, message: s.error }] : [];
     }
     if (head === 'sources') return [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map(sourceJson);
-    if (head === 'preferences') return { preferences: { push_mode: 'all' } };
+    if (head === 'preferences') return { preferences: preferences() };
+  }
+  if (route === 'preferences' && method === 'PATCH') {
+    if (body.display) mine.display = body.display;
+    if ('quiet_start' in body) mine.quiet = { quiet_start: body.quiet_start, quiet_end: body.quiet_end };
+    if (body.timezone) mine.tz = state.tz = body.timezone;
+    save();
+    return preferences();
   }
   if (route === 'publications/read-all') {
     let updated = 0;
@@ -173,5 +205,3 @@ export function pendingChanges() {
   return mine.pending.map((c) => c.text);
 }
 export function addPending(text) { mine.pending.push({ text, at: Date.now() }); save(); }
-
-export function setTimezone(tz) { mine.tz = state.tz = tz; save(); }

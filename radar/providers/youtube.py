@@ -6,6 +6,8 @@
 import html
 import math
 import re
+import threading
+from collections.abc import Iterable
 from urllib.parse import quote, unquote, urlsplit
 
 import httpx
@@ -15,6 +17,7 @@ from ..config import settings
 from . import feeds
 from .base import Channel, FetchResult, Item, Provider, ProviderError
 
+DORMANT_FACTOR = 3
 CHANNEL_ID = re.compile(r"UC[\w-]{22}")
 HANDLE = re.compile(r"@[^\s/?#@]{2,60}")
 HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
@@ -57,6 +60,20 @@ class YouTube(Provider):
     name = "YouTube"
     min_interval = 5
 
+    def __init__(self):
+        self._lock, self._units = threading.Lock(), 0
+        self.api_paused = False  # cuota casi agotada: hasta mañana se usa el RSS
+
+    def drain_usage(self) -> int:
+        """Unidades gastadas desde la última llamada (búsquedas aparte: tienen su propio cupo)."""
+        with self._lock:
+            units, self._units = self._units, 0
+        return units
+
+    def _spend(self, units: int) -> None:
+        with self._lock:
+            self._units += units
+
     @property
     def supports_search(self) -> bool:
         return bool(settings.youtube_api_key)
@@ -65,17 +82,20 @@ class YouTube(Provider):
     def default_interval(self) -> int:
         return settings.youtube_interval
 
-    def interval_for(self, source, active_sources: int) -> int:
-        wanted = super().interval_for(source, active_sources)
+    def interval_for(self, source, load: float, dormant: bool = False) -> int:
+        wanted = super().interval_for(source, load)
         if not settings.youtube_api_key:
             return wanted
         # Con muchos canales se espacian las consultas para no pasar del 80 % de la cuota diaria.
-        by_quota = math.ceil(active_sources * 1440 / (settings.youtube_daily_quota * 0.8))
-        return max(wanted, by_quota)
+        # Los que llevan un mes sin publicar esperan el triple y dejan sitio a los activos.
+        by_quota = math.ceil(load * 1440 / (settings.youtube_daily_quota * 0.8))
+        return max(wanted, by_quota * (DORMANT_FACTOR if dormant else 1)) if by_quota > wanted else wanted
 
     # --- API oficial ---
 
     def _api(self, resource: str, **params) -> dict:
+        if resource != "search":
+            self._spend(1)
         try:
             res = net.get(f"{settings.youtube_api_base}/{resource}",
                           params={**params, "key": settings.youtube_api_key})
@@ -90,6 +110,9 @@ class YouTube(Provider):
         error = data.get("error", {}) if isinstance(data, dict) else {}
         reason = next((e.get("reason") for e in error.get("errors", [])), "")
         if reason in ("quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"):
+            if resource != "search" and reason != "rateLimitExceeded":
+                self._spend(settings.youtube_daily_quota)
+                self.api_paused = True
             raise ProviderError("Se agotó la cuota diaria de la API de YouTube", retryable=True, retry_after=3600)
         if reason == "playlistNotFound":
             raise ProviderError("YouTube no encuentra las subidas de este canal")
@@ -156,6 +179,11 @@ class YouTube(Provider):
     def fetch(self, source) -> FetchResult:
         if not settings.youtube_api_key:
             return self._fetch_feed(source)
+        if self.api_paused:
+            try:
+                return self._fetch_feed(source)
+            except ProviderError:
+                return self._fetch_api(source)  # último recurso: la reserva del 5 %
         try:
             return self._fetch_api(source)
         except ProviderError as api_error:
@@ -166,10 +194,18 @@ class YouTube(Provider):
             except ProviderError:
                 raise api_error  # el motivo original es más útil que el del respaldo
 
+    def refresh(self, ids: Iterable[str]) -> dict[str, Channel]:
+        """Nombre y avatar actuales. Una sola unidad por cada 50 canales."""
+        ids, found = list(ids), {}
+        for start in range(0, len(ids), 50):
+            data = self._api("channels", part="snippet,contentDetails", id=",".join(ids[start:start + 50]), maxResults=50)
+            found.update({c["id"]: self._channel(c) for c in data.get("items", [])})
+        return found
+
     def _fetch_api(self, source) -> FetchResult:
         # La lista de subidas de UCxxxx es UUxxxx; se prefiere la que devolvió la API.
         uploads = (source.extra or {}).get("uploads") or "UU" + source.external_id[2:]
-        data = self._api("playlistItems", part="snippet,contentDetails", playlistId=uploads, maxResults=25)
+        data = self._api("playlistItems", part="snippet,contentDetails", playlistId=uploads, maxResults=50)
         items = []
         for entry in data.get("items", []):
             video_id = entry.get("contentDetails", {}).get("videoId")

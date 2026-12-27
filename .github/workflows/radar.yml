@@ -26,10 +26,10 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install -q -r requirements.txt
@@ -43,6 +43,7 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
       - name: Leer los canales
+        id: leer
         run: |
           # Un secreto vacío no debe anular el valor normal de la plantilla.
           if [ -z "$RUMBLE_FEED_TEMPLATE" ]; then unset RUMBLE_FEED_TEMPLATE; fi
@@ -62,11 +63,11 @@ jobs:
           git add web/data.json fuentes.txt
           git commit -qm "Actualiza publicaciones"
           git pull -q --rebase origin main && git push -q
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Responder las peticiones
         run: |
           for file in "$RUNNER_TEMP"/respuestas/*.md; do
@@ -77,6 +78,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Enviar avisos
+        # Aunque falle la publicación de la página, lo detectado ya quedó guardado y no se repetirá.
+        if: ${{ !cancelled() && steps.leer.outcome == 'success' }}
         run: python -m radar.site notify "$RUNNER_TEMP/nuevas.json"
         env:
           RADAR_PUSH: ${{ secrets.RADAR_PUSH }}

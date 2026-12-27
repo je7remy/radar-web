@@ -1,7 +1,7 @@
 // Service worker: recibe los avisos con la app cerrada y guarda la interfaz para abrir sin conexión.
-const CACHE = 'radar-6';
-const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/views.js', 'js/push.js', 'js/static.js',
-  'js/static-settings.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
+const CACHE = 'radar-7';
+const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/ui.js', 'js/home.js', 'js/latest.js', 'js/lists.js',
+  'js/sources.js', 'js/settings.js', 'js/push.js', 'js/static.js', 'js/static-settings.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
 const STATIC = new URL(location.href).searchParams.has('static'); // GitHub Pages: no hay API
 const asset = (path) => new URL(path, self.registration.scope).href;
 
@@ -36,21 +36,31 @@ const MARK = () => asset('avisos-estado');
 async function readMark() { const r = await (await NOTICES()).match(MARK()); return r ? r.json() : null; }
 async function writeMark(mark) { await (await NOTICES()).put(MARK(), new Response(JSON.stringify(mark))); }
 
+function isQuiet(q) {
+  if (!q?.start || !q.end || q.start === q.end) return false;
+  const now = new Intl.DateTimeFormat('en-GB', { timeZone: q.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  return q.start < q.end ? now >= q.start && now < q.end : now >= q.start || now < q.end;
+}
+
 let checking = Promise.resolve();
 const checkNews = () => (checking = checking.then(async () => {
   const mark = await readMark();
   if (!mark || Notification.permission !== 'granted') return;
+  if (isQuiet(mark.quiet)) return; // no se pierde nada: `since` no avanza y se avisa al terminar
   const data = await (await fetch(asset('data.json'), { cache: 'no-store' })).json();
   const fresh = data.sources.flatMap((s) => s.items.filter((i) => !i.history && i.detected_at > mark.since && !mark.done.includes(`${s.platform}:${i.external_id}`))
-    .map((i) => ({ s, i, key: `${s.platform}:${i.external_id}` })));
-  await writeMark({ since: data.generated_at > mark.since ? data.generated_at : mark.since, done: mark.done.slice(-200) });
-  if (fresh.length > 4) {
-    await self.registration.showNotification(`${fresh.length} novedades en RADAR`, { body: [...new Set(fresh.map(({ s }) => s.name))].join(', '), tag: 'resumen', icon: asset('icons/icon-192.png'), badge: asset('icons/badge-96.png'), data: { url: asset('#/notificaciones') } });
+    .map((i) => ({ s, i, key: `${s.platform}:${i.external_id}`, review: i.kind === 'reminder' || i.reminder })));
+  await writeMark({ ...mark, since: data.generated_at > mark.since ? data.generated_at : mark.since, done: mark.done.slice(-200) });
+  const base = { badge: asset('icons/badge-96.png') }, NAMES = { youtube: 'YouTube', rumble: 'Rumble', x: 'X' };
+  if (fresh.length >= 4) {
+    const posts = fresh.filter((f) => !f.review).length;
+    await self.registration.showNotification(posts ? `${posts} publicaciones nuevas` : `${fresh.length} canales por revisar`, {
+      ...base, body: [...new Set(fresh.map(({ s }) => `${s.name} (${NAMES[s.platform]})`))].join('\n'), tag: 'resumen', icon: asset('icons/icon-192.png'), data: { url: asset('#/notificaciones') } });
     return;
   }
-  for (const { s, i, key } of fresh) {
-    await self.registration.showNotification(i.reminder ? i.title : `Nueva publicación de ${s.name}`, {
-      body: i.reminder ? 'Ábrelo para ver si hay algo nuevo.' : i.title, tag: key, icon: s.avatar || asset('icons/icon-192.png'), badge: asset('icons/badge-96.png'),
+  for (const { s, i, key, review } of fresh) {
+    await self.registration.showNotification(review ? i.title : `${s.name} publicó en ${NAMES[s.platform]}`, {
+      ...base, body: review ? `${NAMES[s.platform]} no comunica si hay algo nuevo. Ábrelo para comprobarlo.` : i.title, tag: key, icon: s.avatar || asset('icons/icon-192.png'),
       ...(i.thumbnail ? { image: i.thumbnail } : {}), data: { url: i.url, id: key },
     });
   }
@@ -59,8 +69,9 @@ const checkNews = () => (checking = checking.then(async () => {
 self.addEventListener('message', (e) => {
   const reply = (v) => e.ports[0]?.postMessage(v);
   const jobs = {
-    'avisos-on': () => writeMark({ since: new Date().toISOString(), done: [] }).then(() => reply(true)),
+    'avisos-on': () => writeMark({ since: new Date().toISOString(), done: [], quiet: e.data.value }).then(() => reply(true)),
     'avisos-off': async () => { await (await NOTICES()).delete(MARK()); reply(false); },
+    'avisos-silencio': async () => { const m = await readMark(); if (m) await writeMark({ ...m, quiet: e.data.value }); reply(true); },
     'avisos-estado': async () => reply(Boolean(await readMark())),
     'avisos-ver': async () => { await checkNews(); reply(true); },
   };
@@ -76,15 +87,29 @@ self.addEventListener('push', (e) => {
     tag: data.tag, // el mismo aviso nunca aparece dos veces en el dispositivo
     icon: data.icon || asset('icons/icon-192.png'),
     badge: asset('icons/badge-96.png'),
-    data: { url: data.url || './', id: data.id },
+    data: { url: data.url ? new URL(data.url, self.registration.scope).href : asset('./'), id: data.id },
   };
   if (data.image) options.image = data.image;
-  if (data.id) options.actions = [{ action: 'open', title: 'Ver publicación' }, ...(STATIC ? [] : [{ action: 'save', title: 'Guardar' }])];
+  if (data.kind === 'reminder' || data.kind === 'group' || data.kind === 'test') { /* sin acciones: solo abrir */ } else if (data.id) options.actions = [{ action: 'open', title: 'Ver publicación' }, ...(STATIC ? [] : [{ action: 'save', title: 'Guardar' }])];
   e.waitUntil(Promise.all([
     self.registration.showNotification(data.title || 'RADAR', options),
     STATIC && data.id && readMark().then((m) => m && writeMark({ ...m, done: [...m.done, String(data.id)] })),
     self.clients.matchAll({ type: 'window' }).then((all) => all.forEach((c) => c.postMessage('refresh'))),
   ]));
+});
+
+// El navegador cambió la dirección de este dispositivo: se registra la nueva sin esperar a que se abra RADAR.
+self.addEventListener('pushsubscriptionchange', (e) => {
+  if (STATIC) return; // en GitHub Pages la dirección vive en un secreto: hay que prepararlo de nuevo
+  e.waitUntil((async () => {
+    const headers = { 'Content-Type': 'application/json', 'X-Radar': '1' };
+    const key = e.oldSubscription?.options.applicationServerKey || Uint8Array.from(
+      atob((await (await fetch('/api/push/key', { headers })).json()).key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    const sub = e.newSubscription || await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    const { endpoint, keys } = sub.toJSON();
+    await fetch('/api/push/devices', { method: 'POST', headers, body: JSON.stringify({
+      endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, label: 'Navegador', ...(e.oldSubscription && { replaces: e.oldSubscription.endpoint }) }) });
+  })().catch(() => {}));
 });
 
 self.addEventListener('notificationclick', (e) => {

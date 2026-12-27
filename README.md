@@ -2,7 +2,7 @@
 
 Página: https://je7remy.github.io/radar-web/
 
-Los últimos videos de los canales de `fuentes.txt`, leídos de sus feeds públicos cada media hora con GitHub Actions. Lo que marcas como visto, leído o guardado queda solo en tu navegador.
+Los últimos videos de los canales de `fuentes.txt`, leídos de sus feeds públicos con GitHub Actions, programado cada media hora. Lo que marcas como visto, leído o guardado queda solo en tu navegador.
 
 - **Agregar o quitar canales:** con los botones de la página. Abren una petición (issue) ya escrita; al crearla, la tarea la aplica y la cierra. Solo se atienden las del dueño del repositorio.
 - **Rumble y X:** no permiten que un programa lea sus páginas, así que RADAR recuerda cuándo toca revisarlos (cada día desde las 6 p. m., o lo que elijas dentro del canal). El recordatorio no significa que haya algo nuevo.
@@ -18,4 +18,6 @@ Secretos opcionales:
 | `X_BEARER_TOKEN` | Leer perfiles de X con su API oficial, de pago |
 | `YOUTUBE_API_KEY` | API oficial de YouTube; evita las caídas del RSS |
 
-GitHub puede retrasar las tareas programadas, así que un aviso puede tardar más de media hora.
+**Copia:** Configuración → Copia de seguridad exporta tus canales y tu seguimiento. Sirve para pasarlos a otro navegador o a la versión con servidor.
+
+GitHub puede retrasar o saltarse las tareas programadas, así que un aviso puede tardar bastante más de media hora. Para leer los canales en el momento: Actions → RADAR → Run workflow. «Horario silencioso» no se aplica a los avisos con todo cerrado.

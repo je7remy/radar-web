@@ -6,6 +6,8 @@ El supervisor, la base de datos y los avisos no cambian (ver docs/ARQUITECTURA.m
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from ..core import AUTO
+
 
 class ProviderError(Exception):
     """Fallo con un mensaje apto para mostrar al usuario."""
@@ -54,6 +56,10 @@ class Provider:
     min_interval: int
     supports_search = False
 
+    def mode(self, feed_url: str | None = None, verified: bool = False) -> str:
+        """Modalidad: automática, por feed externo o recordatorio (cuando no hay de dónde leer)."""
+        return AUTO
+
     @property
     def default_interval(self) -> int:
         raise NotImplementedError
@@ -73,5 +79,5 @@ class Provider:
     def search(self, query: str) -> list[Channel]:
         raise ProviderError("Esta plataforma no permite buscar canales")
 
-    def interval_for(self, source, active_sources: int) -> int:
+    def interval_for(self, source, load: float, dormant: bool = False) -> int:
         return max(self.min_interval, source.interval_minutes or self.default_interval)

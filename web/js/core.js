@@ -93,6 +93,12 @@ export function inFuture(iso) {
 }
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+export function download(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // --- Mensajes y diálogos ---
 let toastTimer;
 /** `action` es { label, run }: un botón dentro del mensaje. */

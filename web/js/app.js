@@ -1,8 +1,13 @@
 // Arranque, sesión, navegación y refresco.
-import { api, html, icon, isStatic, logo, state, toast } from './core.js';
+import { api, html, icon, isStatic, logo, state, toast, when } from './core.js';
+import { home } from './home.js';
+import { latest } from './latest.js';
+import { all, notifications, saved } from './lists.js';
 import * as push from './push.js';
+import { settings } from './settings.js';
+import { addDialog, source, sources } from './sources.js';
 import { checkNews } from './static-settings.js';
-import * as views from './views.js';
+import { askCompleted, publicationAction } from './ui.js';
 
 const root = document.getElementById('root');
 const NAV = [
@@ -10,8 +15,8 @@ const NAV = [
   ['guardados', 'save', 'Guardados', 'saved'], ['configuracion', 'gear', 'Configuración'],
 ];
 const ROUTES = {
-  '': views.home, ultimos: views.latest, notificaciones: views.notifications, publicaciones: views.all, fuentes: views.sources,
-  guardados: views.saved, configuracion: views.settings,
+  '': home, ultimos: latest, notificaciones: notifications, publicaciones: all, fuentes: sources,
+  guardados: saved, configuracion: settings,
 };
 let refresh = null, routeRun = 0;
 
@@ -24,7 +29,7 @@ function layout() {
       <button class="btn primary" data-act="add" aria-label="Agregar canal">${icon('plus')}<span>Agregar canal</span></button>
       <a class="act gear" href="#/configuracion" aria-label="Configuración">${icon('gear')}</a>
       <a class="act bell" href="#/notificaciones" aria-label="Notificaciones">${icon('bell')}<em data-count="pending" hidden></em></a></header>
-      <main id="main" tabindex="-1"></main></div>`;
+      <p class="banner" id="banner" role="status" hidden></p><main id="main" tabindex="-1"></main></div>`;
   document.getElementById('search').onsubmit = (e) => {
     e.preventDefault();
     const q = e.target.q.value.trim();
@@ -45,8 +50,9 @@ async function loadOverview() {
   if (o.pending) navigator.setAppBadge?.(o.pending).catch(() => {}); else navigator.clearAppBadge?.().catch(() => {});
   const w = document.getElementById('worker');
   if (w) {
-    w.className = `worker ${o.worker.alive ? '' : 'bad'}`;
-    w.textContent = o.worker.alive ? (isStatic ? 'Canales al día' : 'Supervisor activo') : (isStatic ? 'Sin leer desde hace horas' : 'Supervisor detenido');
+    const ok = o.worker.alive && o.notifier.alive;
+    w.className = `worker ${ok ? '' : 'bad'}`;
+    w.innerHTML = html`<i class="pulse"></i><span>${ok ? (isStatic ? 'Canales leídos' : 'Supervisando') : o.worker.alive ? 'Notificador detenido' : isStatic ? 'Lectura atrasada' : 'Supervisor detenido'}<small>${o.worker.at ? when(o.worker.at) : 'nunca'}</small></span>`;
   }
 }
 const recount = () => loadOverview().catch(() => {});
@@ -60,11 +66,12 @@ async function route() {
   document.querySelectorAll('[data-nav]').forEach((a) => {
     if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  const view = name === 'fuentes' && /^\d+$/.test(id || '') ? views.source : ROUTES[name] || views.home;
+  const view = name === 'fuentes' && /^\d+$/.test(id || '') ? source : ROUTES[name] || home;
   // Cada visita pinta en un contenedor propio: una respuesta tardía no pisa la pantalla siguiente.
   const page = document.createElement('div');
   page.className = 'page';
   main.replaceChildren(page);
+  if (name === 'configuracion') document.getElementById('banner').hidden = true;
   refresh = null;
   scrollTo(0, 0);
   try {
@@ -105,8 +112,15 @@ async function start() {
   if (!session.authenticated) { login(session); return; }
   layout();
   await loadOverview();
+  const { start: first } = state.overview.display;
+  if (!location.hash && first) history.replaceState(null, '', `#/${first}`);
   await route();
-  if (isStatic) checkNews().catch(() => {}); else push.sync();
+  if (isStatic) checkNews().catch(() => {});
+  else if (!await push.healthy().catch(() => true)) {
+    const banner = document.getElementById('banner');
+    banner.hidden = false;
+    banner.innerHTML = html`${icon('warn')}<span>Este dispositivo dejó de recibir avisos.</span><a class="link" href="#/configuracion">Volver a registrarlo</a>`;
+  }
 }
 
 function boot() {
@@ -130,14 +144,14 @@ document.addEventListener('click', async (e) => {
   try {
     if (act === 'boot') boot();
     else if (act === 'reload') route();
-    else if (act === 'add') views.addDialog(async () => { await recount(); route(); });
+    else if (act === 'add') addDialog(async () => { await recount(); route(); });
     else if (act === 'logout') await logout();
-    else await views.publicationAction(act, el, recount);
+    else await publicationAction(act, el, recount);
   } catch (err) { toast(err.message); }
 });
 document.addEventListener('auxclick', (e) => {
   const el = e.button === 1 && e.target.closest('[data-act="visit"]');
-  if (el) views.publicationAction('visit', el, recount).catch(() => {});
+  if (el) publicationAction('visit', el, recount).catch(() => {});
 });
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 addEventListener('hashchange', route);
@@ -160,7 +174,7 @@ async function update() {
 setInterval(update, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  views.askCompleted(() => refresh?.());
+  askCompleted(() => refresh?.());
   update();
 });
 if ('serviceWorker' in navigator) {
