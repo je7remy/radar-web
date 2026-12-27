@@ -123,7 +123,8 @@ export async function staticSettings(root) {
   };
   $('#prepare').onclick = async (e) => {
     e.currentTarget.disabled = true;
-    try { line = await prepare(); $('#secret').hidden = false; } catch (err) { toast(err.message); $('#prepare').disabled = false; }
+    e.currentTarget.textContent = 'Conectando…';
+    try { line = await prepare(); $('#secret').hidden = false; $('#prepare').textContent = 'Preparado'; } catch (err) { toast(err.message); $('#prepare').disabled = false; $('#prepare').textContent = 'Preparar este dispositivo'; }
   };
   $('#copy').onclick = () => navigator.clipboard.writeText(line).then(() => toast('Copiado'), () => toast('El navegador no permitió copiar'));
   if (sub) $('#off').onclick = async () => { await sub.unsubscribe(); toast('Este dispositivo ya no recibe avisos'); staticSettings(root); };

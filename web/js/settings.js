@@ -77,6 +77,7 @@ export async function settings(root) {
   });
   $('#device', root).onclick = (e) => {
     e.currentTarget.disabled = true;
+    e.currentTarget.textContent = here ? 'Desactivando…' : 'Conectando…'; // el servicio push puede tardar medio minuto
     attempt(async () => {
       if (here) { await push.disable(devices); return; }
       const { recovered } = await push.enable();
