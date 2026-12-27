@@ -5,7 +5,7 @@ import * as views from './views.js';
 
 const root = document.getElementById('root');
 const NAV = [
-  ['', 'home', 'Inicio'], ['ultimos', 'latest', html`Últimos<b class="wide"> videos</b>`], ['notificaciones', 'bell', 'Notificaciones', 'pending'], ['fuentes', 'sources', 'Mis fuentes'],
+  ['', 'home', 'Inicio'], ['ultimos', 'latest', 'Últimos videos'], ['notificaciones', 'bell', 'Notificaciones', 'pending'], ['fuentes', 'sources', 'Mis fuentes'],
   ['guardados', 'save', 'Guardados', 'saved'], ['configuracion', 'gear', 'Configuración'],
 ];
 const ROUTES = {
@@ -16,7 +16,7 @@ let refresh = null, routeRun = 0;
 
 function layout() {
   root.innerHTML = html`<nav class="side" aria-label="Principal"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}<b>RADAR</b></a>
-      <div class="nav">${NAV.map(([path, ic, label, count]) => html`<a href="#/${path}" data-nav="${path}" >${icon(ic)}<span>${label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
+      <div class="nav">${NAV.map(([path, ic, label, count]) => html`<a href="#/${path}" data-nav="${path}" title="${label}" aria-label="${label}">${icon(ic)}<span>${path === 'ultimos' ? html`Últimos<b class="wide"> videos</b>` : label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
       <p class="worker" id="worker"></p></nav>
     <div class="shell"><header class="top"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}</a>
       <form role="search" id="search">${icon('search')}<input type="search" name="q" aria-label="Buscar publicaciones" placeholder="Buscar publicaciones"></form>
