@@ -97,7 +97,7 @@ export async function home(root) {
   return load;
 }
 
-const welcome = (o) => html`<div class="welcome"><h1>Agrega tu primer canal</h1>
-  <p class="muted">RADAR lo revisará por su cuenta y te avisará cuando publique, aunque tengas esta página cerrada.</p>
-  <button class="btn primary" data-act="add">${icon('plus')}Agregar canal</button>
+const welcome = (o) => html`<div class="welcome"><h1>Agrega tus canales</h1>
+  <p class="muted">RADAR lo revisará por su cuenta y te avisará cuando publique, aunque tengas esta página cerrada. Puedes traerlos todos de una vez desde los favoritos del navegador.</p>
+  <button class="btn primary" data-act="add">${icon('plus')}Agregar fuentes</button>
   ${!o.capabilities.youtube_api && html`<p class="note">${icon('warn')}<span>Falta la clave de YouTube. Sin ella no puedes buscar canales por nombre y la detección depende de un RSS que falla a menudo. Añade YOUTUBE_API_KEY en el servidor.</span></p>`}</div>`;

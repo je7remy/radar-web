@@ -1,35 +1,38 @@
 // Arranque, sesión, navegación y refresco.
+import { addSources } from './add.js';
+import { categories } from './categories.js';
 import { api, html, icon, isStatic, logo, state, toast, when } from './core.js';
 import { home } from './home.js';
 import { latest } from './latest.js';
 import { all, notifications, saved } from './lists.js';
 import * as push from './push.js';
-import { settings } from './settings.js';
-import { addDialog, source, sources } from './sources.js';
+import { install, settings } from './settings.js';
+import { source, sources } from './sources.js';
 import { checkNews } from './static-settings.js';
 import { askCompleted, publicationAction } from './ui.js';
 
 const root = document.getElementById('root');
 const NAV = [
-  ['', 'home', 'Inicio'], ['ultimos', 'latest', 'Últimos videos'], ['notificaciones', 'bell', 'Notificaciones', 'pending'], ['fuentes', 'sources', 'Mis fuentes'],
-  ['guardados', 'save', 'Guardados', 'saved'], ['configuracion', 'gear', 'Configuración'],
+  ['', 'home', 'Inicio'], ['ultimos', 'latest', 'Últimos videos', { short: 'Publicaciones' }], ['notificaciones', 'bell', 'Notificaciones', { count: 'pending', wide: true }], ['fuentes', 'sources', 'Mis fuentes', { short: 'Fuentes' }],
+  ['categorias', 'tag', 'Categorías'], ['guardados', 'save', 'Guardados', { count: 'saved', wide: true }], ['configuracion', 'gear', 'Configuración'],
 ];
+const SAME_TAB = { publicaciones: 'ultimos', guardados: 'ultimos', agregar: 'fuentes' }; // en el teléfono comparten pestaña
 const ROUTES = {
   '': home, ultimos: latest, notificaciones: notifications, publicaciones: all, fuentes: sources,
-  guardados: saved, configuracion: settings,
+  guardados: saved, configuracion: settings, categorias: categories, agregar: addSources,
 };
 let refresh = null, routeRun = 0;
 
 function layout() {
   root.innerHTML = html`<nav class="side" aria-label="Principal"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}<b>RADAR</b></a>
-      <div class="nav">${NAV.map(([path, ic, label, count]) => html`<a href="#/${path}" data-nav="${path}" title="${label}" aria-label="${label}">${icon(ic)}<span>${path === 'ultimos' ? html`Últimos<b class="wide"> videos</b>` : label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
+      <div class="nav">${NAV.map(([path, ic, label, { short, count, wide } = {}]) => html`<a href="#/${path}" data-nav="${path}" class="${wide && 'desk'}" title="${label}" aria-label="${short || label}">${icon(ic)}<span>${short ? html`<b class="wide">${label}</b><b class="slim">${short}</b>` : label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
       <p class="worker" id="worker"></p></nav>
     <div class="shell"><header class="top"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}</a>
       <form role="search" id="search">${icon('search')}<input type="search" name="q" aria-label="Buscar publicaciones" placeholder="Buscar publicaciones"></form>
-      <button class="btn primary" data-act="add" aria-label="Agregar canal">${icon('plus')}<span>Agregar canal</span></button>
-      <a class="act gear" href="#/configuracion" aria-label="Configuración">${icon('gear')}</a>
+      <button class="btn primary" data-act="add">${icon('plus')}<span>Agregar fuentes</span></button>
       <a class="act bell" href="#/notificaciones" aria-label="Notificaciones">${icon('bell')}<em data-count="pending" hidden></em></a></header>
-      <p class="banner" id="banner" role="status" hidden></p><main id="main" tabindex="-1"></main></div>`;
+      <p class="banner" id="banner" role="status" hidden></p><main id="main" tabindex="-1"></main></div>
+      <button class="fab" id="fab" data-act="add" aria-label="Agregar fuentes">${icon('plus')}</button>`;
   document.getElementById('search').onsubmit = (e) => {
     e.preventDefault();
     const q = e.target.q.value.trim();
@@ -64,8 +67,10 @@ async function route() {
   const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
   const [name, id] = path.split('/');
   document.querySelectorAll('[data-nav]').forEach((a) => {
+    a.classList.toggle('near', a.dataset.nav === SAME_TAB[name]);
     if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
+  document.getElementById('fab').hidden = name === 'agregar' || name === 'configuracion';
   const view = name === 'fuentes' && /^\d+$/.test(id || '') ? source : ROUTES[name] || home;
   // Cada visita pinta en un contenedor propio: una respuesta tardía no pisa la pantalla siguiente.
   const page = document.createElement('div');
@@ -112,7 +117,9 @@ async function start() {
   if (!session.authenticated) { login(session); return; }
   layout();
   await loadOverview();
-  const { start: first } = state.overview.display;
+  const { start: first } = state.overview.display, sent = new URLSearchParams(location.search);
+  // Enlace recibido con «Compartir» desde otra aplicación (Android, con RADAR instalado).
+  if (sent.has('url') || sent.has('text')) history.replaceState(null, '', `${location.pathname}#/agregar?${sent}`);
   if (!location.hash && first) history.replaceState(null, '', `#/${first}`);
   await route();
   if (isStatic) checkNews().catch(() => {});
@@ -144,7 +151,8 @@ document.addEventListener('click', async (e) => {
   try {
     if (act === 'boot') boot();
     else if (act === 'reload') route();
-    else if (act === 'add') addDialog(async () => { await recount(); route(); });
+    else if (act === 'add') location.hash = '#/agregar';
+    else if (act === 'install') await install();
     else if (act === 'logout') await logout();
     else await publicationAction(act, el, recount);
   } catch (err) { toast(err.message); }
@@ -156,6 +164,7 @@ document.addEventListener('auxclick', (e) => {
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 addEventListener('hashchange', route);
 addEventListener('radar:changed', recount);
+addEventListener('radar:install', () => { if (location.hash === '#/configuracion') route(); });
 addEventListener('radar:logout', () => { if (document.getElementById('main')) boot(); });
 
 const fingerprint = () => {

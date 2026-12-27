@@ -2,6 +2,7 @@
 import {
   PLATFORMS, api, dialog, closeDialog, download, html, icon, isStatic, plural, state, toast, when,
 } from './core.js';
+import { forget } from './organizer.js';
 import * as push from './push.js';
 import { staticSettings } from './static-settings.js';
 import { $, choice, dot, loading, onPills, pills, setting, toggle } from './ui.js';
@@ -12,6 +13,19 @@ export const quietFields = (p) => html`<div class="setting"><span>Horario silenc
   <span class="hours"><label><span class="sr">Desde</span><input type="time" name="quiet_start" value="${p.quiet_start || ''}"></label><span>a</span><label><span class="sr">Hasta</span><input type="time" name="quiet_end" value="${p.quiet_end || ''}"></label></span></div>`;
 export const displayFields = (d) => html`${setting('Pantalla al abrir', '', choice('start', [['', 'Inicio'], ['ultimos', 'Últimos videos'], ['notificaciones', 'Notificaciones']], d.start))}
   ${setting('Videos por canal', 'En Últimos videos.', choice('per_channel', [[5, '5'], [10, '10'], [20, '20']], d.per_channel))}`;
+
+// El navegador ofrece instalar la app con este evento; hay que guardarlo hasta que el usuario lo pida.
+let offer = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; dispatchEvent(new Event('radar:install')); });
+addEventListener('appinstalled', () => { offer = null; });
+const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const installPanel = () => {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
+  const help = IOS ? 'En Safari: botón Compartir, «Añadir a pantalla de inicio». En iPhone y iPad los avisos solo funcionan así, con iOS 16.4 o posterior.'
+    : offer ? 'Se abre como una aplicación, con su icono.' : 'En el menú del navegador, elige «Instalar aplicación» o «Añadir a pantalla de inicio».';
+  return html`<section class="panel"><h2>Instalar RADAR</h2><p class="muted">${help}</p>${offer && html`<button class="btn" data-act="install">${icon('install')}Instalar</button>`}</section>`;
+};
+export const install = async () => { const e = offer; offer = null; await e?.prompt(); };
 
 function support(o) {
   if (!o.capabilities.push) return 'Faltan las claves VAPID en el servidor.';
@@ -28,7 +42,7 @@ export async function settings(root) {
   const mine = sub && devices.find((d) => d.endpoint === sub.endpoint);
   const here = Boolean(mine?.active), cant = support(o), lost = !here && push.wasEnabled();
   const service = (name, s, stopped) => html`<li class="${!s.alive && 'bad'}"><span>${name}</span><span>${s.alive ? `Activo, ${when(s.at)}` : stopped}</span></li>`;
-  root.innerHTML = html`<header class="page-head"><h1>Configuración</h1></header><div class="settings">
+  root.innerHTML = html`<header class="page-head"><h1>Configuración</h1></header><div class="settings">${installPanel()}
     <section class="panel"><h2>Dispositivos</h2>
       <div class="setting"><span>Este dispositivo<small class="${lost && 'bad'}">${cant || (here ? 'Recibe avisos aunque RADAR esté cerrado.' : lost ? 'Dejó de recibir avisos: hay que registrarlo otra vez.' : 'Todavía no recibe avisos.')}</small></span>
         <button class="btn ${!here && 'primary'}" id="device" ${cant && 'disabled'}>${here ? 'Desactivar' : lost ? 'Volver a registrar' : 'Activar avisos'}</button></div>
@@ -51,7 +65,7 @@ export async function settings(root) {
     <section class="panel"><h2>Estado</h2>
       <ul class="checks">${service('Supervisor', o.worker, 'Detenido: no se comprueba ningún canal')}${service('Notificador', o.notifier, 'Detenido: no se envían avisos')}
         <li class="${!o.capabilities.youtube_api && 'bad'}"><span>YouTube</span><span>${o.quota ? `${o.quota.used.toLocaleString('es-DO')} de ${o.quota.limit.toLocaleString('es-DO')} unidades hoy` : 'Solo RSS: falta YOUTUBE_API_KEY'}</span></li></ul>
-      <h2>Copia de seguridad</h2><p class="muted">Canales y seguimiento en un archivo. También admite el que exporta la versión de GitHub Pages.</p>
+      <h2>Copia de seguridad</h2><p class="muted">Canales, categorías y seguimiento en un archivo. También admite el que exporta la versión de GitHub Pages.</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>
       <button class="btn" data-act="logout">${icon('exit')}Cerrar sesión</button></section></div>`;
 
@@ -101,6 +115,7 @@ export async function settings(root) {
     let body;
     try { body = JSON.parse(await file.text()); } catch { throw new Error('Ese archivo no es una copia de RADAR'); }
     const r = await api('import', { method: 'POST', body });
+    forget();
     toast(`${plural(r.sources, 'canal agregado', 'canales agregados')}, ${plural(r.marked, 'marca recuperada', 'marcas recuperadas')}${r.sources && r.unknown ? '. Importa de nuevo en unos minutos para completar el seguimiento de los canales nuevos' : ''}`);
     dispatchEvent(new Event('radar:changed'));
   });

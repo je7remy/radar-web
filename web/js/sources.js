@@ -1,9 +1,11 @@
 // Mis fuentes: lista, detalle y alta.
 import {
-  PLATFORMS, api, closeDialog, confirmDialog, dialog, html, icon, inFuture, isStatic, link, plural, state, toast, when,
+  PLATFORMS, api, confirmDialog, html, icon, inFuture, isStatic, link, plural, toast, when,
 } from './core.js';
-import { changeReview, removeChannel, staticAdd } from './static-settings.js';
-import { pendingChanges } from './static.js';
+import { byName, catTag, forget, pickCategory, topics, why } from './organizer.js';
+import { changeReview, removeChannel } from './static-settings.js';
+import { lastRequest, pendingChanges } from './static.js';
+import { members } from './topics.js';
 import {
   $, MODES, REVIEW_OPTIONS, avatar, choice, dot, every, failed, list, loading, modeBadge, onPills, pills, platformPills, setting, toggle,
 } from './ui.js';
@@ -14,26 +16,43 @@ const status = (s) => (s.paused ? html`<span class="state">En pausa</span>`
     : s.mode === 'reminder' ? html`<span class="state">${s.review_days ? `Te lo recuerda ${every(s.review_days)}` : 'Sin recordatorios'}</span>`
       : html`<span class="state">${checked(s)}${s.next_check_at && `, próxima ${inFuture(s.next_check_at)}`}</span>`);
 
+/** Qué pasó con la última petición hecha en GitHub, durante un día. */
+function requestReport(last) {
+  if (!last || Date.now() - new Date(last.at) > 864e5) return '';
+  const of = (s) => last.results.filter((r) => r.status === s), added = of('added').length, had = of('already').length, bad = of('failed');
+  const text = [added && plural(added, 'canal agregado', 'canales agregados'), had && `${had} ya ${had === 1 ? 'estaba' : 'estaban'}`, bad.length && plural(bad.length, 'no se pudo', 'no se pudieron')].filter(Boolean).join(', ');
+  return !text ? '' : html`<details class="fold report"><summary>Tu última petición: ${text}<b>${when(last.at)}</b></summary><ul class="plain">${[...bad, ...last.results.filter((r) => r.status !== 'failed')].map((r) => html`<li><strong class="${r.status === 'failed' && 'bad'}">${r.text}</strong></li>`)}</ul></details>`;
+}
+
+const categoryPanel = (s, data) => { const me = data.sources.find((x) => x.id === s.id), r = data.org.result.get(me.key); return html`<div class="setting"><span>Categoría<small>${why(me, r)}</small></span><button class="btn small" id="category">${data.org.cats.get(r.main)?.name || 'Elegir'}</button></div>`; };
+
 export async function sources(root) {
-  root.innerHTML = html`<header class="page-head"><h1>Mis fuentes</h1></header>
-    <div class="filters">${pills('Plataforma', platformPills(), '')}<label class="field grow"><span class="sr">Buscar</span><input type="search" placeholder="Buscar en mis fuentes"></label></div>
+  root.innerHTML = html`<header class="page-head"><h1>Mis fuentes</h1></header><div id="news"></div>
+    <div class="filters">${pills('Plataforma', platformPills(), '')}<label class="field"><span class="sr">Categoría</span><select id="cat"><option value="">Todas las categorías</option></select></label><label class="field grow"><span class="sr">Buscar</span><input type="search" placeholder="Buscar en mis fuentes"></label></div>
     <div id="sources">${loading}</div>`;
-  let rows = [], platform = '';
+  let rows = [], platform = '', data = null;
   const paint = () => {
     const q = $('input', root).value.trim().toLowerCase();
-    const found = rows.filter((s) => (!platform || s.platform === platform) && s.name.toLowerCase().includes(q));
-    const waiting = isStatic ? pendingChanges() : [];
+    const cat = $('#cat', root).value, inside = cat && data && new Set(members(cat, data.sources, data.org).map((s) => s.id));
+    const found = rows.filter((s) => (!platform || s.platform === platform) && (!inside || inside.has(s.id)) && s.name.toLowerCase().includes(q));
+    const waiting = isStatic ? pendingChanges() : [], tag = (s) => { const at = data?.org.result.get(s.key)?.main; return at && catTag(data.org.cats.get(at)); };
+    $('#news', root).innerHTML = isStatic ? requestReport(lastRequest()) : '';
     $('#sources', root).innerHTML = html`${waiting.length > 0 && html`<p class="note">${icon('refresh')}<span class="break">En camino: ${waiting.join(', ')}. Aparecerá aquí uno o dos minutos después de confirmar en GitHub.</span></p>`}${
       found.length ? html`<ul class="sources">${found.map((s) => {
         const verb = s.paused ? 'Reactivar' : 'Pausar';
         return html`<li class="${s.paused && 'paused'}">
-          <a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${PLATFORMS[s.platform]}${s.publications > 0 && `, ${plural(s.publications, 'publicación', 'publicaciones')}`}</small>${status(s)}</span></a>
+          <a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${PLATFORMS[s.platform]}${s.publications > 0 && `, ${plural(s.publications, 'publicación', 'publicaciones')}`}</small>${status(s)}</span></a>${tag(s)}
           ${modeBadge(s)}${!isStatic && html`<button class="act" data-src="${s.id}" title="${verb}" aria-label="${verb} ${s.name}">${icon(s.paused ? 'play' : 'pause')}</button>`}</li>`;
-      })}</ul>` : html`<div class="empty">${icon('sources')}<p>${rows.length ? 'Ninguna fuente coincide.' : 'Todavía no sigues ningún canal.'}</p>${!rows.length && html`<button class="btn primary" data-act="add">${icon('plus')}Agregar canal</button>`}</div>`}`;
+      })}</ul>` : html`<div class="empty">${icon('sources')}<p>${rows.length ? 'Ninguna fuente coincide.' : 'Todavía no sigues ningún canal.'}</p>${!rows.length && html`<button class="btn primary" data-act="add">${icon('plus')}Agregar fuentes</button>`}</div>`}`;
+  };
+  const fill = () => {
+    const el = $('#cat', root), at = el.value;
+    if (data) el.innerHTML = html`<option value="">Todas las categorías</option>${byName(data.org.cats).filter((c) => members(c.id, data.sources, data.org).length).map((c) => html`<option value="${c.id}" ${c.id === at && 'selected'}>${c.name}</option>`)}`;
   };
   const load = async () => {
-    try { rows = await api('sources'); paint(); } catch (e) { $('#sources', root).innerHTML = failed(e); }
+    try { [rows, data] = await Promise.all([api('sources'), topics().catch(() => null)]); fill(); paint(); } catch (e) { $('#sources', root).innerHTML = failed(e); }
   };
+  $('#cat', root).onchange = paint;
   onPills(root, (v) => { platform = v; paint(); });
   $('input', root).oninput = paint;
   $('#sources', root).addEventListener('click', async (e) => {
@@ -61,11 +80,12 @@ const head = (s, buttons) => html`<a class="link back" href="#/fuentes">${icon('
 const history = (root, s) => list($('#list', root), () => ({ view: 'all', source_id: s.id }),
   () => html`<div class="empty"><p>${s.mode === 'reminder' ? 'RADAR no puede leer este canal, así que aquí solo aparecen los recordatorios.' : 'Todavía no se ha leído ninguna publicación.'}</p></div>`)();
 
-async function staticSource(root, s) {
+async function staticSource(root, s, data) {
   root.innerHTML = html`${head(s)}<div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
-    <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)} ${s.mode !== 'reminder' && `${checked(s)}.`}</p>
+    <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)} ${s.mode !== 'reminder' && `${checked(s)}.`}</p>${categoryPanel(s, data)}
       ${s.mode === 'reminder' && setting('Recordarme que lo revise', 'El cambio se confirma en GitHub.', choice('review', REVIEW_OPTIONS, s.review_days))}
       <button class="btn danger" id="remove">${icon('trash')}Quitar canal</button></section></div>`;
+  $('#category', root).onclick = () => pickCategory(s, () => source(root, s.id)).catch((e) => toast(e.message));
   $('#remove', root).onclick = () => removeChannel(s);
   if (s.mode === 'reminder') $('[name=review]', root).onchange = (e) => changeReview(s, e.target.value);
   await history(root, s);
@@ -73,15 +93,15 @@ async function staticSource(root, s) {
 
 export async function source(root, id) {
   if (!root.children.length) root.innerHTML = loading;
-  const [rows, checks, prefs] = await Promise.all([api('sources'), api(`sources/${id}/checks`), api('preferences')]);
+  const [rows, checks, prefs, data] = await Promise.all([api('sources'), api(`sources/${id}/checks`), api('preferences'), topics()]);
   const s = rows.find((x) => x.id === Number(id));
-  if (!s) throw new Error('Esa fuente ya no existe');
-  if (isStatic) { await staticSource(root, s); return; }
+  if (!s || !data.sources.some((x) => x.id === s.id)) { forget(); throw new Error('Esa fuente ya no existe'); }
+  if (isStatic) { await staticSource(root, s, data); return; }
   const selective = prefs.preferences.push_mode === 'selected', readable = s.mode !== 'reminder';
   root.innerHTML = html`${head(s, html`<div class="row">${readable && html`<button class="btn" id="check" ${s.paused && 'disabled'}>${icon('refresh')}Comprobar ahora</button>`}
       <button class="btn" id="pause">${icon(s.paused ? 'play' : 'pause')}${s.paused ? 'Reactivar' : 'Pausar'}</button></div>`)}
     <div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
-    <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)}</p>
+    <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)}</p>${categoryPanel(s, data)}
       ${setting('Avisarme de este canal', selective ? '' : html`Ahora se avisa de todas las fuentes. Se cambia en <a href="#/configuracion">Configuración</a>.`, toggle('push', s.push || !selective, !selective))}
       ${readable ? setting('Frecuencia', 'Puede espaciarse para respetar los límites de la plataforma.', choice('interval', [['', `Normal (${span(s.default_interval)})`], ...MINUTES.filter((m) => m >= s.min_interval).map((m) => [m, `Cada ${span(m)}`])], s.interval || ''))
     : setting('Recordarme que lo revise', 'A partir de las 6 de la tarde.', choice('review', REVIEW_OPTIONS, s.review_days))}
@@ -97,6 +117,7 @@ export async function source(root, id) {
   on('push', (el) => patch({ push: el.checked }, el.checked ? 'Avisos activados' : 'Avisos desactivados'));
   on('interval', (el) => patch({ interval: Number(el.value) || null }, 'Frecuencia guardada'));
   on('review', async (el) => { if (await patch({ review_days: Number(el.value) }, 'Recordatorio guardado')) again(); });
+  $('#category', root).onclick = () => pickCategory(s, again).catch((e) => toast(e.message));
   $('#pause', root).onclick = async () => { if (await patch({ paused: !s.paused }, s.paused ? 'Seguimiento reactivado' : 'Seguimiento en pausa')) again(); };
   if ($('#feed', root)) {
     $('#feed', root).onsubmit = async (e) => {
@@ -129,53 +150,11 @@ export async function source(root, id) {
     })) return;
     try {
       await api(`sources/${id}`, { method: 'DELETE' });
+      forget();
       toast(`${s.name} eliminado`);
       dispatchEvent(new Event('radar:changed'));
       location.hash = '#/fuentes';
     } catch (e) { toast(e.message); }
   };
   await history(root, s);
-}
-
-export function addDialog(done) {
-  if (isStatic) { staticAdd(done); return; }
-  const caps = state.overview.capabilities;
-  const el = dialog(html`<form id="add"><div class="row between"><h2>Agregar canal</h2><button type="button" class="act" data-close aria-label="Cerrar">${icon('close')}</button></div>
-    <label class="field block"><span>${caps.youtube_api ? 'Enlace del canal, o un nombre para buscar en YouTube' : 'Enlace del canal'}</span>
-      <input name="url" required minlength="2" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="youtube.com/@canal" autofocus></label>
-    <label class="field block" id="feed" hidden><span>Feed RSS propio (opcional)</span>
-      <input name="feed" type="url" maxlength="1000" placeholder="https://…">
-      <small class="muted">Rumble y X no dejan que un programa lea sus páginas. Con un feed (del creador o de un servicio como RSS.app) RADAR avisará de lo nuevo; sin él, te recordará revisar el canal.</small></label>
-    <p class="error" role="alert"></p><ul class="results"></ul>
-    <div class="row end"><button class="btn primary" type="submit">Agregar</button></div></form>`);
-  const form = $('#add', el), submit = $('[type=submit]', el), error = $('.error', el), results = $('.results', el);
-  const isLink = (v) => /[/@]|^UC[\w-]{22}$|\.com/.test(v.trim());
-  form.url.oninput = () => {
-    const v = form.url.value;
-    $('#feed', el).hidden = !/(rumble|\bx|twitter)\.com/i.test(v);
-    submit.textContent = caps.youtube_api && v.trim() && !isLink(v) ? 'Buscar' : 'Agregar';
-  };
-  $('[data-close]', el).onclick = closeDialog;
-  const busy = async (fn) => {
-    submit.disabled = true;
-    error.textContent = '';
-    try { await fn(); } catch (e) { error.textContent = e.message; } finally { submit.disabled = false; }
-  };
-  const add = (url, feed) => busy(async () => {
-    const s = await api('sources', { method: 'POST', body: { url, feed_url: feed || null } });
-    closeDialog();
-    toast(s.error ? `${s.name} agregado, pero la primera lectura falló. Se reintentará.` : s.mode === 'reminder' ? `${s.name} agregado. RADAR te recordará revisarlo` : `Ya sigues a ${s.name}`);
-    done();
-  });
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const v = form.url.value.trim();
-    if (!caps.youtube_api || isLink(v)) { add(v, $('#feed', el).hidden ? '' : form.feed.value.trim()); return; }
-    busy(async () => {
-      const found = await api(`sources/search?q=${encodeURIComponent(v)}`);
-      results.innerHTML = html`${found.map((c) => html`<li>${avatar(c)}<span>${c.name}</span><button type="button" class="btn small" data-url="${c.url}">Agregar</button></li>`)}`;
-      if (!found.length) error.textContent = 'YouTube no devolvió canales con ese nombre';
-    });
-  };
-  results.onclick = (e) => { const b = e.target.closest('[data-url]'); if (b) add(b.dataset.url); };
 }

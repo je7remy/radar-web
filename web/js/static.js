@@ -1,11 +1,12 @@
 // Modo GitHub Pages: responde lo mismo que la API usando data.json y el almacenamiento de este navegador.
 import { ApiError, dayKey, state } from './core.js';
+import { EMPTY } from './topics.js';
 
 export const REPO = document.documentElement.dataset.repo || '';
 const KEY = 'radar-estado';
 let data = null, loadedAt = 0;
 
-let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [], display: {}, quiet: {} };
+let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [], display: {}, quiet: {}, topics: {} };
 try { mine = { ...mine, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* almacenamiento bloqueado */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* solo dura esta visita */ } };
 
@@ -24,7 +25,7 @@ async function collectOpened() {
 
 async function load() {
   if (data && Date.now() - loadedAt < 30000) return;
-  const res = await fetch('data.json', { cache: 'no-store' }).catch(() => null);
+  const res = await fetch('data.json', { cache: 'no-cache' }).catch(() => null);
   if (!res?.ok) { if (data) return; throw new ApiError('No se pudo cargar la lista de publicaciones', 0); }
   data = await res.json();
   loadedAt = Date.now();
@@ -46,7 +47,7 @@ const byDate = (a, b) => (a.published_at < b.published_at ? 1 : a.published_at >
 const isPost = (p) => p.kind !== 'reminder'; // un recordatorio no es una publicación
 const everything = () => data.sources.flatMap((s) => s.items.map((i) => pub(s, i))).sort(byDate);
 const sourceJson = (s) => ({
-  id: s.id, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: null,
+  id: s.id, key: `${s.platform}:${s.external_id}`, handle: s.handle || null, added_at: s.added_at || null, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: null,
   mode: s.mode || 'auto', review_days: s.review_days ?? 1, paused: false, push: true,
   last_check_at: s.last_check_at, last_success_at: s.last_success_at, error: s.error, failures: s.error ? 1 : 0,
   publications: s.items.filter((i) => (i.kind || 'post') !== 'reminder' && !i.reminder).length,
@@ -95,12 +96,13 @@ const STATUS = {
 
 function publications(q) {
   const get = (k) => q.get(k) || '';
-  const text = plain(get('q')), start = Number(get('cursor')) || 0;
+  const only = get('sources') && new Set(get('sources').split(',').map(Number)), text = plain(get('q')), start = Number(get('cursor')) || 0;
   const found = everything().filter((p) => {
     const day = dayKey(new Date(p.published_at));
     return (get('view') === 'all' ? isPost(p) || get('source_id') : get('view') === 'saved' ? p.saved : inbox(p))
       && (!get('status') || STATUS[get('status')](p))
       && (!get('platform') || p.source.platform === get('platform'))
+      && (!only || only.has(p.source.id)) && (!get('saved') || p.saved)
       && (!get('source_id') || p.source.id === Number(get('source_id')))
       && (!text || plain(p.title).includes(text) || plain(p.source.name).includes(text))
       && (!get('date_from') || day >= get('date_from')) && (!get('date_to') || day <= get('date_to'));
@@ -122,6 +124,19 @@ const latest = (per) => [...data.sources].sort((a, b) => a.name.localeCompare(b.
   return { source: sourceJson(s), items: posts.slice(0, per), last_seen: posts.find((p) => p.seen) || null, reminder: items.find((p) => !isPost(p)) || null };
 });
 
+/** Datos reales de cada canal para clasificarlo, más lo que haya decidido el usuario en este navegador. */
+function topicData() {
+  const week = new Date(Date.now() - 7 * 864e5).toISOString();
+  return { config: mine.topics || {}, sources: [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map((s) => {
+    const posts = s.items.map((i) => pub(s, i)).filter(isPost).sort(byDate);
+    return { id: s.id, key: `${s.platform}:${s.external_id}`, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, handle: s.handle || null,
+      description: s.about || '', sample: s.sample || '', topics: s.topics || [], titles: posts.slice(0, 30).map((p) => p.title),
+      recent: posts.filter((p) => new Date(p.published_at).toISOString() >= week).length, unread: posts.filter((p) => inbox(p) && !p.read).length, last_at: posts[0]?.published_at || null };
+  }) };
+}
+/** Resultado de la última petición que atendió la tarea de GitHub. */
+export const lastRequest = () => data?.requests?.[0] || null;
+
 /** Copia de seguridad: el mismo formato que admite la versión con servidor. */
 export function backup() {
   const pubs = {};
@@ -129,7 +144,7 @@ export function backup() {
     const flags = Object.fromEntries(['seen', 'completed', 'saved'].filter((k) => p[k]).map((k) => [k, true]));
     if (Object.keys(flags).length) pubs[keyOf(s, i)] = flags;
   }));
-  return { radar: 1, timezone: state.tz, pubs, sources: data.sources.map((s) => ({ platform: s.platform, url: s.url, name: s.name, review_days: s.review_days ?? 1 })) };
+  return { radar: 1, timezone: state.tz, pubs, topics: { ...EMPTY, ...mine.topics }, sources: data.sources.map((s) => ({ platform: s.platform, url: s.url, name: s.name, review_days: s.review_days ?? 1 })) };
 }
 export function restore(copy) {
   if (copy?.radar !== 1 || typeof copy.pubs !== 'object') throw new ApiError('Ese archivo no es una copia de RADAR', 400);
@@ -137,6 +152,10 @@ export function restore(copy) {
   Object.entries(copy.pubs).forEach(([key, flags]) => {
     ['seen', 'completed', 'saved'].filter((k) => flags[k] === true && !mine.pubs[key]?.[k]).forEach((k) => { mine.pubs[key] = { ...mine.pubs[key], [k]: true }; marked += 1; });
   });
+  if (copy.topics?.v === 1) { // lo decidido en este navegador manda sobre la copia
+    const here = { ...EMPTY, ...mine.topics }, ids = new Set(here.added.map((c) => c.id)), both = (k) => ({ ...copy.topics[k], ...here[k] });
+    mine.topics = { ...here, names: both('names'), merged: both('merged'), assign: both('assign'), added: [...here.added, ...(copy.topics.added || []).filter((c) => !ids.has(c.id))], dismissed: [...new Set([...here.dismissed, ...(copy.topics.dismissed || [])])] };
+  }
   save();
   return marked;
 }
@@ -161,6 +180,7 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
     }
     if (head === 'sources') return [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map(sourceJson);
     if (head === 'preferences') return { preferences: preferences() };
+    if (head === 'topics') return topicData();
   }
   if (route === 'preferences' && method === 'PATCH') {
     if (body.display) mine.display = body.display;
@@ -169,6 +189,7 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
     save();
     return preferences();
   }
+  if (route === 'topics') { mine.topics = body; save(); return body; }
   if (route === 'publications/read-all') {
     let updated = 0;
     data.sources.forEach((s) => s.items.forEach((i) => { if (!pub(s, i).read) { patch(s, i, { read: true }); updated += 1; } }));

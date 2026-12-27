@@ -8,5 +8,7 @@
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
     {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
-  "shortcuts": [{"name": "Notificaciones", "url": "./#/notificaciones"}, {"name": "Mis fuentes", "url": "./#/fuentes"}]
+  "categories": ["news", "entertainment"],
+  "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
+  "shortcuts": [{"name": "Agregar fuentes", "url": "./#/agregar"}, {"name": "Categorías", "url": "./#/categorias"}, {"name": "Notificaciones", "url": "./#/notificaciones"}, {"name": "Mis fuentes", "url": "./#/fuentes"}]
 }

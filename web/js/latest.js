@@ -1,5 +1,6 @@
 // Últimos videos de cada canal y punto donde se quedó el usuario.
 import { PLATFORMS, api, confirmDialog, html, icon, link, plural, state, toast } from './core.js';
+import { viewTabs } from './lists.js';
 import { $, avatar, dot, every, loading, modeBadge, remember, thumb, whenPub } from './ui.js';
 
 const review = (s, p) => html`<div class="manual" ${p && html`data-pub="${p.id}"`}><p><strong>${!p ? 'Sin recordatorios' : p.completed ? 'Revisado' : 'Toca revisarlo'}</strong>
@@ -33,13 +34,13 @@ function channel({ source: s, items, last_seen: last, reminder }) {
 export async function latest(root) {
   const per = state.overview.display.per_channel;
   root.innerHTML = html`<header class="page-head"><div><h1>Últimos videos</h1>
-    <p class="muted">Al abrir uno queda como empezado; márcalo como completado cuando lo termines.</p></div><button class="btn" id="complete-all">${icon('done')}Completar todo</button></header><div id="channels">${loading}</div>`;
+    <p class="muted hint">Al abrir uno queda como empezado; márcalo como completado cuando lo termines.</p></div><button class="btn" id="complete-all">${icon('done')}Completar todo</button></header>${viewTabs('ultimos')}<div id="channels">${loading}</div>`;
   const box = $('#channels', root);
   const load = async () => {
     const rows = await api(`latest?per=${per}`);
     rows.forEach((r) => remember([...r.items, ...(r.reminder ? [r.reminder] : [])]));
     const left = new Map([...box.querySelectorAll('[data-channel]')].map((c) => [c.dataset.channel, $('.strip', c)?.scrollLeft]));
-    box.innerHTML = rows.length ? html`${rows.map(channel)}` : html`<div class="empty"><p>Todavía no sigues ningún canal.</p><button class="btn primary" data-act="add">${icon('plus')}Agregar canal</button></div>`;
+    box.innerHTML = rows.length ? html`${rows.map(channel)}` : html`<div class="empty"><p>Todavía no sigues ningún canal.</p><button class="btn primary" data-act="add">${icon('plus')}Agregar fuentes</button></div>`;
     left.forEach((x, id) => { const strip = $(`[data-channel="${id}"] .strip`, box); if (strip && x) strip.scrollLeft = x; });
   };
   $('#complete-all', root).onclick = async () => {

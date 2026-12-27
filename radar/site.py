@@ -1,7 +1,7 @@
 """Versión para GitHub Pages: sin servidor ni base de datos.
 
 python -m radar.site build WEB [NUEVAS]    lee fuentes.txt y actualiza WEB/data.json
-python -m radar.site apply PETICIONES CARPETA   atiende las peticiones hechas con el botón
+python -m radar.site apply PETICIONES CARPETA [WEB]   atiende las peticiones hechas con el botón
 python -m radar.site notify NUEVAS         envía los avisos con el secreto RADAR_PUSH
 python -m radar.site export DESTINO REPO   prepara el repositorio público
 """
@@ -11,17 +11,19 @@ import re
 import shutil
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from . import core, net
-from .config import ROOT
+from .config import ROOT, settings
 from .listing import FILE, format_line, read_list
-from .providers import ProviderError, detect
+from .providers import PROVIDERS, ProviderError, detect
 
-KEEP = 100  # publicaciones por canal
+KEEP, KEEP_ALL = 100, 4000  # publicaciones por canal y en total: la página se descarga entera en el teléfono
+MAX_LINES = 200  # cambios por petición
+DETAIL = ("handle", "about", "topics")  # datos del canal que ayudan a reconocer su tema
 ZONE = ZoneInfo(os.environ.get("RADAR_TZ") or "America/Santo_Domingo")
 
 
@@ -38,6 +40,9 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
     stamp = now.isoformat(timespec="seconds")
     sources, news = [], []
     channels, problems = read_list(listing)
+    keep = max(30, min(KEEP, KEEP_ALL // max(len(channels), 1)))
+    details = data.pop("details", {})
+    details |= _refresh(channels, previous, now, details)
 
     def add(source: dict, provider, kind: str, external_id: str, title: str, url: str, published: str, *,
             image: str | None = None, history: bool = False) -> None:
@@ -56,10 +61,16 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         source = previous.get((provider.key, channel.external_id))
         if not source:
             source = {"id": data["next_id"], "platform": provider.key, "external_id": channel.external_id,
-                      "avatar": None, "last_success_at": None, "items": []}
+                      "avatar": None, "last_success_at": None, "added_at": stamp, "items": []}
             data["next_id"] += 1
+        detail = details.get(f"{provider.key}:{channel.external_id}", {})
+        source.update({k: v for k, v in detail.items() if v})
+        if handle := channel.extra.get("handle"):
+            source["handle"] = handle
         source["avatar"] = channel.avatar_url or source["avatar"]
-        source.update(name=channel.name, url=channel.url, error=None, review_days=channel.review_days)
+        # Sin nombre en la lista vale el que ya se hubiera leído del canal.
+        name = channel.name if channel.name != channel.external_id else source.get("name") or channel.name
+        source.update(name=name, url=channel.url, error=None, review_days=channel.review_days)
         sources.append(source)
         last = max((i["published_at"] for i in source["items"] if _kind(i) == core.REVIEW), default=None)
         last_day = datetime.fromisoformat(last).astimezone(ZONE).date() if last else None
@@ -78,17 +89,58 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
             source["items"] = [i for i in source["items"] if _kind(i) != core.REVIEW]
             if due:
                 local = now.astimezone(ZONE).date()
-                add(source, provider, core.REVIEW, f"revisar:{local}", core.reminder_text(channel.name, provider.name),
+                add(source, provider, core.REVIEW, f"revisar:{local}", core.reminder_text(name, provider.name),
                     channel.url, stamp)
-        source["items"] = sorted(source["items"], key=lambda i: i["published_at"], reverse=True)[:KEEP]
-        print(f"{channel.name} ({provider.name}, {source['mode']}): {source['error'] or 'bien'}")
+        source["items"] = sorted(source["items"], key=lambda i: i["published_at"], reverse=True)[:keep]
+        print(f"{source['name']} ({provider.name}, {source['mode']}): {source['error'] or 'bien'}")
     for problem in problems:
         print(f"Omitida {problem}")
     if set(previous) != {(s["platform"], s["external_id"]) for s in sources}:
         data["changed_at"] = stamp
     data.update(sources=sources, generated_at=stamp)
-    target.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    _save(target, data)
     return news
+
+
+def _save(target: Path, data: dict) -> None:
+    """Una publicación por línea: archivo compacto y con diferencias legibles en el historial de Git."""
+    items = {}
+
+    def hold(item: dict) -> str:
+        key = f"@@{len(items)}@@"
+        items[f'"{key}"'] = json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+        return key
+
+    light = {**data, "sources": [{**s, "items": [hold(i) for i in s["items"]]} for s in data["sources"]]}
+    text = re.sub(r'"@@\d+@@"', lambda m: items[m.group()], json.dumps(light, ensure_ascii=False, indent=0))
+    target.write_text(text, encoding="utf-8")
+
+
+def _refresh(channels: list, previous: dict, now: datetime, done: dict) -> dict[str, dict]:
+    """Descripción, @usuario y avatar. Con la API, cada semana; sin ella, una sola vez por canal al agregarlo."""
+    youtube, stamp = PROVIDERS["youtube"], now.isoformat(timespec="seconds")
+
+    def detail(c) -> dict:
+        return {**{k: c.extra.get(k) for k in DETAIL}, "avatar": c.avatar_url, "name": c.name, "detail_at": stamp}
+
+    if not settings.youtube_api_key:
+        found = {}
+        for provider, c in channels:
+            key = f"youtube:{c.external_id}"
+            if provider is youtube and key not in done and not previous.get((provider.key, c.external_id), {}).get("detail_at"):
+                if len(found) == 10:  # el resto, en la próxima lectura
+                    break
+                found[key] = detail(youtube.resolve(c.external_id))
+        return found
+    week = (now - timedelta(days=7)).isoformat()
+    due = [c.external_id for p, c in channels if p is youtube
+           and previous.get((p.key, c.external_id), {}).get("detail_at", "") < week]
+    try:
+        found = youtube.refresh(due) if due else {}
+    except ProviderError as exc:
+        print(f"Datos de los canales: {exc}")
+        return {}
+    return {f"youtube:{i}": detail(c) for i, c in found.items()}
 
 
 def _read(source: dict, provider, channel, now: datetime, stamp: str, add, *, quiet: bool) -> None:
@@ -106,6 +158,10 @@ def _read(source: dict, provider, channel, now: datetime, stamp: str, add, *, qu
     if result.extra:
         source["extra"] = result.extra
     source["avatar"] = source["avatar"] or result.avatar_url
+    if source["name"] == channel.external_id and result.channel_name:
+        source["name"] = result.channel_name[:200]
+    if text := core.sample(result.items):
+        source["sample"] = text
     known = {i["external_id"]: i for i in source["items"] if _kind(i) == core.POST}
     for item in result.items:
         if old := known.get(item.external_id):
@@ -116,66 +172,84 @@ def _read(source: dict, provider, channel, now: datetime, stamp: str, add, *, qu
             (f.published or now).isoformat(timespec="seconds"), image=f.item.thumbnail_url, history=not f.is_new)
 
 
-def apply(requests: list[dict], listing: Path = FILE) -> dict[int, str]:
+def apply(requests: list[dict], listing: Path = FILE, web: Path | None = None) -> dict[int, str]:
     """Aplica a fuentes.txt las peticiones creadas por el botón. Devuelve la respuesta para cada una.
 
     Cada línea del cuerpo es "agregar ENLACE [FEED]", "quitar ENLACE" o "revisar ENLACE DÍAS". Cualquier otra cosa se ignora.
+    Con `web`, el resultado también se anota en data.json para que la página pueda mostrarlo.
     """
-    answers = {}
+    answers, reports, details = {}, [], {}
     for request in requests:
         if not request["title"].startswith("RADAR:"):
             continue
-        lines = []
-        for raw in request["body"].splitlines()[:30]:
+        results = []
+        for raw in request["body"].splitlines()[:MAX_LINES]:
             verb, *args = raw.split()[:3] or [""]
             if verb not in ("agregar", "quitar", "revisar") or not args:
                 continue
             try:
-                lines.append({"agregar": _add, "quitar": _remove, "revisar": _review}[verb](listing, *args))
+                action = {"agregar": _add, "quitar": _remove, "revisar": _review}[verb]
+                status, text = action(listing, *args, **({"details": details} if verb == "agregar" else {}))
             except ProviderError as exc:
-                lines.append(f"No se pudo {verb} `{args[0][:200].replace('`', '')}`: {exc}")
-        answers[request["number"]] = "\n".join(f"- {line}" for line in lines) or "No encontré ningún canal en la petición."
+                status, text = "failed", f"No se pudo {verb} `{args[0][:200].replace('`', '')}`: {exc}"
+            results.append({"status": status, "text": text, "link": args[0][:200]})
+        answers[request["number"]] = "\n".join(f"- {x['text']}" for x in results) or "No encontré ningún canal en la petición."
+        reports.append({"number": request["number"], "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "results": [{**x, "text": x["text"].replace("`", "")} for x in results]})
+    target = web and web / "data.json"
+    if target and reports and target.is_file():
+        data = json.loads(target.read_text(encoding="utf-8"))
+        data["requests"] = [*reports, *data.get("requests", [])][:5]
+        data["changed_at"] = reports[0]["at"]
+        data["details"] = details
+        _save(target, data)
     return answers
 
 
-def _add(listing: Path, url: str, feed: str | None = None) -> str:
+def _add(listing: Path, url: str, feed: str | None = None, *, details: dict) -> tuple[str, str]:
     provider = detect(url)
     if feed:
         try:
             net.check_url(feed)
         except (net.UnsafeURL, net.httpx.HTTPError) as exc:
             raise ProviderError(f"el feed no es válido ({exc})")
-    try:
-        channel = provider.resolve(url, feed)
-    except ProviderError:
-        if provider.key == "youtube":
-            raise
-        channel = provider.offline(url, feed)
-    known = {(p.key, c.external_id) for p, c in read_list(listing)[0]}
+    known = {(p.key, c.external_id): c for p, c in read_list(listing)[0]}
+    # Lo que ya está en la lista no gasta ninguna consulta.
+    channel = next((c for (key, _), c in known.items() if key == provider.key == "youtube"
+                    and (c.extra.get("handle") or "").lower() == url.strip("/").rsplit("/", 1)[-1].lower()), None)
+    if not channel:
+        try:
+            channel = provider.resolve(url, feed) if provider.key == "youtube" else provider.offline(url, feed)
+        except ProviderError:
+            if provider.key == "youtube" or not feed:
+                raise
+            channel = provider.offline(url)
     if (provider.key, channel.external_id) in known:
         if not feed:
-            return f"{channel.name} ya estaba en la lista."
+            return "already", f"{known[provider.key, channel.external_id].name} ya estaba en la lista."
         _remove(listing, url if provider.key != "youtube" else channel.url)
+    details[f"{provider.key}:{channel.external_id}"] = {
+        **{k: channel.extra.get(k) for k in DETAIL}, "detail_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     text = listing.read_text(encoding="utf-8").rstrip("\n") if listing.is_file() else ""
     listing.write_text(f"{text}\n{format_line(channel)}\n".lstrip("\n"), encoding="utf-8")
-    return f"{channel.name} ({provider.name}) agregado."
+    return "added", f"{channel.name} ({provider.name}) agregado."
 
 
-def _review(listing: Path, url: str, days: str = "") -> str:
+def _review(listing: Path, url: str, days: str = "") -> tuple[str, str]:
     provider = detect(url)
     target = provider.offline(url).external_id
     found = next((c for p, c in read_list(listing)[0] if (p.key, c.external_id) == (provider.key, target)), None)
     if not found or not days.isdigit():
-        return "No encontré ese canal o la frecuencia no es válida."
+        return "failed", "No encontré ese canal o la frecuencia no es válida."
     found.review_days = min(int(days), 30)
     _remove(listing, url)
     with listing.open("a", encoding="utf-8") as file:
         file.write(format_line(found) + "\n")
-    return f"{found.name}: " + ("sin recordatorios." if not found.review_days else "recordatorio diario." if found.review_days == 1
+    return "changed", f"{found.name}: " + ("sin recordatorios." if not found.review_days else "recordatorio diario." if found.review_days == 1
                                else f"recordatorio cada {found.review_days} días.")
 
 
-def _remove(listing: Path, url: str, *_: str) -> str:
+def _remove(listing: Path, url: str, *_: str) -> tuple[str, str]:
     provider = detect(url)
     target = provider.offline(url).external_id
     kept, removed = [], False
@@ -191,9 +265,9 @@ def _remove(listing: Path, url: str, *_: str) -> str:
                 pass
         kept.append(line)
     if not removed:
-        return "Ese canal no estaba en la lista."
+        return "failed", "Ese canal no estaba en la lista."
     listing.write_text("\n".join(kept) + "\n", encoding="utf-8")
-    return "Canal quitado."
+    return "removed", "Canal quitado."
 
 
 def notify(news: list[dict]) -> None:
@@ -261,8 +335,10 @@ def main() -> None:
             news = build(Path(web))
             if rest:
                 Path(rest[0]).write_text(json.dumps(news, ensure_ascii=False), encoding="utf-8")
-        case ["apply", path, folder]:
-            for number, text in apply(json.loads(Path(path).read_text(encoding="utf-8"))).items():
+        case ["apply", path, folder, *web]:
+            done = apply(json.loads(Path(path).read_text(encoding="utf-8")), web=Path(web[0]) if web else None)
+            for number, text in done.items():
+                text = text.replace("@", "@\u200b")  # que un @canal no mencione a un usuario de GitHub
                 (Path(folder) / f"{int(number)}.md").write_text(text, encoding="utf-8")
         case ["notify", path]:
             notify(json.loads(Path(path).read_text(encoding="utf-8")))

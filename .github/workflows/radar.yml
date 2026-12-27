@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/respuestas"
           gh issue list --author "$GITHUB_REPOSITORY_OWNER" --state open --limit 50 --json number,title,body > "$RUNNER_TEMP/peticiones.json"
-          python -m radar.site apply "$RUNNER_TEMP/peticiones.json" "$RUNNER_TEMP/respuestas"
+          python -m radar.site apply "$RUNNER_TEMP/peticiones.json" "$RUNNER_TEMP/respuestas" web
         env:
           GH_TOKEN: ${{ github.token }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

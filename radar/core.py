@@ -2,6 +2,7 @@
 
 Aquí no hay red, base de datos ni archivos: solo decisiones. monitor.py y site.py guardan el resultado.
 """
+import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -48,6 +49,22 @@ def select_new(items, known, *, oldest: datetime | None, now: datetime, baseline
 def may_have_gap(items, found: list[Found], known) -> bool:
     """Si nada de lo leído se conocía, pudo publicarse más de lo que cabe en la lista."""
     return bool(known) and len(items) >= 10 and len(found) == len(items)
+
+
+LINKS = re.compile(r"https?://\S+|www\.\S+|<[^>]+>")
+
+
+def sample(items) -> str:
+    """Resumen de las descripciones recientes, para reconocer el tema del canal.
+
+    Las frases que se repiten de un video a otro (redes, patrocinios) cuentan una sola vez.
+    """
+    phrases: dict[str, None] = {}
+    for item in items[:15]:
+        for phrase in re.split(r"[\n.!?]+", LINKS.sub(" ", item.summary or "")):
+            if len(phrase := " ".join(phrase.split())) > 12:
+                phrases[phrase[:160]] = None
+    return ". ".join(phrases)[:1200]
 
 
 # --- Recordatorios ---

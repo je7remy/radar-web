@@ -17,6 +17,7 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 MEDIA = "{http://search.yahoo.com/mrss/}"
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 CONTENT = "{http://purl.org/rss/1.0/modules/content/}"
+TAG = re.compile(r"<[^>]*>")
 IMG = re.compile(r"<img[^>]+src=[\"'](https://[^\"']+)", re.I)
 
 
@@ -28,6 +29,11 @@ class Entry:
     published: datetime | None
     image: str | None
     node: object
+
+    @property
+    def summary(self) -> str:
+        text = _text(self.node, f"{MEDIA}group/{MEDIA}description", f"{MEDIA}description", "description", f"{ATOM}summary")
+        return " ".join(html.unescape(TAG.sub(" ", html.unescape(text[:3000]))).split())[:300]
 
 
 @dataclass
@@ -124,7 +130,7 @@ def fetch_items(source, url: str, video_code: re.Pattern) -> FetchResult:
             continue
         match = video_code.search(urlsplit(entry.link).path)
         items.append(Item(match.group(1) if match else entry.guid[:300], entry.title or "Sin título",
-                          entry.link, entry.published, entry.image))
+                          entry.link, entry.published, entry.image, entry.summary))
     return FetchResult(items, "feed", avatar_url=feed.image,
                        etag=res.headers.get("etag"), last_modified=res.headers.get("last-modified"))
 

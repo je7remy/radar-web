@@ -1,7 +1,8 @@
 // Configuración de la versión de GitHub Pages.
-import { api, closeDialog, confirmDialog, dialog, download, html, icon, plural, state, toast, when } from './core.js';
-import { displayFields, quietFields } from './settings.js';
+import { api, confirmDialog, download, html, icon, plural, state, toast, when } from './core.js';
+import { displayFields, installPanel, quietFields } from './settings.js';
 import { REPO, addPending, backup, preferences, restore } from './static.js';
+import { forget } from './organizer.js';
 import { choice, setting } from './ui.js';
 
 const b64 = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -29,33 +30,6 @@ function request(title, lines, label) {
   window.open(requestUrl(title, lines), '_blank', 'noopener');
   addPending(label);
   toast('Pulsa «Create» en la pestaña de GitHub para confirmar', { label: 'Entendido', run() {}, time: 12000 });
-}
-
-const CHANNEL = /^(?:UC[\w-]{22}|@[^\s/]+|(?:https?:\/\/)?(?:www\.|m\.|mobile\.)?(?:youtube|rumble|x|twitter)\.com\/\S+)$/i;
-
-export function staticAdd(done) {
-  const el = dialog(html`<form id="add"><div class="row between"><h2>Agregar canales</h2><button type="button" class="act" data-close aria-label="Cerrar">${icon('close')}</button></div>
-    <label class="field block"><span>Enlaces de YouTube, Rumble o X, uno por línea</span>
-      <textarea name="urls" rows="4" required spellcheck="false" autocapitalize="off" placeholder="https://www.youtube.com/@canal" autofocus></textarea></label>
-    <label class="field block" id="feed" hidden><span>Feed RSS propio (opcional)</span><input name="feed" type="url" placeholder="https://…">
-      <small class="muted">Para un solo canal de Rumble o X, por ejemplo de RSS.app. Quedará visible en el repositorio: no uses uno que lleve una clave.</small></label>
-    <p class="error" role="alert"></p>
-    <p class="muted">Se abrirá GitHub con la petición escrita. Pulsa «Create» y el canal aparecerá en uno o dos minutos.</p>
-    <div class="row end"><button class="btn primary" type="submit">Continuar en GitHub</button></div></form>`);
-  const form = el.querySelector('#add'), feed = el.querySelector('#feed'), error = el.querySelector('.error');
-  const urls = () => form.urls.value.split(/\s+/).filter(Boolean);
-  el.querySelector('[data-close]').onclick = closeDialog;
-  form.urls.oninput = () => { error.textContent = ''; feed.hidden = urls().length !== 1 || !/(rumble|\bx|twitter)\.com/i.test(form.urls.value); };
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const list = urls(), bad = list.find((u) => !CHANNEL.test(u));
-    if (bad) { error.textContent = `No reconozco «${bad}». Pega el enlace completo del canal.`; return; }
-    if (list.length > 30) { error.textContent = 'Agrega como máximo 30 a la vez.'; return; }
-    const extra = feed.hidden ? '' : form.feed.value.trim();
-    request('agregar canales', list.map((u) => `agregar ${u}${extra && ` ${extra}`}`), list.map((u) => u.replace(/^https?:\/\/(www\.)?/, '')).join(', '));
-    closeDialog();
-    done();
-  };
 }
 
 export async function removeChannel(s) {
@@ -95,7 +69,7 @@ export async function staticSettings(root) {
   if (!zones.includes(state.tz)) zones.unshift(state.tz);
   const p = preferences();
   root.innerHTML = html`<header class="page-head"><h1>Configuración</h1></header><div class="settings">
-    <section class="panel"><h2>Avisos</h2>
+    ${installPanel()}<section class="panel"><h2>Avisos</h2>
       <div class="setting"><span>Avisos de esta página<small>${!supported ? 'Este navegador no admite avisos. En iPhone y iPad, añade primero la página a la pantalla de inicio y ábrela desde ahí.'
     : 'Llegan mientras RADAR esté abierto, aunque sea en otra pestaña. Instalado como app en Chrome o Edge puede comprobarlo cerrado, pero el navegador decide cuándo y no lo garantiza.'}</small></span>
         <button class="btn ${!on && 'primary'}" id="simple" ${!supported && 'disabled'}>${on ? 'Desactivar' : 'Activar avisos'}</button></div>
@@ -112,7 +86,7 @@ export async function staticSettings(root) {
       ${displayFields(p.display)}
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
         <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li></ul>
-      <h2>Copia de seguridad</h2><p class="muted">Lo completado y lo guardado vive solo en este navegador. Exporta un archivo para llevarlo a otro, o a RADAR con servidor.</p>
+      <h2>Copia de seguridad</h2><p class="muted">Lo completado y lo guardado vive solo en este navegador. Tus categorías, también. Exporta un archivo para llevarlo a otro, o a RADAR con servidor.</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>
       <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, así que te recuerda cuándo toca revisarlos. La frecuencia se cambia dentro de cada canal, en Mis fuentes.</p>
       <a class="link" href="https://github.com/${REPO}/tree/main/buzon#readme" target="_blank" rel="noopener">Opción avanzada: conectar los avisos de Rumble por correo</a></section></div>`;
@@ -131,7 +105,7 @@ export async function staticSettings(root) {
   root.onchange = async (e) => {
     const { name, value } = e.target, f = (n) => root.querySelector(`[name=${n}]`).value;
     if (e.target.id === 'import') {
-      try { toast(plural(restore(JSON.parse(await e.target.files[0].text())), 'marca recuperada', 'marcas recuperadas')); } catch { toast('Ese archivo no es una copia de RADAR'); }
+      try { toast(plural(restore(JSON.parse(await e.target.files[0].text())), 'marca recuperada', 'marcas recuperadas')); forget(); } catch { toast('Ese archivo no es una copia de RADAR'); }
       return;
     }
     if (name.startsWith('quiet') && Boolean(f('quiet_start')) !== Boolean(f('quiet_end'))) return; // falta la otra hora

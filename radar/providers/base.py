@@ -25,7 +25,7 @@ class Channel:
     url: str
     avatar_url: str | None = None
     feed_url: str | None = None
-    extra: dict = field(default_factory=dict)
+    extra: dict = field(default_factory=dict)  # handle, about y topics si se conocen; lo demás es del proveedor
     review_days: int = 1  # canales sin feed: cada cuánto recordar que toca revisarlos (0 = nunca)
 
 
@@ -36,6 +36,7 @@ class Item:
     url: str
     published_at: datetime | None = None
     thumbnail_url: str | None = None
+    summary: str = ""  # comienzo de la descripción; solo se usa para reconocer el tema del canal
 
 
 @dataclass

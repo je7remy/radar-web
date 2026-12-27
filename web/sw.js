@@ -1,7 +1,8 @@
 // Service worker: recibe los avisos con la app cerrada y guarda la interfaz para abrir sin conexión.
-const CACHE = 'radar-8';
+const CACHE = 'radar-9';
 const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/ui.js', 'js/home.js', 'js/latest.js', 'js/lists.js',
-  'js/sources.js', 'js/settings.js', 'js/push.js', 'js/static.js', 'js/static-settings.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
+  'js/sources.js', 'js/settings.js', 'js/push.js', 'js/static.js', 'js/static-settings.js', 'js/add.js', 'js/categories.js',
+  'js/organizer.js', 'js/topics.js', 'js/links.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
 const STATIC = new URL(location.href).searchParams.has('static'); // GitHub Pages: no hay API
 const asset = (path) => new URL(path, self.registration.scope).href;
 
