@@ -4,12 +4,12 @@ import {
   toast, when,
 } from './core.js';
 import * as push from './push.js';
-import { removeChannel, staticAdd, staticSettings } from './static-settings.js';
+import { changeReview, removeChannel, staticAdd, staticSettings } from './static-settings.js';
 import { pendingChanges } from './static.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const dot = (platform) => html`<i class="dot ${platform}"></i>`;
-const thumb = (p) => html`<span class="thumb">${icon('play')}${p.thumbnail
+const thumb = (p) => html`<span class="thumb">${icon(p.reminder ? 'bell' : 'play')}${p.thumbnail
   && html`<img src="${p.thumbnail}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`}</span>`;
 const avatar = (s) => html`<span class="avatar">${s.name.slice(0, 1).toUpperCase()}${s.avatar
   && html`<img src="${s.avatar}" alt="" loading="lazy" referrerpolicy="no-referrer">`}</span>`;
@@ -64,9 +64,9 @@ let opened = null;
 /** Al volver del video, pregunta si se terminó: YouTube, Rumble y X no lo comunican. */
 export function askCompleted(refresh) {
   if (!opened) return;
-  const { id, title, changed } = opened;
+  const { id, question, changed } = opened;
   opened = null;
-  toast(`¿Terminaste «${title.length > 60 ? `${title.slice(0, 60)}…` : title}»?`, {
+  toast(question, {
     label: 'Sí, completado', time: 15000,
     run: () => api(`publications/${id}`, { method: 'PATCH', body: { completed: true } })
       .then(() => { changed(); return refresh(); }).catch((e) => toast(e.message)),
@@ -94,7 +94,7 @@ export async function publicationAction(act, el, changed) {
     if (active) $(`button[data-act="${active}"]`, next)?.focus();
   };
   if (act === 'visit') {
-    if (!p.completed) opened = { id: p.id, title: p.title, changed };
+    if (!p.completed) opened = { id: p.id, question: p.reminder ? `¿Ya revisaste ${p.source.name} en ${PLATFORMS[p.source.platform]}?` : `¿Terminaste «${p.title.length > 60 ? `${p.title.slice(0, 60)}…` : p.title}»?`, changed };
     if (!p.seen || unread(p)) repaint(await patch({ seen: true }));
     return;
   }
@@ -239,16 +239,13 @@ const welcome = (o) => html`<div class="welcome"><h1>Agrega tu primer canal</h1>
 
 // --- Últimos videos por canal -----------------------------------------------
 
-// Canales que RADAR no puede leer: se abren con la sesión del navegador y se recuerda la última revisión.
-const VISITS = 'radar-visitas';
-const visits = () => { try { return JSON.parse(localStorage.getItem(VISITS)) || {}; } catch { return {}; } };
-const markVisit = (url) => { try { localStorage.setItem(VISITS, JSON.stringify({ ...visits(), [url]: new Date().toISOString() })); } catch { /* sin almacenamiento */ } };
-const manual = (s) => {
-  const last = visits()[s.url];
-  return html`<div class="manual"><p>${PLATFORMS[s.platform]} no deja que RADAR lea este canal. Ábrelo con tu sesión y aquí queda anotado cuándo lo revisaste${isStatic && ', o conecta el buzón en Configuración'}.
-    <small>${last ? `Última revisión: ${when(last)}` : 'Todavía no lo has revisado desde aquí'}</small></p>
-    <a class="btn" href="${link(s.url)}" target="_blank" rel="noopener" data-visit="${s.url}">${icon('open')}Abrir en ${PLATFORMS[s.platform]}</a></div>`;
-};
+// Rumble y X sin feed: RADAR recuerda que toca revisarlos, sin saber si hay algo nuevo.
+const EVERY = { 0: 'nunca', 1: 'cada día', 2: 'cada 2 días', 3: 'cada 3 días', 7: 'cada semana' };
+const every = (days) => EVERY[days] || `cada ${days} días`;
+const review = (s, p) => html`<div class="manual" ${p && html`data-pub="${p.id}"`}><p><strong>${!p ? 'Sin recordatorios' : p.completed ? 'Revisado' : 'Toca revisarlo'}</strong>
+  <small>${!p ? 'Puedes activarlos dentro del canal.' : p.completed ? `Te lo recordaré de nuevo ${every(s.review_days)}.` : html`Recordatorio de ${whenPub(p)}. ${PLATFORMS[s.platform]} no comunica si hay algo nuevo.`}</small></p>
+  <div class="row"><a class="btn ${p && !p.completed && 'primary'}" href="${link(s.url)}" target="_blank" rel="noopener" ${p && html`data-act="visit"`}>${icon('open')}Abrir en ${PLATFORMS[s.platform]}</a>
+  ${p && html`<button class="btn" data-done="${p.id}" aria-pressed="${p.completed}">${icon('done')}${p.completed ? 'Completado' : 'Completar'}</button>`}</div></div>`;
 
 export async function latest(root) {
   root.innerHTML = html`<header class="page-head"><div><h1>Últimos videos</h1>
@@ -262,12 +259,16 @@ export async function latest(root) {
     <div class="actions"><button class="act ${p.completed && 'on'}" data-done="${p.id}" aria-pressed="${p.completed}">${icon('done')}${p.completed ? 'Completado' : 'Completar'}</button>
       ${!p.completed && html`<button class="act" data-until="${p.id}" title="Marcar este y todos los anteriores como completados">Hasta aquí</button>`}</div></article>`;
   const channel = ({ source: s, items, last_seen: last }) => {
+    if (s.review_days != null) {
+      return html`<section class="channel" data-channel="${s.id}"><div class="channel-head">${avatar(s)}<div><h2><a href="#/fuentes/${s.id}">${s.name}</a></h2>
+        <p>${dot(s.platform)}${PLATFORMS[s.platform]}</p></div></div>${review(s, items[0])}</section>`;
+    }
     const after = last ? items.filter((p) => (p.published_at || p.detected_at) > (last.published_at || last.detected_at)).length : 0;
     const done = items.filter((p) => p.completed).length;
     return html`<section class="channel" data-channel="${s.id}"><div class="channel-head">${avatar(s)}<div><h2><a href="#/fuentes/${s.id}">${s.name}</a></h2>
       <p>${dot(s.platform)}${PLATFORMS[s.platform]}${last && html`. ${after ? html`<strong>${after >= items.length ? `${after} o más` : after} ${after === 1 ? 'nuevo' : 'nuevos'}</strong> desde «${last.title}»` : 'Nada nuevo desde donde quedaste'}`}</p></div>
       ${items.length > 0 && html`<label class="track">${done} de ${items.length} completados<progress max="${items.length}" value="${done}"></progress></label>`}</div>
-      ${s.error && (items.length ? html`<p class="note bad">${icon('warn')}<span>${s.error}</span></p>` : manual(s))}
+      ${s.error && html`<p class="note bad">${icon('warn')}<span>${s.error}</span></p>`}
       ${items.length ? html`<div class="strip" tabindex="0" role="group" aria-label="Últimos videos de ${s.name}">${items.map((p) => tile(p, last && p.id === last.id))}</div>`
     : !s.error && html`<p class="muted">Todavía no se ha leído ninguna publicación.</p>`}</section>`;
   };
@@ -288,7 +289,6 @@ export async function latest(root) {
     } catch (e) { toast(e.message); }
   };
   box.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-visit]')) { markVisit(e.target.closest('[data-visit]').dataset.visit); setTimeout(() => load().catch(() => {}), 600); return; }
     const done = e.target.closest('[data-done]'), until = e.target.closest('[data-until]');
     if (e.target.closest('[data-act=visit]')) { setTimeout(() => load().catch(() => {}), 600); return; }
     if (!done && !until) return;
@@ -371,7 +371,7 @@ export const saved = async (root) => {
 
 // --- Fuentes --------------------------------------------------------------
 
-const status = (s) => (isStatic && !s.error ? html`<span class="state">Comprobada ${when(s.last_check_at)}</span>` : s.paused ? html`<span class="state">En pausa</span>`
+const status = (s) => (s.review_days != null ? html`<span class="state">Recordatorio: ${every(s.review_days)}</span>` : isStatic && !s.error ? html`<span class="state">Comprobada ${when(s.last_check_at)}</span>` : s.paused ? html`<span class="state">En pausa</span>`
   : s.error ? html`<span class="state bad">${icon('warn')}${s.error}</span>`
     : html`<span class="state">Comprobada ${when(s.last_check_at)}, próxima ${inFuture(s.next_check_at)}</span>`);
 
@@ -387,7 +387,7 @@ export async function sources(root) {
     $('#sources', root).innerHTML = html`${waiting.length > 0 && html`<p class="note">${icon('refresh')}<span class="break">En camino: ${waiting.join(', ')}. Aparecerá aquí uno o dos minutos después de confirmar en GitHub.</span></p>`}${found.length ? html`<ul class="sources">${found.map((s) => {
       const verb = s.paused ? 'Reactivar' : 'Pausar';
       return html`<li class="${s.paused && 'paused'}">
-        <a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${PLATFORMS[s.platform]}, ${plural(s.publications, 'publicación', 'publicaciones')}</small>${status(s)}</span></a>
+        <a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${PLATFORMS[s.platform]}${s.review_days == null && `, ${plural(s.publications, 'publicación', 'publicaciones')}`}</small>${status(s)}</span></a>
         ${!isStatic && html`<button class="act" data-src="${s.id}" title="${verb}" aria-label="${verb} ${s.name}">${icon(s.paused ? 'play' : 'pause')}</button>`}</li>`;
     })}</ul>` : html`<div class="empty"><p>${rows.length ? 'Ninguna fuente coincide.' : 'Todavía no sigues ningún canal.'}</p></div>`}`;
   };
@@ -417,8 +417,11 @@ const sourceList = (root, id) => list($('#list', root), () => ({ view: 'all', so
 
 async function staticSource(root, s) {
   root.innerHTML = html`${sourceHead(s)}${s.error && html`<p class="note bad">${icon('warn')}<span>${s.error}. ${s.last_success_at ? `Se muestra lo leído ${when(s.last_success_at)}.` : ''}</span></p>`}
+    ${s.review_days != null && html`<div class="panel review"><label class="setting"><span>Recordarme que lo revise<small>${PLATFORMS[s.platform]} no deja que RADAR lea este canal, así que el aviso no significa que haya algo nuevo. El cambio se confirma en GitHub.</small></span>
+      <select id="every">${Object.entries(EVERY).map(([d, t]) => html`<option value="${d}" ${Number(d) === s.review_days && 'selected'}>${t[0].toUpperCase() + t.slice(1)}</option>`)}</select></label></div>`}
     <div class="list" id="list"></div><button class="btn danger" id="remove">${icon('trash')}Quitar canal</button>`;
   $('#remove', root).onclick = () => removeChannel(s);
+  if ($('#every', root)) $('#every', root).onchange = (e) => changeReview(s, e.target.value);
   await sourceList(root, s.id);
 }
 

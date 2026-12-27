@@ -1,5 +1,5 @@
 // Service worker: recibe los avisos con la app cerrada y guarda la interfaz para abrir sin conexión.
-const CACHE = 'radar-5';
+const CACHE = 'radar-6';
 const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/views.js', 'js/push.js', 'js/static.js',
   'js/static-settings.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
 const STATIC = new URL(location.href).searchParams.has('static'); // GitHub Pages: no hay API
@@ -11,7 +11,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'radar-abiertos').map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !['radar-abiertos', 'radar-avisos'].includes(k)).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -29,6 +29,45 @@ self.addEventListener('fetch', (e) => {
   }).catch(async () => (await caches.match(e.request)) || Response.error()));
 });
 
+// --- Avisos sin servidor (GitHub Pages) ---
+// Compara data.json con lo ya avisado. Se llama desde la página abierta y, si está instalada, por periodicsync.
+const NOTICES = () => caches.open('radar-avisos');
+const MARK = () => asset('avisos-estado');
+async function readMark() { const r = await (await NOTICES()).match(MARK()); return r ? r.json() : null; }
+async function writeMark(mark) { await (await NOTICES()).put(MARK(), new Response(JSON.stringify(mark))); }
+
+let checking = Promise.resolve();
+const checkNews = () => (checking = checking.then(async () => {
+  const mark = await readMark();
+  if (!mark || Notification.permission !== 'granted') return;
+  const data = await (await fetch(asset('data.json'), { cache: 'no-store' })).json();
+  const fresh = data.sources.flatMap((s) => s.items.filter((i) => !i.history && i.detected_at > mark.since && !mark.done.includes(`${s.platform}:${i.external_id}`))
+    .map((i) => ({ s, i, key: `${s.platform}:${i.external_id}` })));
+  await writeMark({ since: data.generated_at > mark.since ? data.generated_at : mark.since, done: mark.done.slice(-200) });
+  if (fresh.length > 4) {
+    await self.registration.showNotification(`${fresh.length} novedades en RADAR`, { body: [...new Set(fresh.map(({ s }) => s.name))].join(', '), tag: 'resumen', icon: asset('icons/icon-192.png'), badge: asset('icons/badge-96.png'), data: { url: asset('#/notificaciones') } });
+    return;
+  }
+  for (const { s, i, key } of fresh) {
+    await self.registration.showNotification(i.reminder ? i.title : `Nueva publicación de ${s.name}`, {
+      body: i.reminder ? 'Ábrelo para ver si hay algo nuevo.' : i.title, tag: key, icon: s.avatar || asset('icons/icon-192.png'), badge: asset('icons/badge-96.png'),
+      ...(i.thumbnail ? { image: i.thumbnail } : {}), data: { url: i.url, id: key },
+    });
+  }
+}).catch(() => {}));
+
+self.addEventListener('message', (e) => {
+  const reply = (v) => e.ports[0]?.postMessage(v);
+  const jobs = {
+    'avisos-on': () => writeMark({ since: new Date().toISOString(), done: [] }).then(() => reply(true)),
+    'avisos-off': async () => { await (await NOTICES()).delete(MARK()); reply(false); },
+    'avisos-estado': async () => reply(Boolean(await readMark())),
+    'avisos-ver': async () => { await checkNews(); reply(true); },
+  };
+  if (jobs[e.data?.type]) e.waitUntil(jobs[e.data.type]());
+});
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'radar') e.waitUntil(checkNews()); });
+
 self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data.json(); } catch { /* aviso sin contenido legible */ }
@@ -43,6 +82,7 @@ self.addEventListener('push', (e) => {
   if (data.id) options.actions = [{ action: 'open', title: 'Ver publicación' }, ...(STATIC ? [] : [{ action: 'save', title: 'Guardar' }])];
   e.waitUntil(Promise.all([
     self.registration.showNotification(data.title || 'RADAR', options),
+    STATIC && data.id && readMark().then((m) => m && writeMark({ ...m, done: [...m.done, String(data.id)] })),
     self.clients.matchAll({ type: 'window' }).then((all) => all.forEach((c) => c.postMessage('refresh'))),
   ]));
 });

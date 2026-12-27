@@ -1,6 +1,7 @@
 // Arranque, sesión, navegación y refresco.
 import { api, html, icon, isStatic, logo, state, toast } from './core.js';
 import * as push from './push.js';
+import { checkNews } from './static-settings.js';
 import * as views from './views.js';
 
 const root = document.getElementById('root');
@@ -105,7 +106,7 @@ async function start() {
   layout();
   await loadOverview();
   await route();
-  if (!isStatic) push.sync();
+  if (isStatic) checkNews().catch(() => {}); else push.sync();
 }
 
 function boot() {
@@ -148,6 +149,7 @@ const fingerprint = () => {
   return JSON.stringify([o.pending, o.sources, o.week, o.today]);
 };
 async function update() {
+  if (isStatic) checkNews().catch(() => {}); // también con la pestaña en segundo plano
   if (document.hidden || !document.getElementById('main') || !state.overview) return;
   const before = fingerprint();
   try {

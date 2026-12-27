@@ -38,6 +38,7 @@ function pub(s, i) {
   return {
     id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at,
     is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: own.seen ?? done, completed: done,
+    reminder: !!i.reminder,
     source: { id: s.id, name: s.name, platform: s.platform, avatar: s.avatar },
   };
 }
@@ -46,7 +47,7 @@ const everything = () => data.sources.flatMap((s) => s.items.map((i) => pub(s, i
 const sourceJson = (s) => ({
   id: s.id, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, paused: false, push: true,
   last_check_at: s.last_check_at, last_success_at: s.last_success_at, error: s.error, failures: s.error ? 1 : 0,
-  publications: s.items.length,
+  publications: s.items.length, review_days: s.review_days ?? null,
 });
 const inbox = (p) => p.is_new && !p.dismissed;
 const plain = (t) => t.toLowerCase();

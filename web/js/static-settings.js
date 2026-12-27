@@ -61,15 +61,41 @@ export async function removeChannel(s) {
   request('quitar canal', [`quitar ${s.url}`], `quitar ${s.name}`);
 }
 
+export function changeReview(s, days) {
+  request('cambiar recordatorio', [`revisar ${s.url} ${days}`], `recordatorio de ${s.name}`);
+}
+
+const ask = (type) => navigator.serviceWorker.ready.then((reg) => new Promise((resolve) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = (e) => resolve(e.data);
+  reg.active.postMessage({ type }, [channel.port2]);
+}));
+
+async function turnOn() {
+  if (await Notification.requestPermission() !== 'granted') throw new Error('El navegador tiene bloqueadas las notificaciones de esta página. Permítelas en los permisos del sitio.');
+  await ask('avisos-on');
+  // Con la app instalada, Chrome y Edge permiten comprobar de vez en cuando aunque esté cerrada.
+  const reg = await navigator.serviceWorker.ready;
+  await reg.periodicSync?.register('radar', { minInterval: 3 * 36e5 }).catch(() => {});
+}
+async function turnOff() {
+  await ask('avisos-off');
+  await (await navigator.serviceWorker.ready).periodicSync?.unregister('radar').catch(() => {});
+}
+export const checkNews = async () => { if (supported && Notification.permission === 'granted') await ask('avisos-ver'); };
+
 export async function staticSettings(root) {
   const o = state.overview, sub = supported && await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  const on = supported && Notification.permission === 'granted' && await ask('avisos-estado');
   const zones = Intl.supportedValuesOf?.('timeZone') || [state.tz];
   if (!zones.includes(state.tz)) zones.unshift(state.tz);
   root.innerHTML = html`<header class="page-head"><h1>Configuración</h1></header><div class="settings">
-    <section class="panel"><h2>Avisos en este dispositivo</h2>
-      <p class="muted">${supported ? html`Esta página no tiene servidor, así que los avisos los envía GitHub. Hay que guardar una vez la dirección de este dispositivo como secreto del repositorio.`
-    : 'Este navegador no admite avisos. En iPhone y iPad, añade primero la página a la pantalla de inicio y ábrela desde ahí.'}</p>
-      <button class="btn primary" id="prepare" ${!supported && 'disabled'}>${sub ? 'Preparar de nuevo' : 'Preparar este dispositivo'}</button>
+    <section class="panel"><h2>Avisos</h2>
+      <div class="setting"><span>Avisos de esta página<small>${!supported ? 'Este navegador no admite avisos. En iPhone y iPad, añade primero la página a la pantalla de inicio y ábrela desde ahí.'
+    : 'Llegan mientras RADAR esté abierto, aunque sea en otra pestaña. Si lo instalas como app en Chrome o Edge, también puede avisar cerrado, cuando el navegador lo permita.'}</small></span>
+        <button class="btn ${!on && 'primary'}" id="simple" ${!supported && 'disabled'}>${on ? 'Desactivar' : 'Activar avisos'}</button></div>
+      <h3>Con todo cerrado y sin esperar</h3><p class="muted">Opcional. GitHub envía el aviso en cuanto lee los canales. Hay que guardar una vez la dirección de este dispositivo como secreto.</p>
+      <button class="btn" id="prepare" ${!supported && 'disabled'}>${sub ? 'Preparar de nuevo' : 'Preparar este dispositivo'}</button>
       <div id="secret" hidden><h3>1. Copia este texto</h3><p class="muted">Es privado. No lo pegues en ningún archivo ni chat.</p>
         <button class="btn" id="copy">Copiar</button>
         <h3>2. Guárdalo en GitHub</h3><p class="muted">Crea el secreto RADAR_PUSH y pega el texto como valor. Para otro dispositivo, añade su texto en una línea nueva.</p>
@@ -80,11 +106,13 @@ export async function staticSettings(root) {
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
         <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li>
         <li><span>Lo visto y lo guardado</span><span>Solo en este navegador</span></li></ul>
-      <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, pero sí te avisan a ti: Rumble por correo y X en el teléfono. El buzón convierte esos avisos en publicaciones. Es gratis y no usa tus contraseñas.</p>
-      <a class="btn" href="https://github.com/${REPO}/tree/main/buzon#readme" target="_blank" rel="noopener">${icon('open')}Conectar el buzón</a>
-      <a class="btn" href="https://github.com/${REPO}/settings/secrets/actions/new" target="_blank" rel="noopener">Guardar un secreto</a></section></div>`;
+      <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, así que te recuerda cuándo toca revisarlos. La frecuencia se cambia dentro de cada canal, en Mis fuentes.</p>
+      <a class="link" href="https://github.com/${REPO}/tree/main/buzon#readme" target="_blank" rel="noopener">Opción avanzada: conectar los avisos de Rumble por correo</a></section></div>`;
   const $ = (id) => root.querySelector(id);
   let line = '';
+  $('#simple').onclick = async () => {
+    try { await (on ? turnOff() : turnOn()); toast(on ? 'Avisos desactivados' : 'Avisos activados'); staticSettings(root); } catch (e) { toast(e.message); }
+  };
   $('#prepare').onclick = async (e) => {
     e.currentTarget.disabled = true;
     try { line = await prepare(); $('#secret').hidden = false; } catch (err) { toast(err.message); $('#prepare').disabled = false; }

@@ -21,6 +21,8 @@ def read_list(path: Path = FILE) -> tuple[list[tuple[Provider, Channel]], list[s
         try:
             channel = provider.offline(url, extra.get("feed"))
             channel.avatar_url = extra.get("avatar")
+            if extra.get("revisar", "").isdigit():
+                channel.review_days = min(int(extra["revisar"]), 30)
         except ProviderError as exc:
             problems.append(f"{url}: {exc}")
             continue
@@ -30,6 +32,7 @@ def read_list(path: Path = FILE) -> tuple[list[tuple[Provider, Channel]], list[s
 
 
 def format_line(channel: Channel) -> str:
-    options = "".join(f" {k}={v}" for k, v in (("feed", channel.feed_url), ("avatar", channel.avatar_url))
+    options = "".join(f" {k}={v}" for k, v in (("feed", channel.feed_url), ("avatar", channel.avatar_url),
+                                               ("revisar", str(channel.review_days) if channel.review_days != 1 else None))
                       if v and not any(c.isspace() for c in v))
     return f"{channel.url}{options} # {' '.join(channel.name.split())}"

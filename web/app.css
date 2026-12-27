@@ -111,7 +111,8 @@ main { padding: 28px 32px 48px; }
 .track { margin-left: auto; flex: none; display: grid; gap: 5px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .track progress { appearance: none; width: 150px; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--raise); } .track progress::-webkit-progress-bar { background: var(--raise); } .track progress::-webkit-progress-value { background: var(--done); } .track progress::-moz-progress-bar { background: var(--done); }
 .tile.here { box-shadow: 0 0 0 2px var(--accent); } .tag { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 11px; background: #17181cd9; color: var(--text); font-size: 12px; font-weight: 600; } .here-tag { background: var(--accent); color: var(--on-accent); } .tile-thumb { position: relative; display: block; }
 
-.manual { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; background: var(--panel); border-radius: var(--r); } .manual p { flex: 1 1 280px; max-width: 65ch; color: var(--muted); } .manual small { display: block; margin-top: 4px; color: var(--text); font-size: 14px; }
+.manual { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; background: var(--panel); border-radius: var(--r); } .manual p { flex: 1 1 280px; max-width: 65ch; color: var(--muted); } .manual strong { color: var(--text); font-weight: 600; } .panel.review { max-width: 980px; padding: 6px 20px; margin-bottom: 16px; } .panel.review .setting { border: 0; }
+.manual small { display: block; margin-top: 4px; font-size: 14px; }
 
 /* Listas de publicaciones */
 .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }

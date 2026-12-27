@@ -10,16 +10,42 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 from . import net
-from .config import ROOT
+from .config import ROOT, settings
 from .listing import FILE, format_line, read_list
 from .providers import ProviderError, detect
 
+DEFAULT_RUMBLE = "https://openrss.org/rumble.com/{path}"
+REVIEW_HOUR = 18  # hora local a partir de la cual se recuerda revisar los canales sin feed
 KEEP = 100  # publicaciones por canal
+
+
+def readable(provider, channel) -> bool:
+    """Si hay de dónde leer el canal. Rumble y X solo se leen con un feed o un token que haya puesto el usuario."""
+    if provider.key == "youtube" or channel.feed_url:
+        return True
+    if provider.key == "rumble":
+        return settings.rumble_feed_template not in ("", DEFAULT_RUMBLE)
+    return bool(settings.x_bearer_token or settings.x_feed_template)
+
+
+def remind(source: dict, provider, channel, now: datetime) -> dict | None:
+    """Deja un único recordatorio pendiente por canal y devuelve el nuevo, si toca. No afirma que haya novedades."""
+    local = now.astimezone(ZoneInfo(os.environ.get("RADAR_TZ") or "America/Santo_Domingo"))
+    last = source["items"][0]["external_id"].removeprefix("revisar:") if source["items"] else None
+    if not channel.review_days:
+        source["items"] = []
+        return None
+    if last and ((local.date() - date.fromisoformat(last)).days < channel.review_days or local.hour < REVIEW_HOUR):
+        return None
+    stamp = now.isoformat(timespec="seconds")
+    return {"external_id": f"revisar:{local.date()}", "title": f"Toca revisar {channel.name} en {provider.name}",
+            "url": channel.url, "thumbnail": None, "published_at": stamp, "detected_at": stamp, "reminder": True}
 
 
 def build(web: Path, listing: Path = FILE) -> list[dict]:
@@ -43,6 +69,17 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         source["avatar"] = channel.avatar_url or source["avatar"]
         source.update(name=channel.name, url=channel.url, last_check_at=stamp, error=None)
         sources.append(source)
+        source["review_days"] = None if readable(provider, channel) else channel.review_days
+        if source["review_days"] is None:
+            source["items"] = [i for i in source["items"] if not i.get("reminder")]
+        else:
+            if source["items"] and not source["items"][0].get("reminder"):
+                continue  # tuvo feed: se conserva lo leído
+            if entry := remind(source, provider, channel, now):
+                source["items"] = [{"id": new_id(), **entry}]
+                news.append({"title": entry["title"], "body": "Ábrelo para ver si hay algo nuevo.", "url": channel.url,
+                             "id": f"{provider.key}:{entry['external_id']}", "tag": f"{provider.key}:{channel.external_id}"})
+            continue
         try:
             result = provider.fetch(SimpleNamespace(
                 external_id=channel.external_id, url=channel.url, feed_url=channel.feed_url,
@@ -86,7 +123,7 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
 def apply(requests: list[dict], listing: Path = FILE) -> dict[int, str]:
     """Aplica a fuentes.txt las peticiones creadas por el botón. Devuelve la respuesta para cada una.
 
-    Cada línea del cuerpo es "agregar ENLACE [FEED]" o "quitar ENLACE". Cualquier otra cosa se ignora.
+    Cada línea del cuerpo es "agregar ENLACE [FEED]", "quitar ENLACE" o "revisar ENLACE DÍAS". Cualquier otra cosa se ignora.
     """
     answers = {}
     for request in requests:
@@ -95,10 +132,10 @@ def apply(requests: list[dict], listing: Path = FILE) -> dict[int, str]:
         lines = []
         for raw in request["body"].splitlines()[:30]:
             verb, *args = raw.split()[:3] or [""]
-            if verb not in ("agregar", "quitar") or not args:
+            if verb not in ("agregar", "quitar", "revisar") or not args:
                 continue
             try:
-                lines.append(_add(listing, *args) if verb == "agregar" else _remove(listing, args[0]))
+                lines.append({"agregar": _add, "quitar": _remove, "revisar": _review}[verb](listing, *args))
             except ProviderError as exc:
                 lines.append(f"No se pudo {verb} `{args[0][:200].replace('`', '')}`: {exc}")
         answers[request["number"]] = "\n".join(f"- {line}" for line in lines) or "No encontré ningún canal en la petición."
@@ -128,7 +165,21 @@ def _add(listing: Path, url: str, feed: str | None = None) -> str:
     return f"{channel.name} ({provider.name}) agregado."
 
 
-def _remove(listing: Path, url: str) -> str:
+def _review(listing: Path, url: str, days: str = "") -> str:
+    provider = detect(url)
+    target = provider.offline(url).external_id
+    found = next((c for p, c in read_list(listing)[0] if (p.key, c.external_id) == (provider.key, target)), None)
+    if not found or not days.isdigit():
+        return "No encontré ese canal o la frecuencia no es válida."
+    found.review_days = min(int(days), 30)
+    _remove(listing, url)
+    with listing.open("a", encoding="utf-8") as file:
+        file.write(format_line(found) + "\n")
+    return f"{found.name}: " + ("sin recordatorios." if not found.review_days else "recordatorio diario." if found.review_days == 1
+                               else f"recordatorio cada {found.review_days} días.")
+
+
+def _remove(listing: Path, url: str, *_: str) -> str:
     provider = detect(url)
     target = provider.offline(url).external_id
     kept, removed = [], False
