@@ -1,0 +1,164 @@
+// Arranque, sesión, navegación y refresco.
+import { api, html, icon, isStatic, logo, state, toast } from './core.js';
+import * as push from './push.js';
+import * as views from './views.js';
+
+const root = document.getElementById('root');
+const NAV = [
+  ['', 'home', 'Inicio'], ['ultimos', 'latest', 'Últimos videos'], ['notificaciones', 'bell', 'Notificaciones', 'pending'], ['fuentes', 'sources', 'Mis fuentes'],
+  ['guardados', 'save', 'Guardados', 'saved'], ['configuracion', 'gear', 'Configuración'],
+];
+const ROUTES = {
+  '': views.home, ultimos: views.latest, notificaciones: views.notifications, publicaciones: views.all, fuentes: views.sources,
+  guardados: views.saved, configuracion: views.settings,
+};
+let refresh = null, routeRun = 0;
+
+function layout() {
+  root.innerHTML = html`<nav class="side" aria-label="Principal"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}<b>RADAR</b></a>
+      <div class="nav">${NAV.map(([path, ic, label, count]) => html`<a href="#/${path}" data-nav="${path}" title="${label}">${icon(ic)}<span>${label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
+      <p class="worker" id="worker"></p></nav>
+    <div class="shell"><header class="top"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}</a>
+      <form role="search" id="search">${icon('search')}<input type="search" name="q" aria-label="Buscar publicaciones" placeholder="Buscar publicaciones"></form>
+      <button class="btn primary" data-act="add" aria-label="Agregar canal">${icon('plus')}<span>Agregar canal</span></button>
+      <a class="act gear" href="#/configuracion" aria-label="Configuración">${icon('gear')}</a>
+      <a class="act bell" href="#/notificaciones" aria-label="Notificaciones">${icon('bell')}<em data-count="pending" hidden></em></a></header>
+      <main id="main" tabindex="-1"></main></div>`;
+  document.getElementById('search').onsubmit = (e) => {
+    e.preventDefault();
+    const q = e.target.q.value.trim();
+    if (q) location.hash = `#/publicaciones?q=${encodeURIComponent(q)}`;
+  };
+}
+
+async function loadOverview() {
+  const o = state.overview = await api('overview');
+  state.tz = o.timezone;
+  const counts = { pending: o.pending, saved: o.saved };
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const n = counts[el.dataset.count];
+    el.hidden = !n;
+    el.textContent = n > 99 ? '99+' : n;
+  });
+  document.title = o.pending ? `(${o.pending}) RADAR` : 'RADAR';
+  if (o.pending) navigator.setAppBadge?.(o.pending).catch(() => {}); else navigator.clearAppBadge?.().catch(() => {});
+  const w = document.getElementById('worker');
+  if (w) {
+    w.className = `worker ${o.worker.alive ? '' : 'bad'}`;
+    w.textContent = o.worker.alive ? (isStatic ? 'Canales al día' : 'Supervisor activo') : (isStatic ? 'Sin leer desde hace horas' : 'Supervisor detenido');
+  }
+}
+const recount = () => loadOverview().catch(() => {});
+
+async function route() {
+  const main = document.getElementById('main');
+  if (!main) return;
+  const run = ++routeRun;
+  const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
+  const [name, id] = path.split('/');
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  const view = name === 'fuentes' && /^\d+$/.test(id || '') ? views.source : ROUTES[name] || views.home;
+  // Cada visita pinta en un contenedor propio: una respuesta tardía no pisa la pantalla siguiente.
+  const page = document.createElement('div');
+  page.className = 'page';
+  main.replaceChildren(page);
+  refresh = null;
+  scrollTo(0, 0);
+  try {
+    const again = await view(page, id, new URLSearchParams(query));
+    if (run === routeRun) refresh = typeof again === 'function' ? again : null;
+  } catch (e) {
+    page.innerHTML = html`<div class="empty"><p>${e.message}</p><button class="btn" data-act="reload">Reintentar</button></div>`;
+  }
+}
+
+function login(session) {
+  const first = session.needs_setup;
+  root.innerHTML = html`<main class="login"><form><div class="brand">${logo()}<b>RADAR</b></div>
+    <p class="muted">${first ? 'Crea tu cuenta. Solo habrá una en este servidor.' : 'Tus canales, sin algoritmo.'}</p>
+    ${first && session.needs_code && html`<label class="field block"><span>Código de instalación</span><input name="code" required autocomplete="off"><small class="muted">Está en el archivo .env del servidor, en RADAR_SETUP_CODE.</small></label>`}
+    <label class="field block"><span>Usuario</span><input name="username" required minlength="3" maxlength="60" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="field block"><span>Contraseña${first && ' (10 caracteres o más)'}</span><input name="password" type="password" required minlength="${first ? 10 : 1}" autocomplete="${first ? 'new' : 'current'}-password"></label>
+    <p class="error" role="alert"></p><button class="btn primary">${first ? 'Crear cuenta' : 'Entrar'}</button></form></main>`;
+  const form = root.querySelector('form');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('.btn');
+    button.disabled = true;
+    try {
+      const body = Object.fromEntries(new FormData(form));
+      if (first) body.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      await api(first ? 'setup' : 'login', { method: 'POST', body });
+      await start();
+    } catch (err) {
+      form.querySelector('.error').textContent = err.message;
+      button.disabled = false;
+    }
+  };
+}
+
+async function start() {
+  const session = await api('session');
+  if (!session.authenticated) { login(session); return; }
+  layout();
+  await loadOverview();
+  await route();
+  if (!isStatic) push.sync();
+}
+
+function boot() {
+  start().catch((e) => {
+    root.innerHTML = html`<main class="login"><div class="empty"><p>${e.message}</p><button class="btn" data-act="boot">Reintentar</button></div></main>`;
+  });
+}
+
+async function logout() {
+  await push.current().then((s) => s?.unsubscribe()).catch(() => {}); // este equipo deja de recibir avisos
+  await api('logout', { method: 'POST' });
+  location.hash = '#/';
+  boot();
+}
+
+// --- Eventos globales ---
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  try {
+    if (act === 'boot') boot();
+    else if (act === 'reload') route();
+    else if (act === 'add') views.addDialog(async () => { await recount(); route(); });
+    else if (act === 'logout') await logout();
+    else await views.publicationAction(act, el, recount);
+  } catch (err) { toast(err.message); }
+});
+document.addEventListener('auxclick', (e) => {
+  const el = e.button === 1 && e.target.closest('[data-act="visit"]');
+  if (el) views.publicationAction('visit', el, recount).catch(() => {});
+});
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+addEventListener('hashchange', route);
+addEventListener('radar:changed', recount);
+addEventListener('radar:logout', () => { if (document.getElementById('main')) boot(); });
+
+const fingerprint = () => {
+  const o = state.overview;
+  return JSON.stringify([o.pending, o.sources, o.week, o.today]);
+};
+async function update() {
+  if (document.hidden || !document.getElementById('main') || !state.overview) return;
+  const before = fingerprint();
+  try {
+    await loadOverview();
+    if (before !== fingerprint() && refresh && !document.getElementById('dialog').open) await refresh();
+  } catch { /* se reintenta en el próximo ciclo */ }
+}
+setInterval(update, 60000);
+document.addEventListener('visibilitychange', update);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register(isStatic ? 'sw.js?static=1' : 'sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', update);
+}
+boot();

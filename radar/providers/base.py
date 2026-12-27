@@ -1,0 +1,76 @@
+"""Contrato común de las plataformas.
+
+Para añadir una: crear una subclase de Provider y registrarla en providers/__init__.py.
+El supervisor, la base de datos y los avisos no cambian (ver docs/ARQUITECTURA.md).
+"""
+from dataclasses import dataclass, field
+from datetime import datetime
+
+
+class ProviderError(Exception):
+    """Fallo con un mensaje apto para mostrar al usuario."""
+
+    def __init__(self, message: str, *, retryable: bool = False, retry_after: int | None = None):
+        super().__init__(message)
+        self.retryable = retryable
+        self.retry_after = retry_after  # segundos
+
+
+@dataclass
+class Channel:
+    external_id: str
+    name: str
+    url: str
+    avatar_url: str | None = None
+    feed_url: str | None = None
+    extra: dict = field(default_factory=dict)
+
+
+@dataclass
+class Item:
+    external_id: str
+    title: str
+    url: str
+    published_at: datetime | None = None
+    thumbnail_url: str | None = None
+
+
+@dataclass
+class FetchResult:
+    items: list[Item]
+    method: str
+    channel_name: str | None = None
+    avatar_url: str | None = None
+    etag: str | None = None
+    last_modified: str | None = None
+    not_modified: bool = False
+    extra: dict | None = None  # reemplaza a source.extra si el proveedor necesita recordar algo
+
+
+class Provider:
+    key: str
+    name: str
+    min_interval: int
+    supports_search = False
+
+    @property
+    def default_interval(self) -> int:
+        raise NotImplementedError
+
+    def resolve(self, raw: str, feed_url: str | None = None) -> Channel:
+        """Convierte lo que pegó el usuario en un canal con identificador único."""
+        raise NotImplementedError
+
+    def offline(self, raw: str) -> Channel:
+        """Como resolve, pero sin red. Falla si el enlace no basta para identificar el canal."""
+        return self.resolve(raw)
+
+    def fetch(self, source) -> FetchResult:
+        """Devuelve las publicaciones recientes de una fuente registrada."""
+        raise NotImplementedError
+
+    def search(self, query: str) -> list[Channel]:
+        raise ProviderError("Esta plataforma no permite buscar canales")
+
+    def interval_for(self, source, active_sources: int) -> int:
+        return max(self.min_interval, source.interval_minutes or self.default_interval)
