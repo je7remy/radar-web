@@ -25,7 +25,7 @@ class Channel:
     url: str
     avatar_url: str | None = None
     feed_url: str | None = None
-    extra: dict = field(default_factory=dict)  # handle, about y topics si se conocen; lo demás es del proveedor
+    extra: dict = field(default_factory=dict)  # handle, about, topics y category si se conocen; lo demás es del proveedor
     review_days: int = 1  # canales sin feed: cada cuánto recordar que toca revisarlos (0 = nunca)
 
 

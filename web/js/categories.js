@@ -43,7 +43,7 @@ export async function categories(root, id) {
   return async () => { data = await topics(true); paint(); };
 }
 
-const row = (s, { org }, note) => { const r = org.result.get(s.key); return html`<li><a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${org.cats.get(r.main)?.name || 'Sin categoría'}${r.level !== 'manual' && r.main && ', automática'}</small>${note && html`<span class="state">${note}</span>`}</span></a>
+const row = (s, { org }, note) => { const r = org.result.get(s.key); return html`<li><a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${org.cats.get(r.main)?.name || 'Sin categoría'}${!['manual', 'listed'].includes(r.level) && r.main && ', automática'}</small>${note && html`<span class="state">${note}</span>`}</span></a>
   <button class="btn small" data-move="${s.id}" aria-label="Cambiar la categoría de ${s.name}">Cambiar</button></li>`; };
 
 async function category(root, id) {

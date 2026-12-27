@@ -67,6 +67,7 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         source.update({k: v for k, v in detail.items() if v})
         if handle := channel.extra.get("handle"):
             source["handle"] = handle
+        source["category"] = channel.extra.get("category")
         source["avatar"] = channel.avatar_url or source["avatar"]
         # Sin nombre en la lista vale el que ya se hubiera leído del canal.
         name = channel.name if channel.name != channel.external_id else source.get("name") or channel.name

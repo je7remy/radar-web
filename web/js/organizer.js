@@ -42,6 +42,7 @@ const list = (words) => words.map((w) => `«${w}»`).join(', ');
 /** Por qué está donde está, con lo que de verdad se encontró. */
 export function why(s, r) {
   if (r.level === 'manual') return 'La elegiste tú.';
+  if (r.level === 'listed') return 'Viene de tu lista de canales.';
   if (r.twin) return `Porque se llama igual que tu canal de ${PLATFORMS[r.twin]}.`;
   const sure = { high: 'Confianza alta', medium: 'Confianza media: revísala si no encaja', low: 'Sin datos suficientes para decidir' }[r.level];
   const facts = [r.words.length && `por ${list(r.words)}`, r.official && 'por el tema oficial de YouTube'].filter(Boolean).join(' y ');

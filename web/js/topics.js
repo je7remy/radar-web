@@ -13,12 +13,12 @@ export const BASE = [
   T('moviles', 'Telefonía móvil', 'phone', 'telefono*, celular*, smartphone*, iphone*, android, samsung, galaxy, xiaomi, redmi, pixel, motorola, huawei, oneplus, ios, movil, moviles, phone, phones', TECH),
   T('ciencia', 'Ciencia', 'atom', 'ciencia*, science*, scientif*, cientific*, fisica, physics, quimica, chemistry, biologia, biology, matematica*, math, maths, mathematics, astronom*, espacio exterior, outer space, nasa, spacex, cosmos, planeta*, planet*, galaxia*, universo, universe, evolucion, evolution, neurociencia, neuroscience, cuantic*, quantum, experimento*, experiment*, agujero negro, black hole*'),
   T('educacion', 'Educación', 'cap', 'educacion, educativ*, education*, aprende, aprender, learn, learning, curso*, course*, clase, clases, lesson*, leccion*, tutorial*, explicado, explicacion, explained, profesor*, teacher*, universidad, university, escuela, school, gramatica, vocabulario, ingles, english'),
-  T('noticias', 'Noticias y actualidad', 'news', 'noticia*, noticiero*, news, actualidad, ultima hora, breaking, informativo*, reportaje*, periodis*, journalis*, titulares, headlines, noticias de hoy'),
+  T('noticias', 'Noticias y actualidad', 'news', 'noticia*, noticiero*, news, actualidad, ultima hora, breaking, informativo*, reportaje*, periodis*, journalis*, titulares, headlines, noticias de hoy', { format: true }),
   T('politica', 'Política', 'flag', 'politica, politico*, politics, political, gobierno*, government*, presidente*, president, senado*, senate, congreso, congress, diputado*, eleccion*, election*, partido politico, democracia, democracy, geopolitic*'),
   T('finanzas', 'Economía y finanzas', 'coin', 'economia, economic*, economy, finanza*, financ*, inversion*, invertir, invest*, bolsa de valores, stock market, stocks, acciones, trading, trader*, bitcoin, cripto*, crypto*, ethereum, ahorro*, ahorrar, dinero, money, inflacion, inflation, dividendo*, dividend*, presupuesto'),
-  T('videojuegos', 'Videojuegos', 'game', 'videojuego*, video game*, videogame*, gaming, gamer*, gameplay, walkthrough, minecraft, fortnite, roblox, gta, valorant, league of legends, call of duty, playstation, ps5, xbox, nintendo, zelda, pokemon, steam, speedrun*, esports, elden ring, jugando'),
-  T('entretenimiento', 'Entretenimiento', 'star', 'entretenimiento, entertainment, humor, comedia, comedy, broma*, prank*, reto, retos, challenge*, vlog*, sketch*, stand up, standup, reaccion*, reaccionando, reaction*, reacting, podcast*, famosos, celebrit*, farandula, viral*, memes'),
-  T('cine', 'Cine y series', 'film', 'cine, pelicula*, movie*, film, films, trailer*, teaser, serie, series, netflix, hbo, disney, marvel, hollywood, actor*, actriz*, actress*, temporada, season, episodio, cinema*, critica de cine, oscar*'),
+  T('videojuegos', 'Videojuegos', 'game', 'videojuego*, video game*, videogame*, gaming, gamer*, gameplay, walkthrough, minecraft, fortnite, roblox, gta, valorant, league of legends, call of duty, playstation, ps5, xbox, nintendo, zelda, pokemon, clash royale, clash of clans, supercell, brawl stars, free fire, steam, speedrun*, esports, elden ring, jugando'),
+  T('entretenimiento', 'Entretenimiento', 'star', 'entretenimiento, entertainment, humor, comedia, comedy, broma*, prank*, reto, retos, challenge*, vlog*, sketch*, stand up, standup, reaccion*, reaccionando, reaction*, reacting, podcast*, famosos, celebrit*, farandula, viral*, memes', { format: true }),
+  T('cine', 'Cine y series', 'film', 'cine, pelicula*, movie*, film, films, trailer*, teaser, serie, series, netflix, hbo, disney, marvel, avengers, vengadores, spider-man, spiderman, x-men, dc comics, hollywood, actor*, actriz*, actress*, temporada, season, episodio, cinema*, critica de cine, oscar*'),
   T('anime', 'Anime y manga', 'eye', 'anime*, manga*, otaku*, naruto, one piece, dragon ball, bleach, jujutsu*, shonen, crunchyroll, manhwa*, webtoon*, kimetsu*, demon slayer, evangelion, ghibli', { parent: 'entretenimiento' }),
   T('musica', 'Música', 'note', 'musica*, music, musical*, cancion*, song*, album*, videoclip, official video, video oficial, lyrics, letra, concierto*, concert*, guitarra*, guitar*, piano, bateria acustica, dj, remix, karaoke, acustico, acoustic, reggaeton, bachata, merengue, dembow, rock, jazz, orquesta*, playlist'),
   T('deportes', 'Deportes', 'ball', 'deporte*, sport*, futbol, football, soccer, beisbol, baseball, mlb, baloncesto, basketball, nba, nfl, ufc, mma, boxeo, boxing, boxeador*, tenis, tennis, formula 1, f1, gol, goles, goals, champions league, laliga, premier league, olimpi*, olympic*, highlights, liga, messi, cristiano ronaldo'),
@@ -31,7 +31,7 @@ export const BASE = [
 export const CANDIDATES = [
   T('linux', 'Linux y software libre', 'code', 'linux, ubuntu, debian, fedora, arch linux, distro*, distribucion linux, terminal, bash, gnome, kde, open source, software libre, codigo abierto, kernel, systemd, linux mint', { near: 'programacion', parent: 'tecnologia' }),
   T('religion', 'Religión y espiritualidad', 'candle', 'dios*, god, gods, jesus, jesucristo, cristo, christ, christmas, christian*, cristian*, biblia, bible, biblic*, iglesia*, church, evangelio, gospel, apocalipsis, apocalypse, profecia*, prophec*, profeta*, fe, faith, oracion*, prayer*, catolic*, catholic*, budis*, buddh*, islam*, espiritual*, spiritual*, angeles, nefilim, nephilim, jerusalen, jerusalem, santos, saints'),
-  T('misterios', 'Misterios y teorías alternativas', 'moon', 'misterio*, mystery, mysteries, conspira*, oculto*, ocult*, secreto*, secret, secrets, ovni*, ufo, ufos, extraterrestre*, aliens, paranormal*, illuminati, tierra plana, flat earth, hiperborea, hyperborea, atlantida, atlantis, clones, reseteo, great reset, tartaria, verdad oculta, middle earth, unknown continent*, uknown continent*, selenogra*'),
+  T('misterios', 'Misterios y teorías alternativas', 'moon', 'misterio*, mystery, mysteries, conspira*, oculto*, ocult*, ovni*, ufo, ufos, extraterrestre*, aliens, paranormal*, illuminati, tierra plana, flat earth, hiperborea, hyperborea, atlantida, atlantis, clones, reseteo, great reset, tartaria, verdad oculta, middle earth, unknown continent*, uknown continent*, selenogra*'),
   T('historia', 'Historia', 'book', 'historia, history, historico*, imperio*, empire*, roma antigua, ancient rome, medieval, segunda guerra, world war, revolucion, batalla*, battle of', { near: 'sociedad' }),
   T('salud', 'Salud y bienestar', 'heart', 'salud, health*, medicina, medicine, medico*, doctor*, fitness, gimnasio, gym, workout*, entrenamiento, nutricion, nutrition, dieta, yoga, meditacion, meditation, psicolog*, psycholog*, ansiedad'),
   T('cocina', 'Cocina', 'pan', 'cocina*, cocinar, receta*, recipe*, cook*, chef*, gastronom*, food, comida*, postre*, dessert*, horno, baking, parrilla, bbq'),
@@ -97,9 +97,11 @@ export function equivalent(name, config) {
 
 // --- Clasificación ---
 
+/** «Negocios: correo@…» es un contacto, no el tema del canal. */
+const CONTACT = /\b(?:contacto|contact|negocios|business|marketing|email|correo)\b[^:\n]{0,25}:\s*\S+/g;
 /** Puntúa un canal. `s`: { name, folder, description, sample, topics, titles }. Solo cuenta lo que de verdad se sabe. */
 function score(s, list) {
-  const titles = (s.titles || []).map(plain), about = plain(s.description), sample = plain(s.sample), name = plain(s.name), folder = plain(s.folder);
+  const titles = (s.titles || []).map(plain), about = plain(s.description).replace(CONTACT, ' '), sample = plain(s.sample), name = plain(s.name), folder = plain(s.folder);
   const rows = new Map();
   for (const c of list) {
     if (!c.words.length || !c.words[0]) continue;
@@ -141,6 +143,9 @@ export function classify(s, config = EMPTY) {
   // Lo concreto gana a lo general: «Ciberseguridad» antes que «Tecnología».
   const parentOf = (id) => byId.get(id)?.parent;
   if (rows[1] && parentOf(rows[1].id) === rows[0].id && rows[1].value >= rows[0].value * 0.6) rows = [rows[1], rows[0], ...rows.slice(2)];
+  // «Noticias de X» o «reacción a X» son formatos: el tema es X.
+  const real = byId.get(rows[0].id)?.format && rows.find((r) => !byId.get(r.id).format && r.value >= rows[0].value * 0.7);
+  if (real) rows = [real, ...rows.filter((r) => r !== real)];
   const top = rows[0], close = rows.slice(1).filter((r) => r.value >= Math.max(0.8, top.value * 0.45));
   const wish = adopted.has(top.id) ? null : top.id;
   let main = wish ? byId.get(top.id).near || null : top.id;
@@ -163,15 +168,23 @@ export function classify(s, config = EMPTY) {
 /** Lo que decidió el usuario para un canal, si decidió algo. */
 export const manual = (s, config) => config.assign[s.key] || (s.handle && config.assign[`${s.platform}:${s.handle.toLowerCase()}`]) || null;
 
+/** La lista de canales puede traer un tema reconocible que aún no es categoría: se añade, salvo que el usuario la quitara. */
+function withListed(sources, config) {
+  const ids = new Set(sources.flatMap((s) => (s.listed ? [s.listed.main, ...s.listed.more] : [])));
+  const extra = CANDIDATES.filter((c) => ids.has(c.id) && !config.merged[c.id] && !config.dismissed.includes(c.id) && !config.added.some((a) => a.id === c.id));
+  return extra.length ? { ...config, added: [...config.added, ...extra.map(({ id, name }) => ({ id, name }))] } : config;
+}
+
 /** Clasifica todas las fuentes y propone categorías cuando varias comparten un tema sin sitio. */
-export function organize(sources, config = EMPTY) {
+export function organize(sources, own_ = EMPTY) {
+  const config = withListed(sources, own_);
   const cats = catalog(config), result = new Map(), wishes = new Map();
   sources.forEach((s) => {
-    const own = manual(s, config), auto = classify(s, config);
+    const own = manual(s, config) || s.listed, auto = classify(s, config);
     if (!own) auto.wishes.forEach((id) => wishes.set(id, [...(wishes.get(id) || []), s]));
     const pick = own && { main: follow(own.main, config), more: (own.more || []).map((id) => follow(id, config)) };
     if (pick && cats.has(pick.main)) {
-      result.set(s.key, { ...auto, main: pick.main, more: [...new Set(pick.more)].filter((id) => cats.has(id) && id !== pick.main), level: 'manual', auto });
+      result.set(s.key, { ...auto, main: pick.main, more: [...new Set(pick.more)].filter((id) => cats.has(id) && id !== pick.main), level: manual(s, config) ? 'manual' : 'listed', auto });
     } else result.set(s.key, { ...auto, auto });
   });
   // Rumble y X no dan datos. Si el mismo nombre ya está clasificado en otra plataforma, vale como pista.
@@ -221,7 +234,7 @@ export function addCategory(config, { id, name, words }) {
   const twin = equivalent(name, config);
   if (twin) throw new Error(`Ya existe «${twin.name}», que cubre lo mismo`);
   const key = id || `mi-${slug(name) || 'categoria'}`;
-  return { ...config, merged: without(config.merged, key), added: [...config.added.filter((c) => c.id !== key), { id: key, name: name.trim(), ...(words && { words }) }] };
+  return { ...config, merged: without(config.merged, key), dismissed: config.dismissed.filter((d) => d !== key), added: [...config.added.filter((c) => c.id !== key), { id: key, name: name.trim(), ...(words && { words }) }] };
 }
 export const rename = (config, id, name) => ({ ...config, names: { ...config.names, [id]: name.trim() } });
 export const merge = (config, from, into) => ({ ...config, merged: { ...config.merged, [from]: into } });
@@ -229,6 +242,6 @@ export const unmerge = (config, id) => ({ ...config, merged: without(config.merg
 /** Solo se borran las creadas por el usuario. Sus canales vuelven a la clasificación automática. */
 export function removeCategory(config, id) {
   const drop = (o, test) => Object.fromEntries(Object.entries(o).filter(([k, v]) => !test(k, v)));
-  return { ...config, added: config.added.filter((c) => c.id !== id), names: drop(config.names, (k) => k === id), merged: drop(config.merged, (k, v) => k === id || v === id),
+  return { ...config, dismissed: [...new Set([...config.dismissed, id])], added: config.added.filter((c) => c.id !== id), names: drop(config.names, (k) => k === id), merged: drop(config.merged, (k, v) => k === id || v === id),
     assign: Object.fromEntries(Object.entries(config.assign).filter(([, a]) => a.main !== id).map(([k, a]) => [k, { ...a, more: a.more.filter((m) => m !== id) }])) };
 }

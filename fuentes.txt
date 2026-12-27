@@ -1,11 +1,25 @@
 # Fuentes que se agregan solas al crear la cuenta. Un enlace por línea; lo que sigue a " #" es el nombre.
 # En una instalación que ya tiene cuenta: python -m radar.cli import
-# Opcional, tras el enlace: feed=https://… (Rumble o X) y avatar=https://…
+# Opcional, tras el enlace: feed=https://… (Rumble o X), avatar=https://… y tema=principal+otro (categorías)
 # Los canales de YouTube van por identificador (youtube.com/channel/UC…).
 
-https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw # Libertalya
+https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw alias=@Libertalya tema=misterios+religion # Libertalya
 https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA # Vibes of Cosmos
 https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w # Divergent Libertalia
 https://rumble.com/c/Libertalya # Libertalya
 
 https://x.com/libertalya # Libertalya
+
+https://www.youtube.com/channel/UCN6it37wGfDCuOjF8f238bw avatar=https://yt3.googleusercontent.com/ytc/AIdro_mLWgb_gfE3O-DlOqqNs43Mb0xRv5Z0yPYtf-fZGpHKYA=s900-c-k-c0x00ffffff-no-rj alias=@PrimeS21 tema=moviles # Prime S
+https://www.youtube.com/channel/UCFOSg71CRAJ58IPuV_-jMbw avatar=https://yt3.googleusercontent.com/38MMkdYMaKnMI69tFrDKZk8Fgr_h2YjmPQ0HZ-GMKmFjA-yTHnO6R-vWPbzmmmUm8pVu8uqzbQ=s900-c-k-c0x00ffffff-no-rj alias=@Tecnonauta tema=tecnologia+moviles+videojuegos # Tecnonauta
+https://www.youtube.com/channel/UCwGX2cE21VPBEJ49hcprP9w avatar=https://yt3.googleusercontent.com/ytc/AIdro_mjZj7QfEdvFKrMVMVwgCFg9zOhN9JG8Ctq7eXsWjF5FPc=s900-c-k-c0x00ffffff-no-rj alias=@SupraPixel tema=tecnologia+moviles # SupraPixel
+https://www.youtube.com/channel/UCTyCe-0QDRju-yC5Cr83eeQ avatar=https://yt3.googleusercontent.com/KlkcTulQb7w35sG2BUBMH9V9MvKuL3QDJ0OWfq5wuZ7rHJiniG9At_jwWdgkE_pabB5qzvXnUw=s900-c-k-c0x00ffffff-no-rj alias=@CodigoEspinoza tema=programacion # Código Espinoza - Automatiza tu Vida
+https://www.youtube.com/channel/UC8IPcF4sxZt1TCs7la4EYtw avatar=https://yt3.googleusercontent.com/_4fuBwXLZcF3T8AIysQfaFMQ_d_UKzWD0yw-FJDLqeBVMxbDB8RORYFJjHk5PYqBd9VE3pwyxGw=s900-c-k-c0x00ffffff-no-rj alias=@new3sc tema=moviles # Domingo Gomes
+https://www.youtube.com/channel/UChdPXdtVTI59BNvcR1osKSw avatar=https://yt3.googleusercontent.com/PxHsJWpkz6FAxcb0x4aluuNxO1YCm5m14QaPDCsHxZrADEUjScRlLa8SahU0e0z_wAqbiI20cqU=s900-c-k-c0x00ffffff-no-rj alias=@JonathanDezXP tema=tecnologia+entretenimiento # JONN DEZZ XP
+https://www.youtube.com/channel/UCRwelLbgIjYjmhf3p8UEJjQ avatar=https://yt3.googleusercontent.com/iSybDpsHJEsXMGyNvpIWFW9YnK-NTxeXe7tOxZivseOrRuxFtgDztP5ELTAVaWBVdip9MWBU=s900-c-k-c0x00ffffff-no-rj alias=@JonathanDez tema=moviles # JONN DEZZ
+https://www.youtube.com/channel/UCR3OEVNfhx8_5_sqJWrPQbg avatar=https://yt3.googleusercontent.com/BgAFpiLcx0xoCa0wip4OaL3VdDCyFGUrpEI_bzTKzBx2RlyPCXhLlJsPuVEo384Wwp8-AMzP=s900-c-k-c0x00ffffff-no-rj alias=@Darttvoficial tema=anime # Dart tv
+https://www.youtube.com/channel/UCechBw_tbRenJSIoEbbw8WA avatar=https://yt3.googleusercontent.com/G4pmsVzhbzKS59NwU15jxD4rGL07f8d49R7ACh620Llet8i2lPfwfo9KTbrE9s76kfcBPBgYrw=s900-c-k-c0x00ffffff-no-rj alias=@sekkyoku tema=anime+cine # sekkyoku
+https://www.youtube.com/channel/UCsMzBY3X_RS6GhGBiHXW19A avatar=https://yt3.googleusercontent.com/ytc/AIdro_klt60F1T8PnhOY92_Okj0jJNB5HnQseb9qSukNaUiQo_M=s900-c-k-c0x00ffffff-no-rj alias=@Pelicomic tema=cine # Pelicomic
+https://www.youtube.com/channel/UCwjCYFVd5M836OdL4AJ0-sw avatar=https://yt3.googleusercontent.com/oCej-8_eq_lj5CrkyHGAtxaH2wiDNkItcgkrDGfQ1fDl0G1HW5mt0g9FkauKoriSWgXhZzw8pw=s900-c-k-c0x00ffffff-no-rj alias=@FullHakiMarco tema=anime # Full Haki Marco
+https://www.youtube.com/channel/UC3fwcYRn_kq5xs4OP1ZiLkw avatar=https://yt3.googleusercontent.com/ytc/AIdro_mkXJa2XHG7c66zXlVmjaL_OEaFSGgdnVgjiY26MNi8Sqw=s900-c-k-c0x00ffffff-no-rj alias=@BENIJU tema=videojuegos # BENIJU
+https://www.youtube.com/channel/UCYa_KPNyOR0pVr6wWslcQ_g avatar=https://yt3.googleusercontent.com/oM7mA9jr8LsUKqprh7ffXKqWMQt078bTCqa9-uAeoiozt4L1v__pGTIo75w2_mzfRxu7aMmOkg=s900-c-k-c0x00ffffff-no-rj alias=@clashconmawi tema=videojuegos # CLASH CON MAWI

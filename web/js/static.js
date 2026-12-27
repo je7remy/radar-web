@@ -130,7 +130,7 @@ function topicData() {
   return { config: mine.topics || {}, sources: [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map((s) => {
     const posts = s.items.map((i) => pub(s, i)).filter(isPost).sort(byDate);
     return { id: s.id, key: `${s.platform}:${s.external_id}`, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, handle: s.handle || null,
-      description: s.about || '', sample: s.sample || '', topics: s.topics || [], titles: posts.slice(0, 30).map((p) => p.title),
+      listed: s.category || null, description: s.about || '', sample: s.sample || '', topics: s.topics || [], titles: posts.slice(0, 30).map((p) => p.title),
       recent: posts.filter((p) => new Date(p.published_at).toISOString() >= week).length, unread: posts.filter((p) => inbox(p) && !p.read).length, last_at: posts[0]?.published_at || null };
   }) };
 }
