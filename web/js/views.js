@@ -245,7 +245,7 @@ const visits = () => { try { return JSON.parse(localStorage.getItem(VISITS)) || 
 const markVisit = (url) => { try { localStorage.setItem(VISITS, JSON.stringify({ ...visits(), [url]: new Date().toISOString() })); } catch { /* sin almacenamiento */ } };
 const manual = (s) => {
   const last = visits()[s.url];
-  return html`<div class="manual"><p>${PLATFORMS[s.platform]} no deja que RADAR lea este canal. Ábrelo con tu sesión de siempre y aquí queda anotado cuándo lo revisaste.
+  return html`<div class="manual"><p>${PLATFORMS[s.platform]} no deja que RADAR lea este canal. Ábrelo con tu sesión y aquí queda anotado cuándo lo revisaste${isStatic && ', o conecta el buzón en Configuración'}.
     <small>${last ? `Última revisión: ${when(last)}` : 'Todavía no lo has revisado desde aquí'}</small></p>
     <a class="btn" href="${link(s.url)}" target="_blank" rel="noopener" data-visit="${s.url}">${icon('open')}Abrir en ${PLATFORMS[s.platform]}</a></div>`;
 };

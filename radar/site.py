@@ -51,12 +51,12 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
             source["error"] = str(exc)
             print(f"{channel.name}: {exc}")
             continue
+        first_read = source["last_success_at"] is None
         source["last_success_at"] = stamp
         if result.extra:
             source["extra"] = result.extra
         source["avatar"] = source["avatar"] or result.avatar_url
         known = {i["external_id"] for i in source["items"]}
-        first_read = not source["items"]
         oldest = min((i["published_at"] for i in source["items"]), default=None)
         for item in result.items:
             if item.external_id in known:
@@ -68,7 +68,7 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
             if first_read:
                 entry["history"] = True  # ya estaba al agregar el canal: cuenta como completado
             source["items"].append(entry)
-            if oldest and published >= oldest:
+            if not first_read and published >= (oldest or ""):
                 news.append({"title": f"Nueva publicación en {provider.name}", "body": f"{channel.name}\n{item.title[:300]}",
                              "url": item.url, "id": f"{provider.key}:{item.external_id}",
                              "tag": f"{provider.key}:{item.external_id}", "image": item.thumbnail_url})

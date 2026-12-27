@@ -11,7 +11,8 @@ Secretos opcionales:
 
 | Nombre | Para qué |
 |---|---|
-| `RUMBLE_FEED_TEMPLATE` | Dirección con el token gratuito de [Open RSS](https://openrss.org/feed/token), con `{path}` en lugar de `c/Canal` |
+| `RUMBLE_FEED_TEMPLATE` | Dirección del [buzón](buzon/README.md), que lee los avisos por correo de Rumble. También admite Open RSS con token |
+| `X_FEED_TEMPLATE` | Dirección del buzón, para los avisos de X del teléfono |
 | `X_BEARER_TOKEN` | Leer perfiles de X con su API oficial, de pago |
 | `YOUTUBE_API_KEY` | API oficial de YouTube; evita las caídas del RSS |
 

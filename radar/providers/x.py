@@ -13,7 +13,7 @@ from . import feeds
 from .base import Channel, FetchResult, Item, Provider, ProviderError
 from .feeds import parse_date
 
-NO_TOKEN = "X solo permite leer perfiles con un token de su API, que es de pago (X_BEARER_TOKEN), o con un feed propio"
+NO_TOKEN = "X no permite leer perfiles sin su API de pago. Conecta el buzón para recibir los avisos de tu teléfono"
 STATUS = re.compile(r"/status/(\d+)")
 HANDLE = re.compile(r"[A-Za-z0-9_]{1,15}")
 HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
@@ -70,7 +70,7 @@ class X(Provider):
 
     def resolve(self, raw: str, feed_url: str | None = None) -> Channel:
         channel = self.offline(raw, feed_url)
-        if feed_url:
+        if feed_url or settings.x_feed_template:
             return channel
         if not settings.x_bearer_token:
             raise ProviderError(NO_TOKEN)
@@ -80,8 +80,9 @@ class X(Provider):
         return channel
 
     def fetch(self, source) -> FetchResult:
-        if source.feed_url:
-            return feeds.fetch_items(source, source.feed_url, STATUS)
+        feed = source.feed_url or settings.x_feed_template.replace("{path}", f"x/{source.external_id}")
+        if feed:
+            return feeds.fetch_items(source, feed, STATUS)
         if not settings.x_bearer_token:
             raise ProviderError(NO_TOKEN, retryable=True)
         extra, avatar = dict(source.extra or {}), None

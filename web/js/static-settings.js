@@ -80,10 +80,9 @@ export async function staticSettings(root) {
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
         <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li>
         <li><span>Lo visto y lo guardado</span><span>Solo en este navegador</span></li></ul>
-      <h2>Conexiones</h2><p class="muted">Estas claves se guardan como secretos del repositorio. Nadie puede leerlas, ni siquiera desde esta página.</p>
-      <div class="setting"><span>Rumble<small>Pide el token gratuito de Open RSS y guarda en RUMBLE_FEED_TEMPLATE la dirección con token que te den, cambiando c/Canal por {path}.</small></span><a class="btn small" href="https://openrss.org/feed/token" target="_blank" rel="noopener">Pedir token</a></div>
-      <div class="setting"><span>X<small>Guarda en X_BEARER_TOKEN el token de tu cuenta de desarrollador. X cobra por cada publicación leída.</small></span><a class="btn small" href="https://console.x.com" target="_blank" rel="noopener">Abrir X</a></div>
-      <a class="btn" href="https://github.com/${REPO}/settings/secrets/actions/new" target="_blank" rel="noopener">${icon('open')}Guardar un secreto</a></section></div>`;
+      <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, pero sí te avisan a ti: Rumble por correo y X en el teléfono. El buzón convierte esos avisos en publicaciones. Es gratis y no usa tus contraseñas.</p>
+      <a class="btn" href="https://github.com/${REPO}/tree/main/buzon#readme" target="_blank" rel="noopener">${icon('open')}Conectar el buzón</a>
+      <a class="btn" href="https://github.com/${REPO}/settings/secrets/actions/new" target="_blank" rel="noopener">Guardar un secreto</a></section></div>`;
   const $ = (id) => root.querySelector(id);
   let line = '';
   $('#prepare').onclick = async (e) => {

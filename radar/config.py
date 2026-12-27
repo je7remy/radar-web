@@ -58,6 +58,7 @@ class Settings:
 
     # X cobra por publicación leída; sin token, la plataforma queda desactivada.
     x_bearer_token: str = _env("X_BEARER_TOKEN")
+    x_feed_template: str = _env("X_FEED_TEMPLATE")  # {path} es "x/usuario"
     x_api_base: str = _env("X_API_BASE", "https://api.x.com/2")
     x_interval: int = _int("X_INTERVAL_MINUTES", 60)
 

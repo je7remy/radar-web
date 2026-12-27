@@ -149,7 +149,7 @@ def download(url: str, etag: str | None = None, last_modified: str | None = None
                             retry_after=_retry_after(res) or 3600)
     if res.status_code != 200 and urlsplit(url).hostname == "openrss.org":
         raise ProviderError(f"Open RSS no entregó el feed ({res.status_code}). Si el canal es nuevo para ellos, piden un "
-                            "token gratuito: openrss.org/feed/token", retryable=True, retry_after=_retry_after(res))
+                            "token gratuito. También puedes conectar el buzón de RADAR", retryable=True, retry_after=_retry_after(res))
     if res.status_code != 200:
         raise ProviderError(f"El servidor del feed respondió {res.status_code}", retryable=True,
                             retry_after=_retry_after(res))
