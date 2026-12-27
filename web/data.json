@@ -1,12 +1,12 @@
 {
- "next_id": 51,
+ "next_id": 53,
  "sources": [
   {
    "id": 1,
    "platform": "youtube",
    "external_id": "UCaYU-lrmVOvAP8_5shYBFXw",
    "avatar": null,
-   "last_success_at": "2026-12-27T20:07:25+00:00",
+   "last_success_at": "2026-12-27T20:13:21+00:00",
    "items": [
     {
      "id": 2,
@@ -161,15 +161,16 @@
    ],
    "name": "Libertalya",
    "url": "https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw",
-   "last_check_at": "2026-12-27T20:07:25+00:00",
-   "error": null
+   "last_check_at": "2026-12-27T20:13:21+00:00",
+   "error": null,
+   "review_days": null
   },
   {
    "id": 17,
    "platform": "youtube",
    "external_id": "UCN0p9kL7SLlYD5HnFUy-9XA",
    "avatar": null,
-   "last_success_at": "2026-12-27T20:07:25+00:00",
+   "last_success_at": "2026-12-27T20:13:21+00:00",
    "items": [
     {
      "id": 18,
@@ -324,15 +325,16 @@
    ],
    "name": "Vibes of Cosmos",
    "url": "https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA",
-   "last_check_at": "2026-12-27T20:07:25+00:00",
-   "error": null
+   "last_check_at": "2026-12-27T20:13:21+00:00",
+   "error": null,
+   "review_days": null
   },
   {
    "id": 33,
    "platform": "youtube",
    "external_id": "UC6d6vnoXlcsLrky6qmJQn3w",
    "avatar": null,
-   "last_success_at": "2026-12-27T20:07:25+00:00",
+   "last_success_at": "2026-12-27T20:13:21+00:00",
    "items": [
     {
      "id": 34,
@@ -487,8 +489,9 @@
    ],
    "name": "Divergent Libertalia",
    "url": "https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w",
-   "last_check_at": "2026-12-27T20:07:25+00:00",
-   "error": null
+   "last_check_at": "2026-12-27T20:13:21+00:00",
+   "error": null,
+   "review_days": null
   },
   {
    "id": 49,
@@ -496,11 +499,23 @@
    "external_id": "c/libertalya",
    "avatar": null,
    "last_success_at": null,
-   "items": [],
+   "items": [
+    {
+     "id": 51,
+     "external_id": "revisar:2026-12-27",
+     "title": "Toca revisar Libertalya en Rumble",
+     "url": "https://rumble.com/c/Libertalya",
+     "thumbnail": null,
+     "published_at": "2026-12-27T20:13:21+00:00",
+     "detected_at": "2026-12-27T20:13:21+00:00",
+     "reminder": true
+    }
+   ],
    "name": "Libertalya",
    "url": "https://rumble.com/c/Libertalya",
-   "last_check_at": "2026-12-27T20:07:25+00:00",
-   "error": "Open RSS no entregó el feed (503). Si el canal es nuevo para ellos, piden un token gratuito. También puedes conectar el buzón de RADAR"
+   "last_check_at": "2026-12-27T20:13:21+00:00",
+   "error": null,
+   "review_days": 1
   },
   {
    "id": 50,
@@ -508,13 +523,25 @@
    "external_id": "libertalya",
    "avatar": null,
    "last_success_at": null,
-   "items": [],
+   "items": [
+    {
+     "id": 52,
+     "external_id": "revisar:2026-12-27",
+     "title": "Toca revisar Libertalya en X",
+     "url": "https://x.com/libertalya",
+     "thumbnail": null,
+     "published_at": "2026-12-27T20:13:21+00:00",
+     "detected_at": "2026-12-27T20:13:21+00:00",
+     "reminder": true
+    }
+   ],
    "name": "Libertalya",
    "url": "https://x.com/libertalya",
-   "last_check_at": "2026-12-27T20:07:25+00:00",
-   "error": "X no permite leer perfiles sin su API de pago. Conecta el buzón para recibir los avisos de tu teléfono"
+   "last_check_at": "2026-12-27T20:13:21+00:00",
+   "error": null,
+   "review_days": 1
   }
  ],
- "generated_at": "2026-12-27T20:07:25+00:00",
+ "generated_at": "2026-12-27T20:13:21+00:00",
  "changed_at": "2026-12-27T19:50:25+00:00"
 }
