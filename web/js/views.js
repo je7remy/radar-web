@@ -239,9 +239,20 @@ const welcome = (o) => html`<div class="welcome"><h1>Agrega tu primer canal</h1>
 
 // --- Últimos videos por canal -----------------------------------------------
 
+// Canales que RADAR no puede leer: se abren con la sesión del navegador y se recuerda la última revisión.
+const VISITS = 'radar-visitas';
+const visits = () => { try { return JSON.parse(localStorage.getItem(VISITS)) || {}; } catch { return {}; } };
+const markVisit = (url) => { try { localStorage.setItem(VISITS, JSON.stringify({ ...visits(), [url]: new Date().toISOString() })); } catch { /* sin almacenamiento */ } };
+const manual = (s) => {
+  const last = visits()[s.url];
+  return html`<div class="manual"><p>${PLATFORMS[s.platform]} no deja que RADAR lea este canal. Ábrelo con tu sesión de siempre y aquí queda anotado cuándo lo revisaste.
+    <small>${last ? `Última revisión: ${when(last)}` : 'Todavía no lo has revisado desde aquí'}</small></p>
+    <a class="btn" href="${link(s.url)}" target="_blank" rel="noopener" data-visit="${s.url}">${icon('open')}Abrir en ${PLATFORMS[s.platform]}</a></div>`;
+};
+
 export async function latest(root) {
   root.innerHTML = html`<header class="page-head"><div><h1>Últimos videos</h1>
-    <p class="muted">Los 10 más recientes de cada canal. Al abrir uno queda como empezado; márcalo como completado cuando lo termines.</p></div></header><div id="channels">${loading}</div>`;
+    <p class="muted">Los 10 más recientes de cada canal. Al abrir uno queda como empezado; márcalo como completado cuando lo termines.</p></div><button class="btn" id="complete-all">${icon('done')}Completar todo</button></header><div id="channels">${loading}</div>`;
   const box = $('#channels', root);
   const tile = (p, here) => html`<article class="tile ${p.completed && 'completed'} ${here && 'here'}" data-pub="${p.id}">
     <a class="tile-thumb" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit" tabindex="-1" aria-hidden="true">${thumb(p)}${
@@ -256,7 +267,7 @@ export async function latest(root) {
     return html`<section class="channel" data-channel="${s.id}"><div class="channel-head">${avatar(s)}<div><h2><a href="#/fuentes/${s.id}">${s.name}</a></h2>
       <p>${dot(s.platform)}${PLATFORMS[s.platform]}${last && html`. ${after ? html`<strong>${after >= items.length ? `${after} o más` : after} ${after === 1 ? 'nuevo' : 'nuevos'}</strong> desde «${last.title}»` : 'Nada nuevo desde donde quedaste'}`}</p></div>
       ${items.length > 0 && html`<label class="track">${done} de ${items.length} completados<progress max="${items.length}" value="${done}"></progress></label>`}</div>
-      ${s.error && html`<p class="note bad">${icon('warn')}<span>${s.error}</span></p>`}
+      ${s.error && (items.length ? html`<p class="note bad">${icon('warn')}<span>${s.error}</span></p>` : manual(s))}
       ${items.length ? html`<div class="strip" tabindex="0" role="group" aria-label="Últimos videos de ${s.name}">${items.map((p) => tile(p, last && p.id === last.id))}</div>`
     : !s.error && html`<p class="muted">Todavía no se ha leído ninguna publicación.</p>`}</section>`;
   };
@@ -267,7 +278,17 @@ export async function latest(root) {
     box.innerHTML = rows.length ? html`${rows.map(channel)}` : html`<div class="empty"><p>Todavía no sigues ningún canal.</p></div>`;
     left.forEach((x, id) => { const strip = $(`[data-channel="${id}"] .strip`, box); if (strip && x) strip.scrollLeft = x; });
   };
+  $('#complete-all', root).onclick = async () => {
+    if (!await confirmDialog({ title: '¿Completar todo?', action: 'Completar todo', text: 'Todas las publicaciones de todos los canales quedarán como completadas. Las nuevas aparecerán sin completar.' })) return;
+    try {
+      const { updated } = await api('publications/complete-all', { method: 'POST' });
+      toast(updated ? plural(updated, 'publicación completada', 'publicaciones completadas') : 'Ya estaba todo completado');
+      dispatchEvent(new Event('radar:changed'));
+      await load();
+    } catch (e) { toast(e.message); }
+  };
   box.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-visit]')) { markVisit(e.target.closest('[data-visit]').dataset.visit); setTimeout(() => load().catch(() => {}), 600); return; }
     const done = e.target.closest('[data-done]'), until = e.target.closest('[data-until]');
     if (e.target.closest('[data-act=visit]')) { setTimeout(() => load().catch(() => {}), 600); return; }
     if (!done && !until) return;

@@ -15,7 +15,8 @@
      "url": "https://www.youtube.com/watch?v=TxdZ1vhwCJk",
      "thumbnail": "https://i1.ytimg.com/vi/TxdZ1vhwCJk/hqdefault.jpg",
      "published_at": "2026-12-26T19:49:23+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 3,
@@ -24,7 +25,8 @@
      "url": "https://www.youtube.com/watch?v=0Q7qEou6vvY",
      "thumbnail": "https://i1.ytimg.com/vi/0Q7qEou6vvY/hqdefault.jpg",
      "published_at": "2026-12-24T16:54:17+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 4,
@@ -33,7 +35,8 @@
      "url": "https://www.youtube.com/watch?v=ZM0f66Rakyw",
      "thumbnail": "https://i3.ytimg.com/vi/ZM0f66Rakyw/hqdefault.jpg",
      "published_at": "2026-12-23T22:21:40+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 5,
@@ -42,7 +45,8 @@
      "url": "https://www.youtube.com/watch?v=qtA1zfijDTw",
      "thumbnail": "https://i2.ytimg.com/vi/qtA1zfijDTw/hqdefault.jpg",
      "published_at": "2026-12-22T20:51:00+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 6,
@@ -51,7 +55,8 @@
      "url": "https://www.youtube.com/watch?v=9Ry3zq1PGfs",
      "thumbnail": "https://i2.ytimg.com/vi/9Ry3zq1PGfs/hqdefault.jpg",
      "published_at": "2026-12-21T21:38:05+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 7,
@@ -60,7 +65,8 @@
      "url": "https://www.youtube.com/watch?v=sCO0uNxGcHo",
      "thumbnail": "https://i4.ytimg.com/vi/sCO0uNxGcHo/hqdefault.jpg",
      "published_at": "2026-12-21T10:57:05+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 8,
@@ -69,7 +75,8 @@
      "url": "https://www.youtube.com/watch?v=eYHeO9TrKFc",
      "thumbnail": "https://i2.ytimg.com/vi/eYHeO9TrKFc/hqdefault.jpg",
      "published_at": "2026-12-20T21:32:15+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 9,
@@ -78,7 +85,8 @@
      "url": "https://www.youtube.com/watch?v=ZKslYpiJxBs",
      "thumbnail": "https://i3.ytimg.com/vi/ZKslYpiJxBs/hqdefault.jpg",
      "published_at": "2026-12-19T20:20:00+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 10,
@@ -87,7 +95,8 @@
      "url": "https://www.youtube.com/watch?v=W6w2A2igtHA",
      "thumbnail": "https://i4.ytimg.com/vi/W6w2A2igtHA/hqdefault.jpg",
      "published_at": "2026-12-18T22:37:26+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 11,
@@ -96,7 +105,8 @@
      "url": "https://www.youtube.com/watch?v=F9XpYnTJdmM",
      "thumbnail": "https://i3.ytimg.com/vi/F9XpYnTJdmM/hqdefault.jpg",
      "published_at": "2026-12-17T22:23:57+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 12,
@@ -105,7 +115,8 @@
      "url": "https://www.youtube.com/watch?v=Qcw4x1ewlAk",
      "thumbnail": "https://i2.ytimg.com/vi/Qcw4x1ewlAk/hqdefault.jpg",
      "published_at": "2026-12-17T15:50:54+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 13,
@@ -114,7 +125,8 @@
      "url": "https://www.youtube.com/watch?v=GiB2SmZ4n94",
      "thumbnail": "https://i4.ytimg.com/vi/GiB2SmZ4n94/hqdefault.jpg",
      "published_at": "2026-12-16T13:32:16+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 14,
@@ -123,7 +135,8 @@
      "url": "https://www.youtube.com/watch?v=YZ4Ur8YkvNQ",
      "thumbnail": "https://i2.ytimg.com/vi/YZ4Ur8YkvNQ/hqdefault.jpg",
      "published_at": "2026-12-15T22:15:07+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 15,
@@ -132,7 +145,8 @@
      "url": "https://www.youtube.com/watch?v=hfLxwPMh5vA",
      "thumbnail": "https://i1.ytimg.com/vi/hfLxwPMh5vA/hqdefault.jpg",
      "published_at": "2026-12-15T14:54:53+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 16,
@@ -141,7 +155,8 @@
      "url": "https://www.youtube.com/watch?v=pt__93_X-gg",
      "thumbnail": "https://i1.ytimg.com/vi/pt__93_X-gg/hqdefault.jpg",
      "published_at": "2026-12-14T22:59:44+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     }
    ],
    "name": "Libertalya",
@@ -163,7 +178,8 @@
      "url": "https://www.youtube.com/watch?v=51eZvfUfadM",
      "thumbnail": "https://i2.ytimg.com/vi/51eZvfUfadM/hqdefault.jpg",
      "published_at": "2026-12-25T19:10:31+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 19,
@@ -172,7 +188,8 @@
      "url": "https://www.youtube.com/watch?v=y1IhzMNpqPE",
      "thumbnail": "https://i2.ytimg.com/vi/y1IhzMNpqPE/hqdefault.jpg",
      "published_at": "2026-12-21T11:18:43+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 20,
@@ -181,7 +198,8 @@
      "url": "https://www.youtube.com/watch?v=-l5ntZhginM",
      "thumbnail": "https://i2.ytimg.com/vi/-l5ntZhginM/hqdefault.jpg",
      "published_at": "2026-12-21T09:33:27+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 21,
@@ -190,7 +208,8 @@
      "url": "https://www.youtube.com/watch?v=IjzhF7XGaTY",
      "thumbnail": "https://i2.ytimg.com/vi/IjzhF7XGaTY/hqdefault.jpg",
      "published_at": "2026-12-11T13:52:17+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 22,
@@ -199,7 +218,8 @@
      "url": "https://www.youtube.com/watch?v=llnzzR_BsZ4",
      "thumbnail": "https://i1.ytimg.com/vi/llnzzR_BsZ4/hqdefault.jpg",
      "published_at": "2026-12-09T18:53:11+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 23,
@@ -208,7 +228,8 @@
      "url": "https://www.youtube.com/watch?v=1G7SCdIM4M0",
      "thumbnail": "https://i2.ytimg.com/vi/1G7SCdIM4M0/hqdefault.jpg",
      "published_at": "2026-12-08T11:33:20+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 24,
@@ -217,7 +238,8 @@
      "url": "https://www.youtube.com/watch?v=J86sZL5Bkrs",
      "thumbnail": "https://i3.ytimg.com/vi/J86sZL5Bkrs/hqdefault.jpg",
      "published_at": "2026-12-07T15:15:22+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 25,
@@ -226,7 +248,8 @@
      "url": "https://www.youtube.com/watch?v=o1Nr68EW2JY",
      "thumbnail": "https://i4.ytimg.com/vi/o1Nr68EW2JY/hqdefault.jpg",
      "published_at": "2026-12-07T11:24:06+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 26,
@@ -235,7 +258,8 @@
      "url": "https://www.youtube.com/watch?v=hYGnHVfGHx8",
      "thumbnail": "https://i1.ytimg.com/vi/hYGnHVfGHx8/hqdefault.jpg",
      "published_at": "2026-11-25T17:23:07+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 27,
@@ -244,7 +268,8 @@
      "url": "https://www.youtube.com/watch?v=Q_0j6SMOraE",
      "thumbnail": "https://i2.ytimg.com/vi/Q_0j6SMOraE/hqdefault.jpg",
      "published_at": "2026-11-24T15:08:17+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 28,
@@ -253,7 +278,8 @@
      "url": "https://www.youtube.com/watch?v=iw3RgzY18KU",
      "thumbnail": "https://i2.ytimg.com/vi/iw3RgzY18KU/hqdefault.jpg",
      "published_at": "2026-11-23T16:50:23+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 29,
@@ -262,7 +288,8 @@
      "url": "https://www.youtube.com/watch?v=BelzF57nLJA",
      "thumbnail": "https://i3.ytimg.com/vi/BelzF57nLJA/hqdefault.jpg",
      "published_at": "2026-11-12T11:21:26+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 30,
@@ -271,7 +298,8 @@
      "url": "https://www.youtube.com/watch?v=-tUPSNDl4Eo",
      "thumbnail": "https://i2.ytimg.com/vi/-tUPSNDl4Eo/hqdefault.jpg",
      "published_at": "2026-11-11T13:14:49+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 31,
@@ -280,7 +308,8 @@
      "url": "https://www.youtube.com/watch?v=s0Uo-6spmlw",
      "thumbnail": "https://i4.ytimg.com/vi/s0Uo-6spmlw/hqdefault.jpg",
      "published_at": "2026-11-10T14:54:58+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 32,
@@ -289,7 +318,8 @@
      "url": "https://www.youtube.com/watch?v=lUi3BZezINo",
      "thumbnail": "https://i1.ytimg.com/vi/lUi3BZezINo/hqdefault.jpg",
      "published_at": "2026-11-07T09:12:11+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     }
    ],
    "name": "Vibes of Cosmos",
@@ -311,7 +341,8 @@
      "url": "https://www.youtube.com/watch?v=MtsdlhgANzk",
      "thumbnail": "https://i2.ytimg.com/vi/MtsdlhgANzk/hqdefault.jpg",
      "published_at": "2026-12-26T18:33:36+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 35,
@@ -320,7 +351,8 @@
      "url": "https://www.youtube.com/watch?v=bCS2LzjrA5s",
      "thumbnail": "https://i3.ytimg.com/vi/bCS2LzjrA5s/hqdefault.jpg",
      "published_at": "2026-12-26T08:49:38+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 36,
@@ -329,7 +361,8 @@
      "url": "https://www.youtube.com/watch?v=O0Ah7Uc5Iw4",
      "thumbnail": "https://i4.ytimg.com/vi/O0Ah7Uc5Iw4/hqdefault.jpg",
      "published_at": "2026-12-24T20:50:44+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 37,
@@ -338,7 +371,8 @@
      "url": "https://www.youtube.com/watch?v=7L0pBHd7jq4",
      "thumbnail": "https://i4.ytimg.com/vi/7L0pBHd7jq4/hqdefault.jpg",
      "published_at": "2026-12-24T15:57:41+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 38,
@@ -347,7 +381,8 @@
      "url": "https://www.youtube.com/watch?v=0yAu6H3v1Pg",
      "thumbnail": "https://i1.ytimg.com/vi/0yAu6H3v1Pg/hqdefault.jpg",
      "published_at": "2026-12-21T10:20:13+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 39,
@@ -356,7 +391,8 @@
      "url": "https://www.youtube.com/watch?v=-QcLsL7wt38",
      "thumbnail": "https://i2.ytimg.com/vi/-QcLsL7wt38/hqdefault.jpg",
      "published_at": "2026-12-19T19:26:12+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 40,
@@ -365,7 +401,8 @@
      "url": "https://www.youtube.com/watch?v=Lumnq9kbu0o",
      "thumbnail": "https://i1.ytimg.com/vi/Lumnq9kbu0o/hqdefault.jpg",
      "published_at": "2026-12-17T15:15:14+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 41,
@@ -374,7 +411,8 @@
      "url": "https://www.youtube.com/watch?v=4cWRnnc5T0s",
      "thumbnail": "https://i1.ytimg.com/vi/4cWRnnc5T0s/hqdefault.jpg",
      "published_at": "2026-12-16T13:03:35+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 42,
@@ -383,7 +421,8 @@
      "url": "https://www.youtube.com/watch?v=r6E3VG-qXuk",
      "thumbnail": "https://i3.ytimg.com/vi/r6E3VG-qXuk/hqdefault.jpg",
      "published_at": "2026-12-15T14:28:08+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 43,
@@ -392,7 +431,8 @@
      "url": "https://www.youtube.com/watch?v=L025bN_Fkjo",
      "thumbnail": "https://i1.ytimg.com/vi/L025bN_Fkjo/hqdefault.jpg",
      "published_at": "2026-12-13T13:38:13+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 44,
@@ -401,7 +441,8 @@
      "url": "https://www.youtube.com/watch?v=_E4rb0E6shc",
      "thumbnail": "https://i4.ytimg.com/vi/_E4rb0E6shc/hqdefault.jpg",
      "published_at": "2026-12-11T13:32:41+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 45,
@@ -410,7 +451,8 @@
      "url": "https://www.youtube.com/watch?v=xJkqlo1piac",
      "thumbnail": "https://i1.ytimg.com/vi/xJkqlo1piac/hqdefault.jpg",
      "published_at": "2026-12-10T14:57:29+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 46,
@@ -419,7 +461,8 @@
      "url": "https://www.youtube.com/watch?v=uHgz3UX3XuU",
      "thumbnail": "https://i2.ytimg.com/vi/uHgz3UX3XuU/hqdefault.jpg",
      "published_at": "2026-12-09T15:16:02+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 47,
@@ -428,7 +471,8 @@
      "url": "https://www.youtube.com/watch?v=GClJBuRP_2U",
      "thumbnail": "https://i4.ytimg.com/vi/GClJBuRP_2U/hqdefault.jpg",
      "published_at": "2026-12-08T21:25:13+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     },
     {
      "id": 48,
@@ -437,7 +481,8 @@
      "url": "https://www.youtube.com/watch?v=O-QQQFUQLBY",
      "thumbnail": "https://i4.ytimg.com/vi/O-QQQFUQLBY/hqdefault.jpg",
      "published_at": "2026-12-08T18:14:50+00:00",
-     "detected_at": "2026-12-27T19:38:23+00:00"
+     "detected_at": "2026-12-27T19:38:23+00:00",
+     "history": true
     }
    ],
    "name": "Divergent Libertalia",

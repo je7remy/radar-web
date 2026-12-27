@@ -34,10 +34,10 @@ async function load() {
 const keyOf = (s, i) => `${s.platform}:${i.external_id}`;
 function pub(s, i) {
   const own = mine.pubs[keyOf(s, i)] || {};
-  const isNew = i.detected_at > mine.first;
+  const isNew = !i.history && i.detected_at > mine.first, done = own.completed ?? !!i.history;
   return {
     id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at,
-    is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: !!own.seen, completed: !!own.completed,
+    is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: own.seen ?? done, completed: done,
     source: { id: s.id, name: s.name, platform: s.platform, avatar: s.avatar },
   };
 }
@@ -139,6 +139,12 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
   if (route === 'publications/read-all') {
     let updated = 0;
     data.sources.forEach((s) => s.items.forEach((i) => { if (!pub(s, i).read) { patch(s, i, { read: true }); updated += 1; } }));
+    save();
+    return { updated };
+  }
+  if (route === 'publications/complete-all') {
+    let updated = 0;
+    data.sources.forEach((s) => s.items.forEach((i) => { if (!pub(s, i).completed) { patch(s, i, { completed: true }); updated += 1; } }));
     save();
     return { updated };
   }

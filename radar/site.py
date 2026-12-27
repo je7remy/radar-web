@@ -56,6 +56,7 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
             source["extra"] = result.extra
         source["avatar"] = source["avatar"] or result.avatar_url
         known = {i["external_id"] for i in source["items"]}
+        first_read = not source["items"]
         oldest = min((i["published_at"] for i in source["items"]), default=None)
         for item in result.items:
             if item.external_id in known:
@@ -64,6 +65,8 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
             published = min(item.published_at or now, now).isoformat(timespec="seconds")
             entry = {"id": new_id(), "external_id": item.external_id, "title": item.title, "url": item.url,
                      "thumbnail": item.thumbnail_url, "published_at": published, "detected_at": stamp}
+            if first_read:
+                entry["history"] = True  # ya estaba al agregar el canal: cuenta como completado
             source["items"].append(entry)
             if oldest and published >= oldest:
                 news.append({"title": f"Nueva publicación en {provider.name}", "body": f"{channel.name}\n{item.title[:300]}",
