@@ -102,6 +102,8 @@ export function inFuture(iso) {
   if (mins <= 0) return 'en unos segundos';
   return mins < 60 ? `en ${mins} min` : `en ${Math.floor(mins / 60)} h${mins % 60 ? ` ${mins % 60} min` : ''}`;
 }
+/** Consulta al navegador que puede fallar o no responder nunca (modo privado, push desactivado): la pantalla no espera por ella. */
+export const soon = (promise, ms = 3000) => Promise.race([promise, new Promise((r) => { setTimeout(r, ms, null); })]).catch(() => null);
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export function download(name, data) {

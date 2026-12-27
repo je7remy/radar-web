@@ -1,5 +1,5 @@
 // Configuración de la versión de GitHub Pages.
-import { api, confirmDialog, download, html, icon, plural, state, toast, when } from './core.js';
+import { api, confirmDialog, download, html, icon, plural, soon, state, toast, when } from './core.js';
 import { displayFields, installPanel, quietFields } from './settings.js';
 import { REPO, addPending, backup, preferences, restore } from './static.js';
 import { forget } from './organizer.js';
@@ -63,8 +63,8 @@ async function turnOff() {
 export const checkNews = async () => { if (supported && Notification.permission === 'granted') await ask('avisos-ver'); };
 
 export async function staticSettings(root) {
-  const o = state.overview, sub = supported && await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
-  const on = supported && Notification.permission === 'granted' && await ask('avisos-estado');
+  const o = state.overview, sub = supported && await soon(navigator.serviceWorker.getRegistration().then((reg) => reg?.pushManager.getSubscription()));
+  const on = supported && Notification.permission === 'granted' && await soon(ask('avisos-estado'));
   const zones = Intl.supportedValuesOf?.('timeZone') || [state.tz];
   if (!zones.includes(state.tz)) zones.unshift(state.tz);
   const p = preferences();

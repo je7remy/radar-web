@@ -1,5 +1,5 @@
 // Suscripción de este navegador a los avisos push del servidor.
-import { api } from './core.js';
+import { api, soon } from './core.js';
 
 export const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
@@ -22,8 +22,7 @@ function label() {
 
 export async function current() {
   if (!supported) return null;
-  const reg = await navigator.serviceWorker.getRegistration();
-  return reg ? reg.pushManager.getSubscription() : null;
+  return soon(navigator.serviceWorker.getRegistration().then((reg) => reg?.pushManager.getSubscription() || null));
 }
 
 async function register(sub) {
