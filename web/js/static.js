@@ -37,7 +37,7 @@ function pub(s, i) {
   const own = mine.pubs[keyOf(s, i)] || {};
   const isNew = !i.history && i.detected_at > mine.first, done = own.completed ?? !!i.history;
   return {
-    id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at,
+    id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at, text: i.text || null, media: i.media || null,
     is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: own.seen ?? done, completed: done,
     kind: i.kind || (i.reminder ? 'reminder' : 'post'),
     source: { id: s.id, name: s.name, platform: s.platform, avatar: s.avatar },
@@ -47,7 +47,7 @@ const byDate = (a, b) => (a.published_at < b.published_at ? 1 : a.published_at >
 const isPost = (p) => p.kind !== 'reminder'; // un recordatorio no es una publicación
 const everything = () => data.sources.flatMap((s) => s.items.map((i) => pub(s, i))).sort(byDate);
 const sourceJson = (s) => ({
-  id: s.id, key: `${s.platform}:${s.external_id}`, handle: s.handle || null, added_at: s.added_at || null, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: null,
+  id: s.id, key: `${s.platform}:${s.external_id}`, handle: s.handle || null, added_at: s.added_at || null, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: (s.error && s.retry_at) || null,
   mode: s.mode || 'auto', review_days: s.review_days ?? 1, paused: false, push: true,
   last_check_at: s.last_check_at, last_success_at: s.last_success_at, error: s.error, failures: s.error ? 1 : 0,
   publications: s.items.filter((i) => (i.kind || 'post') !== 'reminder' && !i.reminder).length,
@@ -84,7 +84,7 @@ function overview() {
     previous_visit_at: mine.previous,
     since_visit: mine.previous ? pubs.filter((p) => p.is_new && p.detected_at >= mine.previous).length : null,
     worker: { at: data.generated_at, alive: Date.now() - new Date(data.generated_at) < 3 * 36e5 },
-    notifier: { at: null, alive: true }, quota: null, display: display(),
+    notifier: { at: null, alive: true }, quota: null, x_usage: data.usage?.x || null, display: display(),
     timezone: state.tz, username: '', capabilities: { x: data.sources.some((s) => s.platform === 'x') },
   };
 }
@@ -104,7 +104,7 @@ function publications(q) {
       && (!get('platform') || p.source.platform === get('platform'))
       && (!only || only.has(p.source.id)) && (!get('saved') || p.saved)
       && (!get('source_id') || p.source.id === Number(get('source_id')))
-      && (!text || plain(p.title).includes(text) || plain(p.source.name).includes(text))
+      && (!text || plain(p.title).includes(text) || plain(p.text || '').includes(text) || plain(p.source.name).includes(text))
       && (!get('date_from') || day >= get('date_from')) && (!get('date_to') || day <= get('date_to'));
   });
   return { items: found.slice(start, start + 40), next: found.length > start + 40 ? String(start + 40) : null };

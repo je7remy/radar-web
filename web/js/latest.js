@@ -34,7 +34,7 @@ function channel({ source: s, items, last_seen: last, reminder }) {
 export async function latest(root) {
   const per = state.overview.display.per_channel;
   root.innerHTML = html`<header class="page-head"><div><h1>Últimos videos</h1>
-    <p class="muted hint">Al abrir uno queda como empezado; márcalo como completado cuando lo termines.</p></div><button class="btn" id="complete-all">${icon('done')}Completar todo</button></header>${viewTabs('ultimos')}<div id="channels">${loading}</div>`;
+    <p class="muted hint">Al abrir uno queda como empezado. Los de YouTube se ven aquí y se completan solos al terminar.</p></div><button class="btn" id="complete-all">${icon('done')}Completar todo</button></header>${viewTabs('ultimos')}<div id="channels">${loading}</div>`;
   const box = $('#channels', root);
   const load = async () => {
     const rows = await api(`latest?per=${per}`);

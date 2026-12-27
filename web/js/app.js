@@ -9,7 +9,7 @@ import * as push from './push.js';
 import { install, settings } from './settings.js';
 import { source, sources } from './sources.js';
 import { checkNews } from './static-settings.js';
-import { askCompleted, publicationAction } from './ui.js';
+import { askCompleted, play, publicationAction } from './ui.js';
 
 const root = document.getElementById('root');
 const NAV = [
@@ -148,6 +148,8 @@ document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+  // Con Ctrl, Mayús o el botón central se abre en YouTube, como cualquier enlace.
+  if (act === 'visit' && !(e.ctrlKey || e.metaKey || e.shiftKey) && play(el, recount, () => refresh?.())) { e.preventDefault(); return; }
   try {
     if (act === 'boot') boot();
     else if (act === 'reload') route();

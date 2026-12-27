@@ -1,9 +1,10 @@
 // Piezas que comparten las pantallas: tarjetas, filtros y listas.
+import { openPlayer, videoId } from './player.js';
 import { PLATFORMS, api, full, html, icon, link, state, toast, when } from './core.js';
 
 export const $ = (sel, el = document) => el.querySelector(sel);
 export const dot = (platform) => html`<i class="dot ${platform}"></i>`;
-export const thumb = (p) => html`<span class="thumb">${icon(p.kind === 'reminder' ? 'bell' : 'play')}${p.thumbnail
+export const thumb = (p) => html`<span class="thumb">${icon(p.kind === 'reminder' ? 'bell' : p.source.platform === 'x' && p.media !== 'video' ? 'text' : 'play')}${p.thumbnail
   && html`<img src="${p.thumbnail}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`}</span>`;
 export const avatar = (s) => html`<span class="avatar">${s.name.slice(0, 1).toUpperCase()}${s.avatar
   && html`<img src="${s.avatar}" alt="" loading="lazy" referrerpolicy="no-referrer">`}</span>`;
@@ -49,13 +50,14 @@ function reminderCard(p) {
 
 export function card(p) {
   if (p.kind === 'reminder') return reminderCard(p);
-  return html`<article class="pub ${unread(p) && 'unread'} ${p.completed && 'completed'}" data-pub="${p.id}">
+  return html`<article class="pub ${p.source.platform === 'x' && 'text'} ${unread(p) && 'unread'} ${p.completed && 'completed'}" data-pub="${p.id}">
     <a class="pub-thumb" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit" tabindex="-1" aria-hidden="true">${thumb(p)}</a>
     <div class="pub-body">
-      <p class="meta">${dot(p.source.platform)}<a href="#/fuentes/${p.source.id}">${p.source.name}</a><span>${PLATFORMS[p.source.platform]}</span>${whenPub(p)}${progress(p) && html`<span class="progress ${p.completed && 'done'}">${progress(p)}</span>`}</p>
+      <p class="meta">${dot(p.source.platform)}<a href="#/fuentes/${p.source.id}">${p.source.name}</a><span>${PLATFORMS[p.source.platform]}</span>${p.source.platform === 'x' && p.media === 'video' && html`<span class="badge">Video</span>`}${whenPub(p)}${progress(p) && html`<span class="progress ${p.completed && 'done'}">${progress(p)}</span>`}</p>
       <h3><a href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">${p.title}</a></h3>
+      ${p.text && html`<details class="full"><summary>${p.source.platform === 'x' ? 'Leer completo' : 'Descripción'}</summary><p>${p.text}</p></details>`}
       <div class="actions">
-        <a class="btn small" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">${icon('open')}Ver</a>
+        <a class="btn small" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">${icon(videoId(p) ? 'play' : 'open')}Ver</a>
         <button class="act ${p.completed && 'on'}" data-act="complete" title="${p.completed ? 'Quitar completado' : 'Marcar como completado'}" aria-pressed="${p.completed}">${icon('done')}<span>${p.completed ? 'Completado' : 'Completar'}</span></button>
         ${p.is_new && !p.dismissed && html`<button class="act" data-act="read" title="${p.read ? 'Marcar no leída' : 'Marcar leída'}">${icon(p.read ? 'dot' : 'check')}<span>${p.read ? 'Marcar no leída' : 'Marcar leída'}</span></button>`}
         <button class="act ${p.saved && 'on'}" data-act="save" title="${p.saved ? 'Quitar de guardados' : 'Guardar'}" aria-pressed="${p.saved}">${icon('save')}<span>${p.saved ? 'Guardada' : 'Guardar'}</span></button>
@@ -78,6 +80,27 @@ export function askCompleted(refresh) {
     run: () => api(`publications/${id}`, { method: 'PATCH', body: { completed: true } })
       .then(() => { changed(); return refresh(); }).catch((e) => toast(e.message)),
   });
+}
+
+/** Abre el video dentro de RADAR. Devuelve false si esa publicación solo se ve en su plataforma. */
+export function play(el, changed, refresh) {
+  const node = el.closest('[data-pub]'), p = node && known.get(Number(node.dataset.pub));
+  if (!videoId(p)) return false;
+  openPlayer(p, async (body) => {
+    const fresh = await api(`publications/${p.id}`, { method: 'PATCH', body });
+    known.set(p.id, fresh);
+    changed();
+    return fresh;
+  }, () => {
+    if (!node.isConnected || !node.matches('.pub')) return refresh();
+    const box = document.createElement('div');
+    box.innerHTML = card(known.get(p.id));
+    const next = box.firstElementChild;
+    node.replaceWith(next);
+    $('.btn', next)?.focus({ preventScroll: true });
+    return null;
+  });
+  return true;
 }
 
 /** Acciones de cualquier tarjeta; `changed` avisa para refrescar los contadores. */
@@ -130,7 +153,7 @@ export const REVIEW_OPTIONS = Object.keys(EVERY).map((d) => [d, d === '0' ? 'Nun
 export const MODES = {
   auto: ['Automática', () => 'RADAR consulta el canal por su cuenta.'],
   feed: ['Feed externo', (s) => `RADAR lee un feed${s.feed_host ? ` de ${s.feed_host}` : ''}. Depende de ese servicio.`],
-  reminder: ['Recordatorio', (s) => `${PLATFORMS[s.platform]} no deja que RADAR lea este canal. ${s.review_days ? `Te recuerda revisarlo ${every(s.review_days)}, haya o no algo nuevo.` : 'Los recordatorios están apagados.'}`],
+  reminder: ['Recordatorio', (s) => `${PLATFORMS[s.platform]} no deja leer este canal sin una conexión externa. ${s.review_days ? `Te recuerda revisarlo ${every(s.review_days)}, haya o no algo nuevo.` : 'Los recordatorios están apagados.'}`],
 };
 export const modeBadge = (s) => html`<span class="badge ${s.mode}">${MODES[s.mode][0]}</span>`;
 

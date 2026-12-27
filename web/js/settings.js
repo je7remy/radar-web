@@ -4,7 +4,7 @@ import {
 } from './core.js';
 import { forget } from './organizer.js';
 import * as push from './push.js';
-import { staticSettings } from './static-settings.js';
+import { staticSettings, xUsage } from './static-settings.js';
 import { $, choice, dot, loading, onPills, pills, setting, toggle } from './ui.js';
 
 const DELIVERY = { pending: 'En cola', sent: 'Entregado al servicio push', failed: 'No entregado' };
@@ -64,7 +64,7 @@ export async function settings(root) {
     </section>
     <section class="panel"><h2>Estado</h2>
       <ul class="checks">${service('Supervisor', o.worker, 'Detenido: no se comprueba ningún canal')}${service('Notificador', o.notifier, 'Detenido: no se envían avisos')}
-        <li class="${!o.capabilities.youtube_api && 'bad'}"><span>YouTube</span><span>${o.quota ? `${o.quota.used.toLocaleString('es-DO')} de ${o.quota.limit.toLocaleString('es-DO')} unidades hoy` : 'Solo RSS: falta YOUTUBE_API_KEY'}</span></li></ul>
+        <li class="${!o.capabilities.youtube_api && 'bad'}"><span>YouTube</span><span>${o.quota ? `${o.quota.used.toLocaleString('es-DO')} de ${o.quota.limit.toLocaleString('es-DO')} unidades hoy` : 'Solo RSS: falta YOUTUBE_API_KEY'}</span></li>${xUsage(o.x_usage)}</ul>
       <h2>Copia de seguridad</h2><p class="muted">Canales, categorías y seguimiento en un archivo. También admite el que exporta la versión de GitHub Pages.</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>
       <button class="btn" data-act="logout">${icon('exit')}Cerrar sesión</button></section></div>`;

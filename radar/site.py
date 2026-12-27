@@ -1,6 +1,9 @@
 """Versión para GitHub Pages: sin servidor ni base de datos.
 
 python -m radar.site build WEB [NUEVAS]    lee fuentes.txt y actualiza WEB/data.json
+    RADAR_FEEDS        secreto: "CANAL FEED" por línea, para Rumble y X
+    RADAR_PUBLISHED    copia de la última data.json publicada, con las horas de cada lectura
+    RADAR_FORCE=1      lee todo ahora, sin esperar el turno de cada plataforma
 python -m radar.site apply PETICIONES CARPETA [WEB]   atiende las peticiones hechas con el botón
 python -m radar.site notify NUEVAS         envía los avisos con el secreto RADAR_PUSH
 python -m radar.site export DESTINO REPO   prepara el repositorio público
@@ -18,11 +21,16 @@ from zoneinfo import ZoneInfo
 
 from . import core, net
 from .config import ROOT, settings
-from .listing import FILE, format_line, read_list
+from .listing import FILE, format_line, private_feeds, read_list
 from .providers import PROVIDERS, ProviderError, detect
+from .providers.x import usd
 
 KEEP, KEEP_ALL = 100, 4000  # publicaciones por canal y en total: la página se descarga entera en el teléfono
+TEXT = 2000  # caracteres del texto completo que viajan a la página
+RETRY_SECONDS = 5
 MAX_LINES = 200  # cambios por petición
+EVERY = {"rumble": timedelta(minutes=50), "x": timedelta(minutes=50)}  # una de cada dos ejecuciones; YouTube, en todas
+TIMES = ("last_check_at", "last_success_at", "retry_at", "failures", "etag", "last_modified")
 DETAIL = ("handle", "about", "topics")  # datos del canal que ayudan a reconocer su tema
 ZONE = ZoneInfo(os.environ.get("RADAR_TZ") or "America/Santo_Domingo")
 
@@ -38,17 +46,25 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
     previous = {(s["platform"], s["external_id"]): s for s in data["sources"]}
     now = datetime.now(timezone.utc)
     stamp = now.isoformat(timespec="seconds")
+    force = os.environ.get("RADAR_FORCE") == "1"
+    _carry(previous, data.get("generated_at", ""))
     sources, news = [], []
     channels, problems = read_list(listing)
+    problems += [f"RADAR_FEEDS, {p}" for p in private_feeds(channels, os.environ.get("RADAR_FEEDS", ""))]
+    month, spent = f"{now:%Y-%m}", data.get("usage", {}).get("x", {})
+    spent = spent if spent.get("month") == month else {"month": month, "posts": 0, "users": 0}
+    PROVIDERS["x"].drain_usage()
+    PROVIDERS["x"].month_posts = spent["posts"]
     keep = max(30, min(KEEP, KEEP_ALL // max(len(channels), 1)))
     details = data.pop("details", {})
     details |= _refresh(channels, previous, now, details)
 
     def add(source: dict, provider, kind: str, external_id: str, title: str, url: str, published: str, *,
-            image: str | None = None, history: bool = False) -> None:
+            image: str | None = None, text: str = "", media: str | None = None, history: bool = False) -> None:
         entry = {"id": data["next_id"], "external_id": external_id, "kind": kind, "title": title, "url": url,
                  "thumbnail": image, "published_at": published, "detected_at": stamp}
         data["next_id"] += 1
+        entry |= {k: v for k, v in (("text", text), ("media", media)) if v}
         if history:
             entry["history"] = True  # ya estaba al agregar el canal: cuenta como completado
         else:
@@ -81,7 +97,7 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
             return provider.mode(channel.feed_url, source.get("feed_verified", False))
 
         # Sin feed conocido solo se prueba una vez, junto con el recordatorio.
-        if mode() != core.REMINDER or due or source.get("mode") is None:
+        if (due or source.get("mode") is None) if mode() == core.REMINDER else force or _turn(source, provider, now):
             _read(source, provider, channel, now, stamp, add, quiet=mode() == core.REMINDER)
         source["mode"] = mode()
         if source["mode"] != core.REMINDER:
@@ -93,14 +109,71 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
                 add(source, provider, core.REVIEW, f"revisar:{local}", core.reminder_text(name, provider.name),
                     channel.url, stamp)
         source["items"] = sorted(source["items"], key=lambda i: i["published_at"], reverse=True)[:keep]
-        print(f"{source['name']} ({provider.name}, {source['mode']}): {source['error'] or 'bien'}")
+        pause = "" if source.get("last_check_at") == stamp or source["mode"] == core.REMINDER else ", no tocaba leerla"
+        print(f"{source['name']} ({provider.name}, {source['mode']}{pause}): {source['error'] or 'bien'}")
     for problem in problems:
         print(f"Omitida {problem}")
     if set(previous) != {(s["platform"], s["external_id"]) for s in sources}:
         data["changed_at"] = stamp
+    posts, users = PROVIDERS["x"].drain_usage()
+    if posts or users or spent["posts"]:
+        spent = {"month": month, "posts": spent["posts"] + posts, "users": spent["users"] + users}
+        spent |= {"limit": settings.x_monthly_posts, "usd": usd(spent["posts"], spent["users"])}
+        data["usage"] = {"x": spent}
+        print(f"X: {posts} publicaciones cobradas ahora; {spent['posts']} de {spent['limit']} este mes (unos ${spent['usd']})")
+    else:
+        data.pop("usage", None)
     data.update(sources=sources, generated_at=stamp)
     _save(target, data)
     return news
+
+
+def _configuration() -> None:
+    """Qué conexiones hay, sin mostrar ninguna: queda en el registro público de la ejecución."""
+    state = {"X_BEARER_TOKEN": settings.x_bearer_token, "X_FEED_TEMPLATE": settings.x_feed_template,
+             "RUMBLE_FEED_TEMPLATE": os.environ.get("RUMBLE_FEED_TEMPLATE"), "RADAR_FEEDS": os.environ.get("RADAR_FEEDS"),
+             "YOUTUBE_API_KEY": settings.youtube_api_key}
+    print("Conexiones: " + ", ".join(f"{name} {'sí' if value else 'no'}" for name, value in state.items()))
+
+
+def _carry(previous: dict, generated: str) -> None:
+    """Las horas de lectura no se guardan en Git (sería un cambio cada media hora): se toman de la página publicada."""
+    try:
+        live = json.loads(Path(os.environ.get("RADAR_PUBLISHED") or "/nada").read_text(encoding="utf-8"))
+        if live["generated_at"] < generated:
+            return
+        for s in live["sources"]:
+            if own := previous.get((s["platform"], s["external_id"])):
+                own.update({k: s[k] for k in TIMES if s.get(k) is not None})
+    except (OSError, ValueError, KeyError, TypeError):
+        return  # sin esa copia solo se lee alguna vez de más
+
+
+def _turn(source: dict, provider, now: datetime) -> bool:
+    """X y Rumble se leen cada hora como mucho, y tras un fallo se espera lo que corresponda."""
+    if provider.key not in EVERY:
+        return True
+    if source.get("mode") == core.REMINDER:  # se acaba de conectar
+        return True
+    if source.get("retry_at"):
+        return now >= datetime.fromisoformat(source["retry_at"])
+    last = source.get("last_check_at")
+    return not last or now - datetime.fromisoformat(last) >= EVERY[provider.key]
+
+
+def _fetch(provider, request):
+    """Un segundo intento para los tropiezos de red. Un error inesperado no detiene a las demás fuentes."""
+    for attempt in (1, 2):
+        try:
+            return provider.fetch(request)
+        except ProviderError as exc:
+            if attempt == 2 or provider.key not in EVERY or not exc.retryable or exc.retry_after:
+                raise
+            request.extra = exc.extra or request.extra
+            time.sleep(RETRY_SECONDS)
+        except Exception as exc:  # solo el tipo: el mensaje podría llevar la dirección privada de un feed
+            print(f"Error inesperado ({type(exc).__name__})")
+            raise ProviderError("Error interno al leer esta fuente", retryable=True)
 
 
 def _save(target: Path, data: dict) -> None:
@@ -148,16 +221,28 @@ def _read(source: dict, provider, channel, now: datetime, stamp: str, add, *, qu
     """Lee una fuente. `quiet`: es solo una prueba, y que falle no es un error."""
     source["last_check_at"] = stamp
     try:
-        result = provider.fetch(SimpleNamespace(
+        result = _fetch(provider, SimpleNamespace(
             external_id=channel.external_id, url=channel.url, feed_url=channel.feed_url, avatar_url=source["avatar"],
-            extra=source.get("extra") or {}, etag=None, last_modified=None))
+            extra=source.get("extra") or {}, etag=source.get("etag"), last_modified=source.get("last_modified")))
     except ProviderError as exc:
         source["error"] = None if quiet else str(exc)
+        if exc.extra:
+            source["extra"] = exc.extra
+        if not quiet and provider.key in EVERY:
+            source["failures"] = source.get("failures", 0) + 1
+            wait = exc.retry_after or min(3600 * 2 ** (source["failures"] - 1), 12 * 3600)
+            source["retry_at"] = (now + timedelta(seconds=wait)).isoformat(timespec="seconds")
         return
+    for key in ("failures", "retry_at", "etag", "last_modified"):
+        source.pop(key, None)
+    if provider.key in EVERY:
+        source.update({k: v for k, v in (("etag", result.etag), ("last_modified", result.last_modified)) if v})
     first_read, source["last_success_at"] = source["last_success_at"] is None, stamp
     source["feed_verified"] = source.get("feed_verified", False) or result.method == "feed"
     if result.extra:
-        source["extra"] = result.extra
+        source["extra"] = {k: v for k, v in result.extra.items() if k != "about"}
+        if about := result.extra.get("about"):
+            source["about"] = about
     source["avatar"] = source["avatar"] or result.avatar_url
     if source["name"] == channel.external_id and result.channel_name:
         source["name"] = result.channel_name[:200]
@@ -167,10 +252,12 @@ def _read(source: dict, provider, channel, now: datetime, stamp: str, add, *, qu
     for item in result.items:
         if old := known.get(item.external_id):
             old.update(title=item.title or old["title"], thumbnail=item.thumbnail_url or old["thumbnail"])
+            old.update({k: v for k, v in (("text", item.text[:TEXT]), ("media", item.media)) if v})
     oldest = min((datetime.fromisoformat(i["published_at"]) for i in known.values()), default=None)
     for f in core.select_new(result.items, known, oldest=oldest, now=now, baseline_done=not first_read, since=None):
         add(source, provider, core.POST, f.item.external_id, f.item.title, f.item.url,
-            (f.published or now).isoformat(timespec="seconds"), image=f.item.thumbnail_url, history=not f.is_new)
+            (f.published or now).isoformat(timespec="seconds"), image=f.item.thumbnail_url,
+            text=f.item.text[:TEXT], media=f.item.media, history=not f.is_new)
 
 
 def apply(requests: list[dict], listing: Path = FILE, web: Path | None = None) -> dict[int, str]:
@@ -323,7 +410,8 @@ def export(target: Path, repo: str) -> None:
     if not (target / "fuentes.txt").exists():
         shutil.copy(FILE, target)
     index = target / "web/index.html"
-    policy = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; "
+    policy = ("default-src 'none'; script-src 'self' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; "
+              "frame-src https://www.youtube-nocookie.com; style-src 'self'; font-src 'self'; connect-src 'self'; "
               "img-src 'self' https: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'")
     text = index.read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="es" data-repo="{repo}">')
     index.write_text(re.sub(r'(<meta charset="utf-8">)', rf'\1\n<meta http-equiv="Content-Security-Policy" content="{policy}">',
@@ -333,6 +421,7 @@ def export(target: Path, repo: str) -> None:
 def main() -> None:
     match sys.argv[1:]:
         case ["build", web, *rest]:
+            _configuration()
             news = build(Path(web))
             if rest:
                 Path(rest[0]).write_text(json.dumps(news, ensure_ascii=False), encoding="utf-8")

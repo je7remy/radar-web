@@ -38,6 +38,30 @@ def read_list(path: Path = FILE) -> tuple[list[tuple[Provider, Channel]], list[s
     return channels, problems
 
 
+PRIVATE_SCHEMES = ("https://",)
+
+
+def private_feeds(channels: list[tuple[Provider, Channel]], secret: str) -> list[str]:
+    """Asigna los feeds del secreto RADAR_FEEDS ("CANAL FEED" por línea) y devuelve los problemas, sin citar su contenido."""
+    problems, by_key = [], {(p.key, c.external_id): c for p, c in channels}
+    for number, line in enumerate(secret.splitlines(), 1):
+        if not (parts := line.split()) or line.lstrip().startswith("#"):
+            continue
+        if len(parts) != 2 or not parts[1].startswith(PRIVATE_SCHEMES):
+            problems.append(f"línea {number}: debe ser CANAL y FEED (https://…), separados por un espacio")
+            continue
+        try:
+            provider = detect(parts[0])
+            channel = by_key.get((provider.key, provider.offline(parts[0]).external_id))
+        except ProviderError:
+            channel = None
+        if provider.key == "youtube" or not channel:
+            problems.append(f"línea {number}: ese canal no es de Rumble o X, o no está en la lista")
+            continue
+        channel.feed_url = parts[1]
+    return problems
+
+
 def format_line(channel: Channel) -> str:
     topic = (channel.extra or {}).get("category")
     options = "".join(f" {k}={v}" for k, v in (("feed", channel.feed_url), ("avatar", channel.avatar_url),

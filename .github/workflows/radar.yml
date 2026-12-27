@@ -41,25 +41,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
       - name: Leer los canales
         id: leer
         run: |
           # Un secreto vacío no debe anular el valor normal de la plantilla.
           if [ -z "$RUMBLE_FEED_TEMPLATE" ]; then unset RUMBLE_FEED_TEMPLATE; fi
+          # Las horas de la última lectura están en la página publicada, no en el historial de Git.
+          curl -sf --max-time 20 "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data.json" -o "$RADAR_PUBLISHED" || true
           python -m radar.site build web "$RUNNER_TEMP/nuevas.json"
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           RUMBLE_FEED_TEMPLATE: ${{ secrets.RUMBLE_FEED_TEMPLATE }}
           X_FEED_TEMPLATE: ${{ secrets.X_FEED_TEMPLATE }}
+          RADAR_FEEDS: ${{ secrets.RADAR_FEEDS }}
+          X_MONTHLY_POSTS: ${{ vars.X_MONTHLY_POSTS }}
+          RADAR_PUBLISHED: ${{ runner.temp }}/publicada.json
+          # A mano (Run workflow) se leen todos los canales en el momento.
+          RADAR_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
       - name: Guardar el historial
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -N web/data.json
           # Solo guarda si hay algo más que horas de comprobación.
-          git diff -I'"(generated|last_check|last_success)_at"' web/data.json fuentes.txt | grep -q . || exit 0
+          git diff -I'"(generated_at|last_check_at|last_success_at|retry_at|failures|etag|last_modified)":' web/data.json fuentes.txt | grep -q . || exit 0
           git add web/data.json fuentes.txt
           git commit -qm "Actualiza publicaciones"
           git pull -q --rebase origin main && git push -q

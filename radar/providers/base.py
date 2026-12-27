@@ -16,6 +16,7 @@ class ProviderError(Exception):
         super().__init__(message)
         self.retryable = retryable
         self.retry_after = retry_after  # segundos
+        self.extra: dict | None = None  # lo que sí se averiguó antes del fallo
 
 
 @dataclass
@@ -36,6 +37,8 @@ class Item:
     url: str
     published_at: datetime | None = None
     thumbnail_url: str | None = None
+    text: str = ""  # texto completo, si el título lo recorta (X) o si hay descripción (Rumble)
+    media: str | None = None  # "video" o "image", cuando la plataforma lo dice
     summary: str = ""  # comienzo de la descripción; solo se usa para reconocer el tema del canal
 
 

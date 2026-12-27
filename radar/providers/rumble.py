@@ -40,7 +40,8 @@ class Rumble(Provider):
 
     @staticmethod
     def own_feed(feed_url: str | None) -> bool:
-        return bool(feed_url) and not feed_url.startswith("https://openrss.org/rumble.com/")
+        # Una dirección de Open RSS con token sí es propia; sin él, es la plantilla de siempre.
+        return bool(feed_url) and ("?" in feed_url or not feed_url.startswith("https://openrss.org/rumble.com/"))
 
     @property
     def default_interval(self) -> int:
@@ -59,5 +60,5 @@ class Rumble(Provider):
         if not self.own_feed(url):  # las primeras altas guardaban la plantilla
             if not settings.rumble_feed_template:
                 raise ProviderError("Este canal necesita un feed propio", retryable=True)
-            url = settings.rumble_feed_template.replace("{path}", urlsplit(source.url).path.strip("/"))
+            url = feeds.from_template("RUMBLE_FEED_TEMPLATE", settings.rumble_feed_template, urlsplit(source.url).path.strip("/"))
         return feeds.fetch_items(source, url, VIDEO)

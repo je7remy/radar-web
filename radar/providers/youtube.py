@@ -278,6 +278,6 @@ class YouTube(Provider):
             video_id = entry.node.findtext(f"{YT}videoId")
             if video_id:
                 items.append(Item(video_id, entry.title, f"https://www.youtube.com/watch?v={video_id}",
-                                  entry.published, entry.image, entry.summary))
+                                  entry.published, entry.image, summary=entry.summary))
         return FetchResult(items, "rss", channel_name=feed.title or None,
                            etag=res.headers.get("etag"), last_modified=res.headers.get("last-modified"))

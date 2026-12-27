@@ -34,7 +34,10 @@ def _env(name: str, default: str = ""):
 
 
 def _int(name: str, default: int):
-    return field(default_factory=lambda: int(os.environ.get(name) or default))
+    def read() -> int:  # un número mal escrito no debe impedir que RADAR arranque
+        value = os.environ.get(name, "").strip()
+        return int(value) if value.isdigit() else default
+    return field(default_factory=read)
 
 
 @dataclass
@@ -57,8 +60,9 @@ class Settings:
     rumble_interval: int = _int("RUMBLE_INTERVAL_MINUTES", 30)
 
     # X cobra por publicación leída; sin token, la plataforma queda desactivada.
-    x_bearer_token: str = _env("X_BEARER_TOKEN")
+    x_bearer_token: str = field(default_factory=lambda: os.environ.get("X_BEARER_TOKEN", "").strip())
     x_feed_template: str = _env("X_FEED_TEMPLATE")  # {path} es "x/usuario"
+    x_monthly_posts: int = _int("X_MONTHLY_POSTS", 500)  # tope de gasto: publicaciones leídas al mes
     x_api_base: str = _env("X_API_BASE", "https://api.x.com/2")
     x_interval: int = _int("X_INTERVAL_MINUTES", 60)
 

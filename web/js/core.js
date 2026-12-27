@@ -59,7 +59,7 @@ const PATHS = {
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', open: 'M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',
   pause: 'M9 6v12M15 6v12', play: 'M8 5l11 7-11 7z', refresh: 'M19 8a8 8 0 1 0 1 6M20 4v5h-5',
   warn: 'M12 4l9 16H3zM12 10v4M12 17v.01', exit: 'M10 5H5v14h5M14 8l4 4-4 4M18 12H9',
-  file: 'M6 3h8l4 4v14H6zM14 3v4h4M12 17v-6M9.5 13.5L12 11l2.5 2.5', filter: 'M4 6h16M7 12h10M10 18h4', install: 'M12 4v10M8 10.5l4 4 4-4M5 19h14',
+  text: 'M4 6h16M4 11h16M4 16h10', file: 'M6 3h8l4 4v14H6zM14 3v4h4M12 17v-6M9.5 13.5L12 11l2.5 2.5', filter: 'M4 6h16M7 12h10M10 18h4', install: 'M12 4v10M8 10.5l4 4 4-4M5 19h14',
   tag: 'M4 4h8l8 8-8 8-8-8zM8 8v.01', chip: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4', spark: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',
   shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z', code: 'M9 7l-5 5 5 5M15 7l5 5-5 5', cpu: 'M3 5h18v11H3zM9 20h6M12 16v4', phone: 'M7 3h10v18H7zM11 18h2',
   atom: 'M12 12v.01M12 8c5 0 9 1.8 9 4s-4 4-9 4-9-1.8-9-4 4-4 9-4zM8.5 14c-2.5-4.3-3-8.6-1-9.8s5.5 1.5 8 5.8 3 8.6 1 9.8-5.5-1.5-8-5.8z', cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',

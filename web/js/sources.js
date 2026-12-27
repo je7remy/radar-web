@@ -3,7 +3,7 @@ import {
   PLATFORMS, api, confirmDialog, html, icon, inFuture, isStatic, link, plural, toast, when,
 } from './core.js';
 import { byName, catTag, forget, pickCategory, topics, why } from './organizer.js';
-import { changeReview, removeChannel } from './static-settings.js';
+import { GUIDE, changeReview, removeChannel } from './static-settings.js';
 import { lastRequest, pendingChanges } from './static.js';
 import { members } from './topics.js';
 import {
@@ -84,6 +84,7 @@ async function staticSource(root, s, data) {
   root.innerHTML = html`${head(s)}<div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
     <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)} ${s.mode !== 'reminder' && `${checked(s)}.`}</p>${categoryPanel(s, data)}
       ${s.mode === 'reminder' && setting('Recordarme que lo revise', 'El cambio se confirma en GitHub.', choice('review', REVIEW_OPTIONS, s.review_days))}
+      ${s.mode === 'reminder' && html`<a class="link" href="${GUIDE}" target="_blank" rel="noopener">Recibir sus publicaciones automáticamente</a>`}
       <button class="btn danger" id="remove">${icon('trash')}Quitar canal</button></section></div>`;
   $('#category', root).onclick = () => pickCategory(s, () => source(root, s.id)).catch((e) => toast(e.message));
   $('#remove', root).onclick = () => removeChannel(s);
@@ -105,7 +106,7 @@ export async function source(root, id) {
       ${setting('Avisarme de este canal', selective ? '' : html`Ahora se avisa de todas las fuentes. Se cambia en <a href="#/configuracion">Configuración</a>.`, toggle('push', s.push || !selective, !selective))}
       ${readable ? setting('Frecuencia', 'Puede espaciarse para respetar los límites de la plataforma.', choice('interval', [['', `Normal (${span(s.default_interval)})`], ...MINUTES.filter((m) => m >= s.min_interval).map((m) => [m, `Cada ${span(m)}`])], s.interval || ''))
     : setting('Recordarme que lo revise', 'A partir de las 6 de la tarde.', choice('review', REVIEW_OPTIONS, s.review_days))}
-      ${s.platform !== 'youtube' && html`<form id="feed" class="feed-form"><label class="field block"><span>Feed RSS o MRSS del canal</span><input name="feed" type="url" maxlength="1000" placeholder="https://…" value="${s.feed_url && !s.feed_url.startsWith('https://openrss.org/rumble.com/') ? s.feed_url : ''}"></label>
+      ${s.platform !== 'youtube' && html`<form id="feed" class="feed-form"><label class="field block"><span>Feed RSS o MRSS del canal</span><input name="feed" type="url" maxlength="1000" placeholder="https://…" value="${s.feed_url && (s.feed_url.includes('?') || !s.feed_url.startsWith('https://openrss.org/rumble.com/')) ? s.feed_url : ''}"></label>
         <p class="muted">Del creador o de un servicio como RSS.app. Se prueba antes de guardarlo.</p><p class="error" role="alert"></p><button class="btn">Guardar feed</button></form>`}
       ${readable && html`<h2>Comprobaciones</h2><ul class="checks">${checks.map((c) => html`<li class="${!c.ok && 'bad'}"><span>${when(c.at)}</span><span>${c.ok ? html`${c.new ? plural(c.new, 'nueva', 'nuevas') : 'Sin novedades'}, por ${METHODS[c.method] || c.method}${c.message && html`. ${c.message}`}` : c.message}</span></li>`)}</ul>`}
       <button class="btn danger" id="delete">${icon('trash')}Eliminar fuente</button></section></div>`;
