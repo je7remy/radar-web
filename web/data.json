@@ -1,0 +1,462 @@
+{
+ "next_id": 50,
+ "sources": [
+  {
+   "id": 1,
+   "platform": "youtube",
+   "external_id": "UCaYU-lrmVOvAP8_5shYBFXw",
+   "avatar": null,
+   "last_success_at": "2026-12-27T19:38:23+00:00",
+   "items": [
+    {
+     "id": 2,
+     "external_id": "TxdZ1vhwCJk",
+     "title": "Mira ESTO bajo tu propio Riesgo",
+     "url": "https://www.youtube.com/watch?v=TxdZ1vhwCJk",
+     "thumbnail": "https://i1.ytimg.com/vi/TxdZ1vhwCJk/hqdefault.jpg",
+     "published_at": "2026-12-26T19:49:23+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 3,
+     "external_id": "0Q7qEou6vvY",
+     "title": "Si Entras AQUI, es el FIN",
+     "url": "https://www.youtube.com/watch?v=0Q7qEou6vvY",
+     "thumbnail": "https://i1.ytimg.com/vi/0Q7qEou6vvY/hqdefault.jpg",
+     "published_at": "2026-12-24T16:54:17+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 4,
+     "external_id": "ZM0f66Rakyw",
+     "title": "El secreto prohibido que nadie quiere decirte porque te odian",
+     "url": "https://www.youtube.com/watch?v=ZM0f66Rakyw",
+     "thumbnail": "https://i3.ytimg.com/vi/ZM0f66Rakyw/hqdefault.jpg",
+     "published_at": "2026-12-23T22:21:40+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 5,
+     "external_id": "qtA1zfijDTw",
+     "title": "Somos la Humanidad después del Apocalipsis de Jesus Cristo que está en Hiperborea Polo Norte",
+     "url": "https://www.youtube.com/watch?v=qtA1zfijDTw",
+     "thumbnail": "https://i2.ytimg.com/vi/qtA1zfijDTw/hqdefault.jpg",
+     "published_at": "2026-12-22T20:51:00+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 6,
+     "external_id": "9Ry3zq1PGfs",
+     "title": "Cómo llegar a la Nueva Jerusalén en Hiperborea Polo Norte donde está Jesus Cristo",
+     "url": "https://www.youtube.com/watch?v=9Ry3zq1PGfs",
+     "thumbnail": "https://i2.ytimg.com/vi/9Ry3zq1PGfs/hqdefault.jpg",
+     "published_at": "2026-12-21T21:38:05+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 7,
+     "external_id": "sCO0uNxGcHo",
+     "title": "Antes del Diluvio Reseteo. Hijos de Dios, Nefilim, Gigantes, Tecnologia. Hoy después del Apocalipsis",
+     "url": "https://www.youtube.com/watch?v=sCO0uNxGcHo",
+     "thumbnail": "https://i4.ytimg.com/vi/sCO0uNxGcHo/hqdefault.jpg",
+     "published_at": "2026-12-21T10:57:05+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 8,
+     "external_id": "eYHeO9TrKFc",
+     "title": "La mayoría de los hombres hoy en día tienen un esqueleto femenino de mujer. Hombres son Mujeres",
+     "url": "https://www.youtube.com/watch?v=eYHeO9TrKFc",
+     "thumbnail": "https://i2.ytimg.com/vi/eYHeO9TrKFc/hqdefault.jpg",
+     "published_at": "2026-12-20T21:32:15+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 9,
+     "external_id": "ZKslYpiJxBs",
+     "title": "Después de ESTO, No volveras a ver el Mundo con los mismos ojos. Verdad Brutal Impactante",
+     "url": "https://www.youtube.com/watch?v=ZKslYpiJxBs",
+     "thumbnail": "https://i3.ytimg.com/vi/ZKslYpiJxBs/hqdefault.jpg",
+     "published_at": "2026-12-19T20:20:00+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 10,
+     "external_id": "W6w2A2igtHA",
+     "title": "Las mujeres más \"atractivas\" son todas hombres biológicos",
+     "url": "https://www.youtube.com/watch?v=W6w2A2igtHA",
+     "thumbnail": "https://i4.ytimg.com/vi/W6w2A2igtHA/hqdefault.jpg",
+     "published_at": "2026-12-18T22:37:26+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 11,
+     "external_id": "F9XpYnTJdmM",
+     "title": "SECRETO: producen Clones invertidos a imagen y semejanza de sus dioses hermafroditas",
+     "url": "https://www.youtube.com/watch?v=F9XpYnTJdmM",
+     "thumbnail": "https://i3.ytimg.com/vi/F9XpYnTJdmM/hqdefault.jpg",
+     "published_at": "2026-12-17T22:23:57+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 12,
+     "external_id": "Qcw4x1ewlAk",
+     "title": "No Entres AQUI porque es el FIN",
+     "url": "https://www.youtube.com/watch?v=Qcw4x1ewlAk",
+     "thumbnail": "https://i2.ytimg.com/vi/Qcw4x1ewlAk/hqdefault.jpg",
+     "published_at": "2026-12-17T15:50:54+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 13,
+     "external_id": "GiB2SmZ4n94",
+     "title": "Gran Oculto DESCUBRIMIENTO tan Brutal que cambia Tu Vida. ¿Estás Preparado?",
+     "url": "https://www.youtube.com/watch?v=GiB2SmZ4n94",
+     "thumbnail": "https://i4.ytimg.com/vi/GiB2SmZ4n94/hqdefault.jpg",
+     "published_at": "2026-12-16T13:32:16+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 14,
+     "external_id": "YZ4Ur8YkvNQ",
+     "title": "Los NPC son reales, invertidos por todas partes. Jesucristo ya regresó. Apocalipsis se ha cumplido",
+     "url": "https://www.youtube.com/watch?v=YZ4Ur8YkvNQ",
+     "thumbnail": "https://i2.ytimg.com/vi/YZ4Ur8YkvNQ/hqdefault.jpg",
+     "published_at": "2026-12-15T22:15:07+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 15,
+     "external_id": "hfLxwPMh5vA",
+     "title": "No Mires ESTO. Es Peligroso porque DESPIERTAS Demasiado Rápido",
+     "url": "https://www.youtube.com/watch?v=hfLxwPMh5vA",
+     "thumbnail": "https://i1.ytimg.com/vi/hfLxwPMh5vA/hqdefault.jpg",
+     "published_at": "2026-12-15T14:54:53+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 16,
+     "external_id": "pt__93_X-gg",
+     "title": "El mayor secreto hoy en día es que la mayoría de los hombres tienen un esqueleto femenino y un pene",
+     "url": "https://www.youtube.com/watch?v=pt__93_X-gg",
+     "thumbnail": "https://i1.ytimg.com/vi/pt__93_X-gg/hqdefault.jpg",
+     "published_at": "2026-12-14T22:59:44+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    }
+   ],
+   "name": "Libertalya",
+   "url": "https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw",
+   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "error": null
+  },
+  {
+   "id": 17,
+   "platform": "youtube",
+   "external_id": "UCN0p9kL7SLlYD5HnFUy-9XA",
+   "avatar": null,
+   "last_success_at": "2026-12-27T19:38:23+00:00",
+   "items": [
+    {
+     "id": 18,
+     "external_id": "51eZvfUfadM",
+     "title": "The Sun",
+     "url": "https://www.youtube.com/watch?v=51eZvfUfadM",
+     "thumbnail": "https://i2.ytimg.com/vi/51eZvfUfadM/hqdefault.jpg",
+     "published_at": "2026-12-25T19:10:31+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 19,
+     "external_id": "y1IhzMNpqPE",
+     "title": "Urbano Monte Map and the Uknown Continents",
+     "url": "https://www.youtube.com/watch?v=y1IhzMNpqPE",
+     "thumbnail": "https://i2.ytimg.com/vi/y1IhzMNpqPE/hqdefault.jpg",
+     "published_at": "2026-12-21T11:18:43+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 20,
+     "external_id": "-l5ntZhginM",
+     "title": "Selenography Earths Mapping",
+     "url": "https://www.youtube.com/watch?v=-l5ntZhginM",
+     "thumbnail": "https://i2.ytimg.com/vi/-l5ntZhginM/hqdefault.jpg",
+     "published_at": "2026-12-21T09:33:27+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 21,
+     "external_id": "IjzhF7XGaTY",
+     "title": "Moonlight is Cooler than Shadow",
+     "url": "https://www.youtube.com/watch?v=IjzhF7XGaTY",
+     "thumbnail": "https://i2.ytimg.com/vi/IjzhF7XGaTY/hqdefault.jpg",
+     "published_at": "2026-12-11T13:52:17+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 22,
+     "external_id": "llnzzR_BsZ4",
+     "title": "Sky Colors on the Moon / Reflection and Refraction",
+     "url": "https://www.youtube.com/watch?v=llnzzR_BsZ4",
+     "thumbnail": "https://i1.ytimg.com/vi/llnzzR_BsZ4/hqdefault.jpg",
+     "published_at": "2026-12-09T18:53:11+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 23,
+     "external_id": "1G7SCdIM4M0",
+     "title": "Moon in Day, Transparent Moon",
+     "url": "https://www.youtube.com/watch?v=1G7SCdIM4M0",
+     "thumbnail": "https://i2.ytimg.com/vi/1G7SCdIM4M0/hqdefault.jpg",
+     "published_at": "2026-12-08T11:33:20+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 24,
+     "external_id": "J86sZL5Bkrs",
+     "title": "Same Face and Moon Creation",
+     "url": "https://www.youtube.com/watch?v=J86sZL5Bkrs",
+     "thumbnail": "https://i3.ytimg.com/vi/J86sZL5Bkrs/hqdefault.jpg",
+     "published_at": "2026-12-07T15:15:22+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 25,
+     "external_id": "o1Nr68EW2JY",
+     "title": "Middle Earth in the Age of Leo on Atlas World Map",
+     "url": "https://www.youtube.com/watch?v=o1Nr68EW2JY",
+     "thumbnail": "https://i4.ytimg.com/vi/o1Nr68EW2JY/hqdefault.jpg",
+     "published_at": "2026-12-07T11:24:06+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 26,
+     "external_id": "hYGnHVfGHx8",
+     "title": "Different Full Moons - Bigger Earth",
+     "url": "https://www.youtube.com/watch?v=hYGnHVfGHx8",
+     "thumbnail": "https://i1.ytimg.com/vi/hYGnHVfGHx8/hqdefault.jpg",
+     "published_at": "2026-11-25T17:23:07+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 27,
+     "external_id": "Q_0j6SMOraE",
+     "title": "Odyssey Route in Atlas World Map based on Selenogaphy",
+     "url": "https://www.youtube.com/watch?v=Q_0j6SMOraE",
+     "thumbnail": "https://i2.ytimg.com/vi/Q_0j6SMOraE/hqdefault.jpg",
+     "published_at": "2026-11-24T15:08:17+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 28,
+     "external_id": "iw3RgzY18KU",
+     "title": "Africa in Atlas World Map based on Selenography",
+     "url": "https://www.youtube.com/watch?v=iw3RgzY18KU",
+     "thumbnail": "https://i2.ytimg.com/vi/iw3RgzY18KU/hqdefault.jpg",
+     "published_at": "2026-11-23T16:50:23+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 29,
+     "external_id": "BelzF57nLJA",
+     "title": "Antikythera Mechanism",
+     "url": "https://www.youtube.com/watch?v=BelzF57nLJA",
+     "thumbnail": "https://i3.ytimg.com/vi/BelzF57nLJA/hqdefault.jpg",
+     "published_at": "2026-11-12T11:21:26+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 30,
+     "external_id": "-tUPSNDl4Eo",
+     "title": "The Continent of Pangaia in Atlas World Map based on Selenography",
+     "url": "https://www.youtube.com/watch?v=-tUPSNDl4Eo",
+     "thumbnail": "https://i2.ytimg.com/vi/-tUPSNDl4Eo/hqdefault.jpg",
+     "published_at": "2026-11-11T13:14:49+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 31,
+     "external_id": "s0Uo-6spmlw",
+     "title": "Main Underwater Craters in Atlas World Map based on Selenography",
+     "url": "https://www.youtube.com/watch?v=s0Uo-6spmlw",
+     "thumbnail": "https://i4.ytimg.com/vi/s0Uo-6spmlw/hqdefault.jpg",
+     "published_at": "2026-11-10T14:54:58+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 32,
+     "external_id": "lUi3BZezINo",
+     "title": "Unknown Continents in Atlas World map based on Selenography",
+     "url": "https://www.youtube.com/watch?v=lUi3BZezINo",
+     "thumbnail": "https://i1.ytimg.com/vi/lUi3BZezINo/hqdefault.jpg",
+     "published_at": "2026-11-07T09:12:11+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    }
+   ],
+   "name": "Vibes of Cosmos",
+   "url": "https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA",
+   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "error": null
+  },
+  {
+   "id": 33,
+   "platform": "youtube",
+   "external_id": "UC6d6vnoXlcsLrky6qmJQn3w",
+   "avatar": null,
+   "last_success_at": "2026-12-27T19:38:23+00:00",
+   "items": [
+    {
+     "id": 34,
+     "external_id": "MtsdlhgANzk",
+     "title": "Watch THIS at your own risk",
+     "url": "https://www.youtube.com/watch?v=MtsdlhgANzk",
+     "thumbnail": "https://i2.ytimg.com/vi/MtsdlhgANzk/hqdefault.jpg",
+     "published_at": "2026-12-26T18:33:36+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 35,
+     "external_id": "bCS2LzjrA5s",
+     "title": "How to get to New Jerusalem in Hyperborea North Pole Jesus Christ with the Saints after Apocalypse",
+     "url": "https://www.youtube.com/watch?v=bCS2LzjrA5s",
+     "thumbnail": "https://i3.ytimg.com/vi/bCS2LzjrA5s/hqdefault.jpg",
+     "published_at": "2026-12-26T08:49:38+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 36,
+     "external_id": "O0Ah7Uc5Iw4",
+     "title": "The True Meaning of Christmas: what Happened in Our World?",
+     "url": "https://www.youtube.com/watch?v=O0Ah7Uc5Iw4",
+     "thumbnail": "https://i4.ytimg.com/vi/O0Ah7Uc5Iw4/hqdefault.jpg",
+     "published_at": "2026-12-24T20:50:44+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 37,
+     "external_id": "7L0pBHd7jq4",
+     "title": "If You See THIS, it's THE END",
+     "url": "https://www.youtube.com/watch?v=7L0pBHd7jq4",
+     "thumbnail": "https://i4.ytimg.com/vi/7L0pBHd7jq4/hqdefault.jpg",
+     "published_at": "2026-12-24T15:57:41+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 38,
+     "external_id": "0yAu6H3v1Pg",
+     "title": "World before the Flood Reset. Sons of God, Nephilim, Giants, Technology. Today After Apocalypse",
+     "url": "https://www.youtube.com/watch?v=0yAu6H3v1Pg",
+     "thumbnail": "https://i1.ytimg.com/vi/0yAu6H3v1Pg/hqdefault.jpg",
+     "published_at": "2026-12-21T10:20:13+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 39,
+     "external_id": "-QcLsL7wt38",
+     "title": "After THIS, You'll Never See The World The Same Way. Truth is Brutal Shocking",
+     "url": "https://www.youtube.com/watch?v=-QcLsL7wt38",
+     "thumbnail": "https://i2.ytimg.com/vi/-QcLsL7wt38/hqdefault.jpg",
+     "published_at": "2026-12-19T19:26:12+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 40,
+     "external_id": "Lumnq9kbu0o",
+     "title": "Do Not Enter Here because it's THE END",
+     "url": "https://www.youtube.com/watch?v=Lumnq9kbu0o",
+     "thumbnail": "https://i1.ytimg.com/vi/Lumnq9kbu0o/hqdefault.jpg",
+     "published_at": "2026-12-17T15:15:14+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 41,
+     "external_id": "4cWRnnc5T0s",
+     "title": "Great Forbidden DISCOVERY so Shocking it changes Your Life. Are You Ready for THIS?",
+     "url": "https://www.youtube.com/watch?v=4cWRnnc5T0s",
+     "thumbnail": "https://i1.ytimg.com/vi/4cWRnnc5T0s/hqdefault.jpg",
+     "published_at": "2026-12-16T13:03:35+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 42,
+     "external_id": "r6E3VG-qXuk",
+     "title": "Don't Watch This. It's Dangerous because You WAKE UP Too Fast",
+     "url": "https://www.youtube.com/watch?v=r6E3VG-qXuk",
+     "thumbnail": "https://i3.ytimg.com/vi/r6E3VG-qXuk/hqdefault.jpg",
+     "published_at": "2026-12-15T14:28:08+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 43,
+     "external_id": "L025bN_Fkjo",
+     "title": "After Reset World Repopulation Clones 1800s 1900s Genetic Engineering after Bible Apocalypse",
+     "url": "https://www.youtube.com/watch?v=L025bN_Fkjo",
+     "thumbnail": "https://i1.ytimg.com/vi/L025bN_Fkjo/hqdefault.jpg",
+     "published_at": "2026-12-13T13:38:13+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 44,
+     "external_id": "_E4rb0E6shc",
+     "title": "THIS is what they are hiding from you. They don't want you to know the TRUTH and be FREE",
+     "url": "https://www.youtube.com/watch?v=_E4rb0E6shc",
+     "thumbnail": "https://i4.ytimg.com/vi/_E4rb0E6shc/hqdefault.jpg",
+     "published_at": "2026-12-11T13:32:41+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 45,
+     "external_id": "xJkqlo1piac",
+     "title": "I Found the Answer to the World Secret You've been searching for Your Entire Life",
+     "url": "https://www.youtube.com/watch?v=xJkqlo1piac",
+     "thumbnail": "https://i1.ytimg.com/vi/xJkqlo1piac/hqdefault.jpg",
+     "published_at": "2026-12-10T14:57:29+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 46,
+     "external_id": "uHgz3UX3XuU",
+     "title": "I Discovered New Jerusalem where Jesus Christ is in Hyperborea Artic North Pole Israel",
+     "url": "https://www.youtube.com/watch?v=uHgz3UX3XuU",
+     "thumbnail": "https://i2.ytimg.com/vi/uHgz3UX3XuU/hqdefault.jpg",
+     "published_at": "2026-12-09T15:16:02+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 47,
+     "external_id": "GClJBuRP_2U",
+     "title": "Is This the Best Yu-Gi-Oh Game ever made?",
+     "url": "https://www.youtube.com/watch?v=GClJBuRP_2U",
+     "thumbnail": "https://i4.ytimg.com/vi/GClJBuRP_2U/hqdefault.jpg",
+     "published_at": "2026-12-08T21:25:13+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    },
+    {
+     "id": 48,
+     "external_id": "O-QQQFUQLBY",
+     "title": "The apocalypse already happened when Jesus returned, judged the World and Armageddon",
+     "url": "https://www.youtube.com/watch?v=O-QQQFUQLBY",
+     "thumbnail": "https://i4.ytimg.com/vi/O-QQQFUQLBY/hqdefault.jpg",
+     "published_at": "2026-12-08T18:14:50+00:00",
+     "detected_at": "2026-12-27T19:38:23+00:00"
+    }
+   ],
+   "name": "Divergent Libertalia",
+   "url": "https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w",
+   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "error": null
+  },
+  {
+   "id": 49,
+   "platform": "rumble",
+   "external_id": "c/libertalya",
+   "avatar": null,
+   "last_success_at": null,
+   "items": [],
+   "name": "Libertalya",
+   "url": "https://rumble.com/c/Libertalya",
+   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "error": "El servidor del feed respondió 503"
+  }
+ ],
+ "generated_at": "2026-12-27T19:38:23+00:00"
+}
