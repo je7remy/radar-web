@@ -1,12 +1,12 @@
 {
- "next_id": 53,
+ "next_id": 54,
  "sources": [
   {
    "id": 1,
    "platform": "youtube",
    "external_id": "UCaYU-lrmVOvAP8_5shYBFXw",
    "avatar": null,
-   "last_success_at": "2026-12-27T20:36:23+00:00",
+   "last_success_at": "2026-12-27T20:52:38+00:00",
    "items": [
     {
      "id": 2,
@@ -161,7 +161,7 @@
    ],
    "name": "Libertalya",
    "url": "https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw",
-   "last_check_at": "2026-12-27T20:36:23+00:00",
+   "last_check_at": "2026-12-27T20:52:38+00:00",
    "error": null,
    "review_days": 1,
    "feed_verified": false,
@@ -172,7 +172,7 @@
    "platform": "youtube",
    "external_id": "UCN0p9kL7SLlYD5HnFUy-9XA",
    "avatar": null,
-   "last_success_at": "2026-12-27T20:36:23+00:00",
+   "last_success_at": "2026-12-27T20:52:38+00:00",
    "items": [
     {
      "id": 18,
@@ -327,7 +327,7 @@
    ],
    "name": "Vibes of Cosmos",
    "url": "https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA",
-   "last_check_at": "2026-12-27T20:36:23+00:00",
+   "last_check_at": "2026-12-27T20:52:38+00:00",
    "error": null,
    "review_days": 1,
    "feed_verified": false,
@@ -338,8 +338,18 @@
    "platform": "youtube",
    "external_id": "UC6d6vnoXlcsLrky6qmJQn3w",
    "avatar": null,
-   "last_success_at": "2026-12-27T20:36:23+00:00",
+   "last_success_at": "2026-12-27T20:52:38+00:00",
    "items": [
+    {
+     "id": 53,
+     "external_id": "s3NZmWrcrHg",
+     "kind": "post",
+     "title": "I want eternal life in New Jerusalem Hyperborea North Pole where Jesus Christ is with the Saints",
+     "url": "https://www.youtube.com/watch?v=s3NZmWrcrHg",
+     "thumbnail": "https://i4.ytimg.com/vi/s3NZmWrcrHg/hqdefault.jpg",
+     "published_at": "2026-12-27T20:39:06+00:00",
+     "detected_at": "2026-12-27T20:52:38+00:00"
+    },
     {
      "id": 34,
      "external_id": "MtsdlhgANzk",
@@ -493,7 +503,7 @@
    ],
    "name": "Divergent Libertalia",
    "url": "https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w",
-   "last_check_at": "2026-12-27T20:36:23+00:00",
+   "last_check_at": "2026-12-27T20:52:38+00:00",
    "error": null,
    "review_days": 1,
    "feed_verified": false,
@@ -550,6 +560,6 @@
    "mode": "reminder"
   }
  ],
- "generated_at": "2026-12-27T20:36:23+00:00",
+ "generated_at": "2026-12-27T20:52:38+00:00",
  "changed_at": "2026-12-27T19:50:25+00:00"
 }
