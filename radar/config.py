@@ -47,6 +47,7 @@ class Settings:
     youtube_api_key: str = _env("YOUTUBE_API_KEY")
     youtube_api_base: str = _env("YOUTUBE_API_BASE", "https://www.googleapis.com/youtube/v3")
     youtube_feed_base: str = _env("YOUTUBE_FEED_BASE", "https://www.youtube.com/feeds/videos.xml")
+    youtube_web_base: str = _env("YOUTUBE_WEB_BASE", "https://www.youtube.com")
     youtube_daily_quota: int = _int("YOUTUBE_DAILY_QUOTA", 10000)
     youtube_interval: int = _int("YOUTUBE_INTERVAL_MINUTES", 10)
 

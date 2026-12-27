@@ -4,8 +4,15 @@ Página: https://je7remy.github.io/radar-web/
 
 Los últimos videos de los canales de `fuentes.txt`, leídos de sus feeds públicos cada media hora con GitHub Actions. Lo que marcas como visto, leído o guardado queda solo en tu navegador.
 
-- **Cambiar canales:** edita `fuentes.txt`. Los de YouTube van por identificador (`youtube.com/channel/UC…`).
+- **Agregar o quitar canales:** con los botones de la página. Abren una petición (issue) ya escrita; al crearla, la tarea la aplica y la cierra. Solo se atienden las del dueño del repositorio.
 - **Recibir avisos:** en la página, Configuración → Preparar este dispositivo. Pega el texto en Settings → Secrets and variables → Actions con el nombre `RADAR_PUSH`, una línea por dispositivo. Ese texto es privado: no lo pongas en ningún archivo.
-- **Opcional:** el secreto `YOUTUBE_API_KEY` usa la API oficial y evita las caídas del RSS.
+
+Secretos opcionales:
+
+| Nombre | Para qué |
+|---|---|
+| `RUMBLE_FEED_TEMPLATE` | Dirección con el token gratuito de [Open RSS](https://openrss.org/feed/token), con `{path}` en lugar de `c/Canal` |
+| `X_BEARER_TOKEN` | Leer perfiles de X con su API oficial, de pago |
+| `YOUTUBE_API_KEY` | API oficial de YouTube; evita las caídas del RSS |
 
 GitHub puede retrasar las tareas programadas, así que un aviso puede tardar más de media hora.

@@ -5,7 +5,7 @@ export const REPO = document.documentElement.dataset.repo || '';
 const KEY = 'radar-estado';
 let data = null, loadedAt = 0;
 
-let mine = { pubs: {}, first: null, last: null, previous: null, tz: null };
+let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [] };
 try { mine = { ...mine, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* almacenamiento bloqueado */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* solo dura esta visita */ } };
 
@@ -37,7 +37,7 @@ function pub(s, i) {
   const isNew = i.detected_at > mine.first;
   return {
     id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at,
-    is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: !!own.seen,
+    is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: !!own.seen, completed: !!own.completed,
     source: { id: s.id, name: s.name, platform: s.platform, avatar: s.avatar },
   };
 }
@@ -56,7 +56,7 @@ function find(id) {
   throw new ApiError('Esa publicación ya no existe', 404);
 }
 function patch(s, i, body) {
-  mine.pubs[keyOf(s, i)] = { ...mine.pubs[keyOf(s, i)], ...body, ...(body.seen ? { read: true } : {}) };
+  mine.pubs[keyOf(s, i)] = { ...mine.pubs[keyOf(s, i)], ...body, ...(body.seen || body.completed ? { read: true, seen: true } : {}) };
 }
 
 function overview() {
@@ -81,13 +81,18 @@ function overview() {
   };
 }
 
+const STATUS = {
+  read: (p) => p.read, unread: (p) => !p.read, unseen: (p) => !p.seen,
+  started: (p) => p.seen && !p.completed, completed: (p) => p.completed,
+};
+
 function publications(q) {
   const get = (k) => q.get(k) || '';
   const text = plain(get('q')), start = Number(get('cursor')) || 0;
   const found = everything().filter((p) => {
     const day = dayKey(new Date(p.published_at));
     return (get('view') === 'all' || (get('view') === 'saved' ? p.saved : inbox(p)))
-      && (!get('status') || p.read === (get('status') === 'read'))
+      && (!get('status') || STATUS[get('status')](p))
       && (!get('platform') || p.source.platform === get('platform'))
       && (!get('source_id') || p.source.id === Number(get('source_id')))
       && (!text || plain(p.title).includes(text) || plain(p.source.name).includes(text))
@@ -137,10 +142,10 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
     save();
     return { updated };
   }
-  if (head === 'publications' && tail === 'seen-until') {
+  if (head === 'publications' && tail === 'complete-until') {
     const [s, limit] = find(id);
-    const older = s.items.filter((i) => i.published_at <= limit.published_at && !pub(s, i).seen);
-    older.forEach((i) => patch(s, i, { seen: true }));
+    const older = s.items.filter((i) => i.published_at <= limit.published_at && !pub(s, i).completed);
+    older.forEach((i) => patch(s, i, { completed: true }));
     save();
     return { updated: older.length };
   }
@@ -152,5 +157,14 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
   }
   throw new ApiError('Esto no está disponible en la versión de GitHub Pages', 400);
 }
+
+/** Cambios pedidos hace menos de 15 minutos que la lista publicada todavía no refleja. */
+export function pendingChanges() {
+  const published = Date.parse(data?.changed_at || 0);
+  mine.pending = mine.pending.filter((c) => Date.now() - c.at < 15 * 60000 && c.at > published);
+  save();
+  return mine.pending.map((c) => c.text);
+}
+export function addPending(text) { mine.pending.push({ text, at: Date.now() }); save(); }
 
 export function setTimezone(tz) { mine.tz = state.tz = tz; save(); }

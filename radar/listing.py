@@ -14,13 +14,22 @@ def read_list(path: Path = FILE) -> tuple[list[tuple[Provider, Channel]], list[s
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        url, _, name = (part.strip() for part in line.partition(" #"))
+        address, _, name = (part.strip() for part in line.partition(" #"))
+        url, *options = address.split()
+        extra = dict(o.split("=", 1) for o in options if "=" in o)
         provider = detect(url)
         try:
-            channel = provider.offline(url)
+            channel = provider.offline(url, extra.get("feed"))
+            channel.avatar_url = extra.get("avatar")
         except ProviderError as exc:
             problems.append(f"{url}: {exc}")
             continue
         channel.name = name or channel.name
         channels.append((provider, channel))
     return channels, problems
+
+
+def format_line(channel: Channel) -> str:
+    options = "".join(f" {k}={v}" for k, v in (("feed", channel.feed_url), ("avatar", channel.avatar_url))
+                      if v and not any(c.isspace() for c in v))
+    return f"{channel.url}{options} # {' '.join(channel.name.split())}"

@@ -1,11 +1,11 @@
 # Fuentes que se agregan solas al crear la cuenta. Un enlace por línea; lo que sigue a " #" es el nombre.
 # En una instalación que ya tiene cuenta: python -m radar.cli import
-# Los canales de YouTube van por identificador para que funcionen también sin YOUTUBE_API_KEY.
+# Opcional, tras el enlace: feed=https://… (Rumble o X) y avatar=https://…
+# Los canales de YouTube van por identificador (youtube.com/channel/UC…).
 
 https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw # Libertalya
 https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA # Vibes of Cosmos
 https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w # Divergent Libertalia
 https://rumble.com/c/Libertalya # Libertalya
 
-# Necesita X_BEARER_TOKEN (API oficial, de pago). Sin él se omite.
 https://x.com/libertalya # Libertalya

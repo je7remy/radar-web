@@ -1,4 +1,4 @@
-"""X: solo mediante la API oficial, que cobra por cada publicación leída.
+"""X: mediante la API oficial, que cobra por cada publicación leída, o un feed que indique el usuario.
 
 Se pide únicamente lo posterior a la última publicación conocida (since_id) para no pagar dos veces.
 """
@@ -9,9 +9,12 @@ import httpx
 
 from .. import net
 from ..config import settings
+from . import feeds
 from .base import Channel, FetchResult, Item, Provider, ProviderError
 from .feeds import parse_date
 
+NO_TOKEN = "X solo permite leer perfiles con un token de su API, que es de pago (X_BEARER_TOKEN), o con un feed propio"
+STATUS = re.compile(r"/status/(\d+)")
 HANDLE = re.compile(r"[A-Za-z0-9_]{1,15}")
 HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
 RESERVED = {"home", "explore", "search", "i", "settings", "messages", "notifications", "hashtag", "intent"}
@@ -61,22 +64,26 @@ class X(Provider):
             raise ProviderError("X no encuentra ese perfil")
         return user
 
-    def offline(self, raw: str) -> Channel:
+    def offline(self, raw: str, feed_url: str | None = None) -> Channel:
         handle = parse_input(raw)
-        if not settings.x_bearer_token:
-            raise ProviderError("Seguir perfiles de X necesita X_BEARER_TOKEN, de la API oficial (de pago)")
-        return Channel(external_id=handle.lower(), name=f"@{handle}", url=f"https://x.com/{handle}")
+        return Channel(external_id=handle.lower(), name=f"@{handle}", url=f"https://x.com/{handle}", feed_url=feed_url)
 
     def resolve(self, raw: str, feed_url: str | None = None) -> Channel:
-        channel = self.offline(raw)
+        channel = self.offline(raw, feed_url)
+        if feed_url:
+            return channel
+        if not settings.x_bearer_token:
+            raise ProviderError(NO_TOKEN)
         user = self._user(channel.external_id)
         channel.name, channel.avatar_url = user.get("name") or channel.name, user.get("profile_image_url")
         channel.extra = {"user_id": user["id"]}
         return channel
 
     def fetch(self, source) -> FetchResult:
+        if source.feed_url:
+            return feeds.fetch_items(source, source.feed_url, STATUS)
         if not settings.x_bearer_token:
-            raise ProviderError("Falta X_BEARER_TOKEN en el servidor", retryable=True)
+            raise ProviderError(NO_TOKEN, retryable=True)
         extra, avatar = dict(source.extra or {}), None
         if not extra.get("user_id"):
             user = self._user(source.external_id)

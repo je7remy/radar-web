@@ -54,6 +54,7 @@ const PATHS = {
   gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4',
   plus: 'M12 5v14M5 12h14', left: 'M14 6l-6 6 6 6', right: 'M10 6l6 6-6 6',
+  done: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6',
   check: 'M5 13l4 4L19 7', dot: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', open: 'M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',
   pause: 'M9 6v12M15 6v12', play: 'M8 5l11 7-11 7z', refresh: 'M19 8a8 8 0 1 0 1 6M20 4v5h-5',
@@ -94,13 +95,14 @@ export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // --- Mensajes y diálogos ---
 let toastTimer;
-export function toast(message, undo) {
+/** `action` es { label, run }: un botón dentro del mensaje. */
+export function toast(message, action) {
   const el = document.getElementById('toast');
-  el.innerHTML = html`<span>${message}</span>${undo && html`<button type="button">Deshacer</button>`}`;
+  el.innerHTML = html`<span>${message}</span>${action && html`<button type="button">${action.label}</button>`}`;
   el.className = 'show';
-  if (undo) el.querySelector('button').onclick = () => { el.className = ''; undo(); };
+  if (action) el.querySelector('button').onclick = () => { el.className = ''; action.run(); };
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = ''; }, undo ? 7000 : 4000);
+  toastTimer = setTimeout(() => { el.className = ''; }, action ? action.time || 7000 : 4000);
 }
 
 export function dialog(content) {

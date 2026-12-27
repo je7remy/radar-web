@@ -5,7 +5,7 @@ import * as views from './views.js';
 
 const root = document.getElementById('root');
 const NAV = [
-  ['', 'home', 'Inicio'], ['ultimos', 'latest', 'Últimos videos'], ['notificaciones', 'bell', 'Notificaciones', 'pending'], ['fuentes', 'sources', 'Mis fuentes'],
+  ['', 'home', 'Inicio'], ['ultimos', 'latest', html`Últimos<b class="wide"> videos</b>`], ['notificaciones', 'bell', 'Notificaciones', 'pending'], ['fuentes', 'sources', 'Mis fuentes'],
   ['guardados', 'save', 'Guardados', 'saved'], ['configuracion', 'gear', 'Configuración'],
 ];
 const ROUTES = {
@@ -16,7 +16,7 @@ let refresh = null, routeRun = 0;
 
 function layout() {
   root.innerHTML = html`<nav class="side" aria-label="Principal"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}<b>RADAR</b></a>
-      <div class="nav">${NAV.map(([path, ic, label, count]) => html`<a href="#/${path}" data-nav="${path}" title="${label}">${icon(ic)}<span>${label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
+      <div class="nav">${NAV.map(([path, ic, label, count]) => html`<a href="#/${path}" data-nav="${path}" >${icon(ic)}<span>${label}</span>${count && html`<em data-count="${count}" hidden></em>`}</a>`)}</div>
       <p class="worker" id="worker"></p></nav>
     <div class="shell"><header class="top"><a class="brand" href="#/" aria-label="RADAR, inicio">${logo()}</a>
       <form role="search" id="search">${icon('search')}<input type="search" name="q" aria-label="Buscar publicaciones" placeholder="Buscar publicaciones"></form>
@@ -156,7 +156,11 @@ async function update() {
   } catch { /* se reintenta en el próximo ciclo */ }
 }
 setInterval(update, 60000);
-document.addEventListener('visibilitychange', update);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  views.askCompleted(() => refresh?.());
+  update();
+});
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(isStatic ? 'sw.js?static=1' : 'sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('message', update);

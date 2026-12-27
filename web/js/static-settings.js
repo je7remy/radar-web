@@ -1,6 +1,6 @@
 // Configuración de la versión de GitHub Pages.
-import { html, icon, state, toast, when } from './core.js';
-import { REPO, setTimezone } from './static.js';
+import { closeDialog, confirmDialog, dialog, html, icon, state, toast, when } from './core.js';
+import { REPO, addPending, setTimezone } from './static.js';
 
 const b64 = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -17,6 +17,48 @@ async function prepare() {
     sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: await crypto.subtle.exportKey('raw', pair.publicKey) });
   } catch { throw new Error('El navegador no pudo conectar con su servicio de avisos.'); }
   return JSON.stringify({ vapid, endpoint: sub.endpoint, keys: { p256dh: b64(sub.getKey('p256dh')), auth: b64(sub.getKey('auth')) } });
+}
+
+// --- Cambios en la lista de canales ---
+// La página no guarda claves: abre una petición ya escrita en GitHub y la tarea programada la atiende.
+const requestUrl = (title, lines) => `https://github.com/${REPO}/issues/new?${new URLSearchParams({ title: `RADAR: ${title}`, body: lines.join('\n') })}`;
+
+function request(title, lines, label) {
+  window.open(requestUrl(title, lines), '_blank', 'noopener');
+  addPending(label);
+  toast('Pulsa «Create» en la pestaña de GitHub para confirmar', { label: 'Entendido', run() {}, time: 12000 });
+}
+
+const CHANNEL = /^(?:UC[\w-]{22}|@[^\s/]+|(?:https?:\/\/)?(?:www\.|m\.|mobile\.)?(?:youtube|rumble|x|twitter)\.com\/\S+)$/i;
+
+export function staticAdd(done) {
+  const el = dialog(html`<form id="add"><div class="row between"><h2>Agregar canales</h2><button type="button" class="act" data-close aria-label="Cerrar">${icon('close')}</button></div>
+    <label class="field block"><span>Enlaces de YouTube, Rumble o X, uno por línea</span>
+      <textarea name="urls" rows="4" required spellcheck="false" autocapitalize="off" placeholder="https://www.youtube.com/@canal" autofocus></textarea></label>
+    <label class="field block" id="feed" hidden><span>Feed RSS propio (opcional)</span><input name="feed" type="url" placeholder="https://…">
+      <small class="muted">Para un solo canal de Rumble o X, por ejemplo de RSS.app. Quedará visible en el repositorio: no uses uno que lleve una clave.</small></label>
+    <p class="error" role="alert"></p>
+    <p class="muted">Se abrirá GitHub con la petición escrita. Pulsa «Create» y el canal aparecerá en uno o dos minutos.</p>
+    <div class="row end"><button class="btn primary" type="submit">Continuar en GitHub</button></div></form>`);
+  const form = el.querySelector('#add'), feed = el.querySelector('#feed'), error = el.querySelector('.error');
+  const urls = () => form.urls.value.split(/\s+/).filter(Boolean);
+  el.querySelector('[data-close]').onclick = closeDialog;
+  form.urls.oninput = () => { error.textContent = ''; feed.hidden = urls().length !== 1 || !/(rumble|\bx|twitter)\.com/i.test(form.urls.value); };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const list = urls(), bad = list.find((u) => !CHANNEL.test(u));
+    if (bad) { error.textContent = `No reconozco «${bad}». Pega el enlace completo del canal.`; return; }
+    if (list.length > 30) { error.textContent = 'Agrega como máximo 30 a la vez.'; return; }
+    const extra = feed.hidden ? '' : form.feed.value.trim();
+    request('agregar canales', list.map((u) => `agregar ${u}${extra && ` ${extra}`}`), list.map((u) => u.replace(/^https?:\/\/(www\.)?/, '')).join(', '));
+    closeDialog();
+    done();
+  };
+}
+
+export async function removeChannel(s) {
+  if (!await confirmDialog({ title: `¿Quitar ${s.name}?`, action: 'Continuar en GitHub', text: 'Se abrirá GitHub con la petición escrita. Pulsa «Create» para confirmarla.' })) return;
+  request('quitar canal', [`quitar ${s.url}`], `quitar ${s.name}`);
 }
 
 export async function staticSettings(root) {
@@ -38,7 +80,10 @@ export async function staticSettings(root) {
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
         <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li>
         <li><span>Lo visto y lo guardado</span><span>Solo en este navegador</span></li></ul>
-      <a class="btn" href="https://github.com/${REPO}/edit/main/fuentes.txt" target="_blank" rel="noopener">${icon('open')}Editar la lista de canales</a></section></div>`;
+      <h2>Conexiones</h2><p class="muted">Estas claves se guardan como secretos del repositorio. Nadie puede leerlas, ni siquiera desde esta página.</p>
+      <div class="setting"><span>Rumble<small>Pide el token gratuito de Open RSS y guarda en RUMBLE_FEED_TEMPLATE la dirección con token que te den, cambiando c/Canal por {path}.</small></span><a class="btn small" href="https://openrss.org/feed/token" target="_blank" rel="noopener">Pedir token</a></div>
+      <div class="setting"><span>X<small>Guarda en X_BEARER_TOKEN el token de tu cuenta de desarrollador. X cobra por cada publicación leída.</small></span><a class="btn small" href="https://console.x.com" target="_blank" rel="noopener">Abrir X</a></div>
+      <a class="btn" href="https://github.com/${REPO}/settings/secrets/actions/new" target="_blank" rel="noopener">${icon('open')}Guardar un secreto</a></section></div>`;
   const $ = (id) => root.querySelector(id);
   let line = '';
   $('#prepare').onclick = async (e) => {

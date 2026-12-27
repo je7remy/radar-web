@@ -61,9 +61,9 @@ class Provider:
         """Convierte lo que pegó el usuario en un canal con identificador único."""
         raise NotImplementedError
 
-    def offline(self, raw: str) -> Channel:
+    def offline(self, raw: str, feed_url: str | None = None) -> Channel:
         """Como resolve, pero sin red. Falla si el enlace no basta para identificar el canal."""
-        return self.resolve(raw)
+        return self.resolve(raw, feed_url)
 
     def fetch(self, source) -> FetchResult:
         """Devuelve las publicaciones recientes de una fuente registrada."""

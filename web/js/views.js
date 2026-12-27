@@ -1,10 +1,11 @@
 // Pantallas. Cada una pinta en `root` y devuelve, si procede, una función para refrescarse.
 import {
   PLATFORMS, api, closeDialog, confirmDialog, dayKey, dialog, full, html, icon, inFuture, isStatic, link, plural, state,
-  REPO, toast, when,
+  toast, when,
 } from './core.js';
 import * as push from './push.js';
-import { staticSettings } from './static-settings.js';
+import { removeChannel, staticAdd, staticSettings } from './static-settings.js';
+import { pendingChanges } from './static.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const dot = (platform) => html`<i class="dot ${platform}"></i>`;
@@ -38,15 +39,18 @@ function onPills(root, handler) {
   });
 }
 
+const progress = (p) => (p.completed ? 'Completado' : p.seen ? 'Empezado' : '');
+
 function card(p) {
-  return html`<article class="pub ${unread(p) && 'unread'}" data-pub="${p.id}">
+  return html`<article class="pub ${unread(p) && 'unread'} ${p.completed && 'completed'}" data-pub="${p.id}">
     <a class="pub-thumb" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit" tabindex="-1" aria-hidden="true">${thumb(p)}</a>
     <div class="pub-body">
-      <p class="meta">${dot(p.source.platform)}<a href="#/fuentes/${p.source.id}">${p.source.name}</a><span>${PLATFORMS[p.source.platform]}</span>${whenPub(p)}${p.seen && html`<span>Visto</span>`}</p>
+      <p class="meta">${dot(p.source.platform)}<a href="#/fuentes/${p.source.id}">${p.source.name}</a><span>${PLATFORMS[p.source.platform]}</span>${whenPub(p)}${progress(p) && html`<span class="progress ${p.completed && 'done'}">${progress(p)}</span>`}</p>
       <h3><a href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">${p.title}</a></h3>
       <div class="actions">
         <a class="btn small" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">${icon('open')}Ver</a>
-        ${p.is_new && !p.dismissed && html`<button class="act" data-act="read" title="${p.read ? 'Marcar no leída' : 'Marcar leída'}">${icon(p.read ? 'dot' : 'check')}<span>${p.read ? 'Marcar no leída' : 'Marcar leída'}</span></button>`}
+        <button class="act ${p.completed && 'on'}" data-act="complete" title="${p.completed ? 'Quitar completado' : 'Marcar como completado'}" aria-pressed="${p.completed}">${icon('done')}<span>${p.completed ? 'Completado' : 'Completar'}</span></button>
+        ${p.is_new && !p.dismissed && html`<button class="act" data-act="read" title="${p.read ? 'Marcar no leída' : 'Marcar leída'}">${icon(p.read ? 'dot' : 'bell')}<span>${p.read ? 'Marcar no leída' : 'Marcar leída'}</span></button>`}
         <button class="act ${p.saved && 'on'}" data-act="save" title="${p.saved ? 'Quitar de guardados' : 'Guardar'}" aria-pressed="${p.saved}">${icon('save')}<span>${p.saved ? 'Guardada' : 'Guardar'}</span></button>
         ${p.is_new && !p.dismissed && html`<button class="act" data-act="dismiss" title="Quitar de la lista">${icon('trash')}<span>Quitar</span></button>`}
       </div>
@@ -55,6 +59,19 @@ function card(p) {
 
 const mini = (p) => html`<li data-pub="${p.id}"><a class="mini" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">
   ${thumb(p)}<span><strong>${p.title}</strong><small>${whenPub(p)}</small><small>${dot(p.source.platform)}${p.source.name}</small></span></a></li>`;
+
+let opened = null;
+/** Al volver del video, pregunta si se terminó: YouTube, Rumble y X no lo comunican. */
+export function askCompleted(refresh) {
+  if (!opened) return;
+  const { id, title, changed } = opened;
+  opened = null;
+  toast(`¿Terminaste «${title.length > 60 ? `${title.slice(0, 60)}…` : title}»?`, {
+    label: 'Sí, completado', time: 15000,
+    run: () => api(`publications/${id}`, { method: 'PATCH', body: { completed: true } })
+      .then(() => { changed(); return refresh(); }).catch((e) => toast(e.message)),
+  });
+}
 
 /** Acciones de cualquier tarjeta; `changed` avisa para refrescar los contadores. */
 export async function publicationAction(act, el, changed) {
@@ -76,14 +93,21 @@ export async function publicationAction(act, el, changed) {
     node.replaceWith(next);
     if (active) $(`button[data-act="${active}"]`, next)?.focus();
   };
-  if (act === 'visit') { if (!p.seen || unread(p)) repaint(await patch({ seen: true })); return; }
+  if (act === 'visit') {
+    if (!p.completed) opened = { id: p.id, title: p.title, changed };
+    if (!p.seen || unread(p)) repaint(await patch({ seen: true }));
+    return;
+  }
+  if (act === 'complete') repaint(await patch(p.completed ? { completed: false } : { completed: true }));
   if (act === 'read') repaint(await patch({ read: !p.read }));
   if (act === 'save') repaint(await patch({ saved: !p.saved }));
   if (act === 'dismiss') {
     await patch({ dismissed: true });
     node.hidden = true;
-    toast('Publicación quitada de la lista', () => patch({ dismissed: false })
-      .then(() => { node.hidden = false; }).catch((e) => toast(e.message)));
+    toast('Publicación quitada de la lista', {
+      label: 'Deshacer',
+      run: () => patch({ dismissed: false }).then(() => { node.hidden = false; }).catch((e) => toast(e.message)),
+    });
   }
 }
 
@@ -163,7 +187,7 @@ export async function home(root) {
     const cls = `cell${key === data.today ? ' today' : ''}${key === view.day ? ' picked' : ''}`;
     if (!items.length) return html`<div class="${cls}"><span class="num">${d}</span></div>`;
     return html`<div class="${cls} has"><button class="num" data-day="${key}" aria-label="${longDay(key)}: ${plural(items.length, 'publicación', 'publicaciones')}">${d}</button>
-      <div class="chips">${items.slice(0, 3).map((p) => html`<a class="chip" data-pub="${p.id}" data-act="visit" href="${link(p.url)}" target="_blank" rel="noopener" title="${p.title}">${thumb(p)}<span><strong>${p.title}</strong><small>${dot(p.source.platform)}${p.source.name}</small></span></a>`)}</div>
+      <div class="chips">${items.slice(0, 3).map((p) => html`<a class="chip ${p.completed && 'completed'}" data-pub="${p.id}" data-act="visit" href="${link(p.url)}" target="_blank" rel="noopener" title="${p.title}">${thumb(p)}<span><strong>${p.title}</strong><small>${dot(p.source.platform)}${p.source.name}</small></span>${p.completed && icon('done')}</a>`)}</div>
       ${items.length > 3 && html`<button class="link plus" data-day="${key}">${items.length - 3} más</button>`}
       <span class="dots" aria-hidden="true">${items.slice(0, 4).map((p) => dot(p.source.platform))}</span></div>`;
   };
@@ -211,24 +235,27 @@ export async function home(root) {
 const welcome = (o) => html`<div class="welcome"><h1>Agrega tu primer canal</h1>
   <p class="muted">RADAR lo revisará por su cuenta y te avisará cuando publique, aunque tengas esta página cerrada.</p>
   <button class="btn primary" data-act="add">${icon('plus')}Agregar canal</button>
-  ${!o.capabilities.youtube_api && html`<p class="note">${icon('warn')}<span>Falta la clave de YouTube. Sin ella solo puedes agregar canales por identificador (UC…) y la detección depende de un RSS que falla a menudo. Añade YOUTUBE_API_KEY en el servidor.</span></p>`}</div>`;
+  ${!o.capabilities.youtube_api && html`<p class="note">${icon('warn')}<span>Falta la clave de YouTube. Sin ella no puedes buscar canales por nombre y la detección depende de un RSS que falla a menudo. Añade YOUTUBE_API_KEY en el servidor.</span></p>`}</div>`;
 
 // --- Últimos videos por canal -----------------------------------------------
 
 export async function latest(root) {
   root.innerHTML = html`<header class="page-head"><div><h1>Últimos videos</h1>
-    <p class="muted">Los 10 más recientes de cada canal. Al abrir uno, o marcarlo como visto, RADAR recuerda dónde te quedaste.</p></div></header><div id="channels">${loading}</div>`;
+    <p class="muted">Los 10 más recientes de cada canal. Al abrir uno queda como empezado; márcalo como completado cuando lo termines.</p></div></header><div id="channels">${loading}</div>`;
   const box = $('#channels', root);
-  const tile = (p, here) => html`<article class="tile ${p.seen && 'seen'} ${here && 'here'}" data-pub="${p.id}">
-    <a class="tile-thumb" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit" tabindex="-1" aria-hidden="true">${thumb(p)}${here && html`<span class="here-tag">Te quedaste aquí</span>`}</a>
+  const tile = (p, here) => html`<article class="tile ${p.completed && 'completed'} ${here && 'here'}" data-pub="${p.id}">
+    <a class="tile-thumb" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit" tabindex="-1" aria-hidden="true">${thumb(p)}${
+    here ? html`<span class="tag here-tag">Te quedaste aquí</span>` : p.seen && !p.completed && html`<span class="tag">Empezado</span>`}${
+    p.completed && html`<span class="done-mark">${icon('done')}</span>`}</a>
     <h3><a href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit" title="${p.title}">${p.title}</a></h3>${whenPub(p)}
-    <div class="actions"><button class="act ${p.seen && 'on'}" data-seen="${p.id}" aria-pressed="${p.seen}">${icon('check')}${p.seen ? 'Visto' : 'Marcar visto'}</button>
-      ${!p.seen && html`<button class="act" data-until="${p.id}" title="Marcar este y todos los anteriores como vistos">Hasta aquí</button>`}</div></article>`;
+    <div class="actions"><button class="act ${p.completed && 'on'}" data-done="${p.id}" aria-pressed="${p.completed}">${icon('done')}${p.completed ? 'Completado' : 'Completar'}</button>
+      ${!p.completed && html`<button class="act" data-until="${p.id}" title="Marcar este y todos los anteriores como completados">Hasta aquí</button>`}</div></article>`;
   const channel = ({ source: s, items, last_seen: last }) => {
     const after = last ? items.filter((p) => (p.published_at || p.detected_at) > (last.published_at || last.detected_at)).length : 0;
-    const more = after >= items.length ? `${after} o más` : after;
+    const done = items.filter((p) => p.completed).length;
     return html`<section class="channel" data-channel="${s.id}"><div class="channel-head">${avatar(s)}<div><h2><a href="#/fuentes/${s.id}">${s.name}</a></h2>
-      <p>${dot(s.platform)}${PLATFORMS[s.platform]}${last && html`. ${after ? html`<strong>${more} ${after === 1 ? 'nuevo' : 'nuevos'}</strong> desde «${last.title}»` : 'Estás al día'}`}</p></div></div>
+      <p>${dot(s.platform)}${PLATFORMS[s.platform]}${last && html`. ${after ? html`<strong>${after >= items.length ? `${after} o más` : after} ${after === 1 ? 'nuevo' : 'nuevos'}</strong> desde «${last.title}»` : 'Nada nuevo desde donde quedaste'}`}</p></div>
+      ${items.length > 0 && html`<label class="track">${done} de ${items.length} completados<progress max="${items.length}" value="${done}"></progress></label>`}</div>
       ${s.error && html`<p class="note bad">${icon('warn')}<span>${s.error}</span></p>`}
       ${items.length ? html`<div class="strip" tabindex="0" role="group" aria-label="Últimos videos de ${s.name}">${items.map((p) => tile(p, last && p.id === last.id))}</div>`
     : !s.error && html`<p class="muted">Todavía no se ha leído ninguna publicación.</p>`}</section>`;
@@ -241,16 +268,16 @@ export async function latest(root) {
     left.forEach((x, id) => { const strip = $(`[data-channel="${id}"] .strip`, box); if (strip && x) strip.scrollLeft = x; });
   };
   box.addEventListener('click', async (e) => {
-    const seen = e.target.closest('[data-seen]'), until = e.target.closest('[data-until]');
+    const done = e.target.closest('[data-done]'), until = e.target.closest('[data-until]');
     if (e.target.closest('[data-act=visit]')) { setTimeout(() => load().catch(() => {}), 600); return; }
-    if (!seen && !until) return;
+    if (!done && !until) return;
     try {
-      const id = (seen || until).dataset.seen || until.dataset.until;
-      if (seen) await api(`publications/${id}`, { method: 'PATCH', body: { seen: seen.getAttribute('aria-pressed') !== 'true' } });
-      else await api(`publications/${id}/seen-until`, { method: 'POST' });
+      const id = done ? done.dataset.done : until.dataset.until;
+      if (done) await api(`publications/${id}`, { method: 'PATCH', body: { completed: done.getAttribute('aria-pressed') !== 'true' } });
+      else await api(`publications/${id}/complete-until`, { method: 'POST' });
       dispatchEvent(new Event('radar:changed'));
       await load();
-      $(`[data-seen="${id}"]`, box)?.focus({ preventScroll: true });
+      $(`[data-done="${id}"]`, box)?.focus({ preventScroll: true });
     } catch (err) { toast(err.message); }
   });
   await load();
@@ -259,11 +286,13 @@ export async function latest(root) {
 
 // --- Notificaciones, publicaciones y guardados ------------------------------
 
+const TRACKING = [['', 'Todas'], ['unseen', 'Sin ver'], ['started', 'Empezadas'], ['completed', 'Completadas']];
+
 function browser(root, { title, base, statuses, empty, headAction, q = '' }) {
   const f = { platform: '', status: '', source_id: '', date_from: '', date_to: '', q };
   root.innerHTML = html`<header class="page-head"><h1>${title}</h1>${headAction}</header>
     <div class="filters">
-      ${statuses && html`<div data-group="status">${pills('Estado', [['', 'Todas'], ['unread', 'Sin leer'], ['read', 'Leídas']], '')}</div>`}
+      ${html`<div data-group="status">${pills('Estado', statuses, '')}</div>`}
       <div data-group="platform">${pills('Plataforma', platformPills(), '')}</div>
       <label class="field"><span class="sr">Fuente</span><select name="source_id"><option value="">Todas las fuentes</option></select></label>
       <label class="field date"><span>Desde</span><input type="date" name="date_from"></label>
@@ -287,7 +316,7 @@ function browser(root, { title, base, statuses, empty, headAction, q = '' }) {
 
 export async function notifications(root) {
   const load = browser(root, {
-    title: 'Notificaciones', base: { view: 'inbox' }, statuses: true,
+    title: 'Notificaciones', base: { view: 'inbox' }, statuses: [['', 'Todas'], ['unread', 'Sin leer'], ['read', 'Leídas']],
     empty: 'Todavía no hay novedades. Lo que publiquen tus canales a partir de ahora aparecerá aquí.',
     headAction: html`<button class="btn" id="all">${icon('check')}Marcar todas como leídas</button>`,
   });
@@ -300,18 +329,23 @@ export async function notifications(root) {
     } catch (e) { toast(e.message); }
   };
   await load();
+  return load;
 }
 export const all = async (root, _, params) => {
-  await browser(root, {
-    title: 'Todas las publicaciones', base: { view: 'all' }, q: params.get('q') || '',
+  const load = browser(root, {
+    title: 'Todas las publicaciones', base: { view: 'all' }, statuses: TRACKING, q: params.get('q') || '',
     empty: 'Todavía no hay publicaciones registradas.',
-  })();
+  });
+  await load();
+  return load;
 };
 export const saved = async (root) => {
-  await browser(root, {
-    title: 'Guardados', base: { view: 'saved' },
+  const load = browser(root, {
+    title: 'Guardados', base: { view: 'saved' }, statuses: TRACKING,
     empty: 'Usa «Guardar» en cualquier publicación para tenerla a mano aquí.',
-  })();
+  });
+  await load();
+  return load;
 };
 
 // --- Fuentes --------------------------------------------------------------
@@ -328,12 +362,13 @@ export async function sources(root) {
   const paint = () => {
     const q = $('input', root).value.trim().toLowerCase();
     const found = rows.filter((s) => (!platform || s.platform === platform) && s.name.toLowerCase().includes(q));
-    $('#sources', root).innerHTML = found.length ? html`<ul class="sources">${found.map((s) => {
+    const waiting = isStatic ? pendingChanges() : [];
+    $('#sources', root).innerHTML = html`${waiting.length > 0 && html`<p class="note">${icon('refresh')}<span class="break">En camino: ${waiting.join(', ')}. Aparecerá aquí uno o dos minutos después de confirmar en GitHub.</span></p>`}${found.length ? html`<ul class="sources">${found.map((s) => {
       const verb = s.paused ? 'Reactivar' : 'Pausar';
       return html`<li class="${s.paused && 'paused'}">
         <a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${PLATFORMS[s.platform]}, ${plural(s.publications, 'publicación', 'publicaciones')}</small>${status(s)}</span></a>
         ${!isStatic && html`<button class="act" data-src="${s.id}" title="${verb}" aria-label="${verb} ${s.name}">${icon(s.paused ? 'play' : 'pause')}</button>`}</li>`;
-    })}</ul>` : html`<div class="empty"><p>${rows.length ? 'Ninguna fuente coincide.' : 'Todavía no sigues ningún canal.'}</p></div>`;
+    })}</ul>` : html`<div class="empty"><p>${rows.length ? 'Ninguna fuente coincide.' : 'Todavía no sigues ningún canal.'}</p></div>`}`;
   };
   const load = async () => {
     try { rows = await api('sources'); paint(); } catch (e) { $('#sources', root).innerHTML = failed(e); }
@@ -361,7 +396,8 @@ const sourceList = (root, id) => list($('#list', root), () => ({ view: 'all', so
 
 async function staticSource(root, s) {
   root.innerHTML = html`${sourceHead(s)}${s.error && html`<p class="note bad">${icon('warn')}<span>${s.error}. ${s.last_success_at ? `Se muestra lo leído ${when(s.last_success_at)}.` : ''}</span></p>`}
-    <div class="list" id="list"></div>`;
+    <div class="list" id="list"></div><button class="btn danger" id="remove">${icon('trash')}Quitar canal</button>`;
+  $('#remove', root).onclick = () => removeChannel(s);
   await sourceList(root, s.id);
 }
 
@@ -421,27 +457,21 @@ export async function source(root, id) {
 }
 
 export function addDialog(done) {
-  if (isStatic) {
-    dialog(html`<form method="dialog"><h2>Agregar canal</h2>
-      <p class="muted">Aquí los canales salen del archivo fuentes.txt del repositorio. Añade una línea y guarda; la página se actualiza en un par de minutos.</p>
-      <p class="muted">En YouTube usa el identificador: abre el canal, entra en su descripción, Compartir canal, Copiar ID.</p>
-      <div class="row end"><button class="btn">Cerrar</button><a class="btn primary" href="https://github.com/${REPO}/edit/main/fuentes.txt" target="_blank" rel="noopener">Editar fuentes.txt</a></div></form>`);
-    return;
-  }
+  if (isStatic) { staticAdd(done); return; }
   const caps = state.overview.capabilities;
   const el = dialog(html`<form id="add"><div class="row between"><h2>Agregar canal</h2><button type="button" class="act" data-close aria-label="Cerrar">${icon('close')}</button></div>
-    <label class="field block"><span>${caps.youtube_api ? 'Enlace del canal, o un nombre para buscar en YouTube' : 'Enlace o identificador del canal'}</span>
-      <input name="url" required minlength="2" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${caps.youtube_api ? 'youtube.com/@canal' : 'UC… o rumble.com/c/canal'}" autofocus></label>
-    <label class="field block" id="feed" hidden><span>Feed RSS del canal${caps.rumble_default_feed && ' (opcional)'}</span>
+    <label class="field block"><span>${caps.youtube_api ? 'Enlace del canal, o un nombre para buscar en YouTube' : 'Enlace del canal'}</span>
+      <input name="url" required minlength="2" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="youtube.com/@canal" autofocus></label>
+    <label class="field block" id="feed" hidden><span>Feed RSS propio (opcional)</span>
       <input name="feed" type="url" maxlength="1000" placeholder="https://…">
-      <small class="muted">Rumble no ofrece RSS por canal ni permite consultas automáticas. ${caps.rumble_default_feed ? 'Si lo dejas vacío se usa el servicio externo configurado en el servidor.' : 'Pega un feed del creador o de un servicio como RSS.app.'}</small></label>
+      <small class="muted">Vacío: Rumble usa el servicio de feeds del servidor, y X, su API de pago. También sirve un feed de RSS.app.</small></label>
     <p class="error" role="alert"></p><ul class="results"></ul>
     <div class="row end"><button class="btn primary" type="submit">Agregar</button></div></form>`);
   const form = $('#add', el), submit = $('[type=submit]', el), error = $('.error', el), results = $('.results', el);
   const isLink = (v) => /[/@]|^UC[\w-]{22}$|\.com/.test(v.trim());
   form.url.oninput = () => {
     const v = form.url.value;
-    $('#feed', el).hidden = !/rumble\.com/i.test(v);
+    $('#feed', el).hidden = !/(rumble|\bx|twitter)\.com/i.test(v);
     submit.textContent = caps.youtube_api && v.trim() && !isLink(v) ? 'Buscar' : 'Agregar';
   };
   $('[data-close]', el).onclick = closeDialog;

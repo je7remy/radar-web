@@ -1,5 +1,5 @@
 // Service worker: recibe los avisos con la app cerrada y guarda la interfaz para abrir sin conexión.
-const CACHE = 'radar-2';
+const CACHE = 'radar-3';
 const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/views.js', 'js/push.js', 'js/static.js',
   'js/static-settings.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
 const STATIC = new URL(location.href).searchParams.has('static'); // GitHub Pages: no hay API
@@ -19,7 +19,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || (!STATIC && url.pathname.startsWith('/api/'))) return;
-  e.respondWith(fetch(e.request).then((res) => {
+  const asked = e.request.mode === 'navigate' ? e.request : new Request(e.request, { cache: 'no-cache' }); // sin mezclar versiones
+  e.respondWith(fetch(asked).then((res) => {
     if (res.ok) {
       const copy = res.clone();
       e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)));

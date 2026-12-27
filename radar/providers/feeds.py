@@ -4,13 +4,14 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from urllib.parse import urlsplit
 
 import httpx
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
 
 from .. import net
-from .base import ProviderError
+from .base import FetchResult, Item, ProviderError
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 MEDIA = "{http://search.yahoo.com/mrss/}"
@@ -112,6 +113,22 @@ def _retry_after(res: httpx.Response) -> int | None:
     return min(int(value), 86400) if value.isdigit() else None
 
 
+def fetch_items(source, url: str, video_code: re.Pattern) -> FetchResult:
+    """Publicaciones de un feed corriente. El código del enlace identifica la publicación aunque cambie el título."""
+    res, feed = download(url, source.etag, source.last_modified)
+    if feed is None:
+        return FetchResult([], "feed", not_modified=True, etag=source.etag, last_modified=source.last_modified)
+    items = []
+    for entry in feed.entries:
+        if not entry.link.startswith(("https://", "http://")):
+            continue
+        match = video_code.search(urlsplit(entry.link).path)
+        items.append(Item(match.group(1) if match else entry.guid[:300], entry.title or "Sin título",
+                          entry.link, entry.published, entry.image))
+    return FetchResult(items, "feed", avatar_url=feed.image,
+                       etag=res.headers.get("etag"), last_modified=res.headers.get("last-modified"))
+
+
 def download(url: str, etag: str | None = None, last_modified: str | None = None):
     """Devuelve (respuesta, Feed | None). Feed es None cuando no hubo cambios (304)."""
     headers = {"Accept": "application/atom+xml, application/rss+xml, application/xml;q=0.9, */*;q=0.5"}
@@ -130,6 +147,9 @@ def download(url: str, etag: str | None = None, last_modified: str | None = None
     if res.status_code == 429:
         raise ProviderError("El servidor pide reducir la frecuencia (429)", retryable=True,
                             retry_after=_retry_after(res) or 3600)
+    if res.status_code != 200 and urlsplit(url).hostname == "openrss.org":
+        raise ProviderError(f"Open RSS no entregó el feed ({res.status_code}). Si el canal es nuevo para ellos, piden un "
+                            "token gratuito: openrss.org/feed/token", retryable=True, retry_after=_retry_after(res))
     if res.status_code != 200:
         raise ProviderError(f"El servidor del feed respondió {res.status_code}", retryable=True,
                             retry_after=_retry_after(res))

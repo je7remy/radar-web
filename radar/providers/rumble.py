@@ -9,7 +9,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from ..config import settings
 from . import feeds
-from .base import Channel, FetchResult, Item, Provider, ProviderError
+from .base import Channel, FetchResult, Provider, ProviderError
 
 NAME = re.compile(r"\w[\w.-]{0,99}")
 VIDEO = re.compile(r"/(v[0-9a-z]{4,12})(?:-|\.html|$)")
@@ -38,26 +38,17 @@ class Rumble(Provider):
     def resolve(self, raw: str, feed_url: str | None = None) -> Channel:
         kind, name = parse_input(raw)
         path = f"{kind}/{quote(name)}"
-        if not feed_url:
-            if not settings.rumble_feed_template:
-                raise ProviderError("Indica también la dirección del feed RSS de este canal")
-            feed_url = settings.rumble_feed_template.replace("{path}", path)
-        elif (urlsplit(feed_url).hostname or "").lower() in ("rumble.com", "www.rumble.com"):
+        if feed_url and (urlsplit(feed_url).hostname or "").lower() in ("rumble.com", "www.rumble.com"):
             raise ProviderError("Eso es una página de Rumble, no un feed. Rumble no permite consultas automáticas")
-        return Channel(external_id=f"{kind}/{name.lower()}", name=name,
-                       url=f"https://rumble.com/{path}", feed_url=feed_url)
+        if not feed_url and not settings.rumble_feed_template:
+            raise ProviderError("Indica también la dirección del feed RSS de este canal")
+        # Sin feed propio no se guarda ninguno: se usa la plantilla vigente en cada consulta.
+        return Channel(external_id=f"{kind}/{name.lower()}", name=name, url=f"https://rumble.com/{path}", feed_url=feed_url)
 
     def fetch(self, source) -> FetchResult:
-        res, feed = feeds.download(source.feed_url, source.etag, source.last_modified)
-        if feed is None:
-            return FetchResult([], "feed", not_modified=True, etag=source.etag, last_modified=source.last_modified)
-        items = []
-        for entry in feed.entries:
-            if not entry.link.startswith(("https://", "http://")):
-                continue
-            # El código del video no cambia aunque se edite el título o se cambie de proveedor de feed.
-            match = VIDEO.search(urlsplit(entry.link).path)
-            items.append(Item(match.group(1) if match else entry.guid[:300], entry.title or "Sin título",
-                              entry.link, entry.published, entry.image))
-        return FetchResult(items, "feed", avatar_url=feed.image,
-                           etag=res.headers.get("etag"), last_modified=res.headers.get("last-modified"))
+        url = source.feed_url
+        if not url or url.startswith("https://openrss.org/rumble.com/"):  # las primeras altas guardaban la plantilla
+            if not settings.rumble_feed_template:
+                raise ProviderError("Este canal necesita un feed propio", retryable=True)
+            url = settings.rumble_feed_template.replace("{path}", urlsplit(source.url).path.strip("/"))
+        return feeds.fetch_items(source, url, VIDEO)

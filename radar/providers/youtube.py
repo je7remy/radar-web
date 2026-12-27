@@ -3,9 +3,10 @@
 - Con YOUTUBE_API_KEY: playlistItems.list sobre la lista de subidas (1 unidad por consulta).
 - Sin clave, o si la API falla: feed RSS público, que en 2026 sufre caídas frecuentes con 404.
 """
+import html
 import math
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
@@ -17,6 +18,10 @@ from .base import Channel, FetchResult, Item, Provider, ProviderError
 CHANNEL_ID = re.compile(r"UC[\w-]{22}")
 HANDLE = re.compile(r"@[^\s/?#@]{2,60}")
 HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
+FEED_LINK = re.compile(r'feeds/videos\.xml\?channel_id=(UC[\w-]{22})')
+CANONICAL = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]{22})"')
+OG_TITLE = re.compile(r'<meta property="og:title" content="([^"]{1,200})"')
+OG_IMAGE = re.compile(r'<meta property="og:image" content="(https://[^"]+)"')
 YT = "{http://www.youtube.com/xml/schemas/2015}"
 
 
@@ -110,12 +115,30 @@ class YouTube(Provider):
             if not found:
                 raise ProviderError("YouTube no encuentra ese canal")
             return self._channel(found[0])
-        if kind != "id":
-            raise ProviderError("Para agregar por @nombre hace falta YOUTUBE_API_KEY. Sin ella, pega el "
-                                "identificador del canal, que empieza por UC")
-        return self.offline(value)
+        return self.offline(value) if kind == "id" else self._discover(kind, value)
 
-    def offline(self, raw: str) -> Channel:
+    def _discover(self, kind: str, value: str) -> Channel:
+        """Autodescubrimiento de RSS: la página del canal enlaza su propio feed, que lleva el identificador."""
+        path = quote(value, safe="@") if kind == "handle" else f"user/{quote(value)}"
+        try:
+            res = net.get(f"{settings.youtube_web_base}/{path}", headers={"Accept-Language": "es"})
+        except httpx.HTTPError:
+            raise ProviderError("No hay conexión con YouTube", retryable=True)
+        if res.status_code == 404:
+            raise ProviderError("YouTube no encuentra ese canal")
+        page = res.text
+        found = FEED_LINK.search(page) or CANONICAL.search(page)
+        if res.status_code != 200 or not found:
+            raise ProviderError("YouTube no dejó ver el identificador del canal. Pega el que empieza por UC "
+                                "(en el canal: descripción, Compartir canal, Copiar ID)")
+        channel = self.offline(found.group(1))
+        if title := OG_TITLE.search(page):
+            channel.name = html.unescape(title.group(1))
+        if image := OG_IMAGE.search(page):
+            channel.avatar_url = html.unescape(image.group(1))
+        return channel
+
+    def offline(self, raw: str, feed_url: str | None = None) -> Channel:
         kind, value = parse_input(raw)
         if kind != "id":
             raise ProviderError("Usa el enlace con el identificador (youtube.com/channel/UC…)")

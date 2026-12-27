@@ -1,6 +1,7 @@
 """Versión para GitHub Pages: sin servidor ni base de datos.
 
 python -m radar.site build WEB [NUEVAS]    lee fuentes.txt y actualiza WEB/data.json
+python -m radar.site apply PETICIONES CARPETA   atiende las peticiones hechas con el botón
 python -m radar.site notify NUEVAS         envía los avisos con el secreto RADAR_PUSH
 python -m radar.site export DESTINO REPO   prepara el repositorio público
 """
@@ -15,8 +16,8 @@ from types import SimpleNamespace
 
 from . import net
 from .config import ROOT
-from .listing import FILE, read_list
-from .providers import PROVIDERS, ProviderError
+from .listing import FILE, format_line, read_list
+from .providers import ProviderError, detect
 
 KEEP = 100  # publicaciones por canal
 
@@ -39,17 +40,20 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         source = previous.get((provider.key, channel.external_id)) or {
             "id": new_id(), "platform": provider.key, "external_id": channel.external_id, "avatar": None,
             "last_success_at": None, "items": []}
+        source["avatar"] = channel.avatar_url or source["avatar"]
         source.update(name=channel.name, url=channel.url, last_check_at=stamp, error=None)
         sources.append(source)
         try:
             result = provider.fetch(SimpleNamespace(
-                external_id=channel.external_id, feed_url=channel.feed_url, avatar_url=source["avatar"],
-                extra={}, etag=None, last_modified=None))
+                external_id=channel.external_id, url=channel.url, feed_url=channel.feed_url,
+                avatar_url=source["avatar"], extra=source.get("extra") or {}, etag=None, last_modified=None))
         except ProviderError as exc:
             source["error"] = str(exc)
             print(f"{channel.name}: {exc}")
             continue
         source["last_success_at"] = stamp
+        if result.extra:
+            source["extra"] = result.extra
         source["avatar"] = source["avatar"] or result.avatar_url
         known = {i["external_id"] for i in source["items"]}
         oldest = min((i["published_at"] for i in source["items"]), default=None)
@@ -69,9 +73,77 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         print(f"{channel.name}: {len(source['items'])} publicaciones")
     for problem in problems:
         print(f"Omitida {problem}")
+    if set(previous) != {(s["platform"], s["external_id"]) for s in sources}:
+        data["changed_at"] = stamp
     data.update(sources=sources, generated_at=stamp)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return news
+
+
+def apply(requests: list[dict], listing: Path = FILE) -> dict[int, str]:
+    """Aplica a fuentes.txt las peticiones creadas por el botón. Devuelve la respuesta para cada una.
+
+    Cada línea del cuerpo es "agregar ENLACE [FEED]" o "quitar ENLACE". Cualquier otra cosa se ignora.
+    """
+    answers = {}
+    for request in requests:
+        if not request["title"].startswith("RADAR:"):
+            continue
+        lines = []
+        for raw in request["body"].splitlines()[:30]:
+            verb, *args = raw.split()[:3] or [""]
+            if verb not in ("agregar", "quitar") or not args:
+                continue
+            try:
+                lines.append(_add(listing, *args) if verb == "agregar" else _remove(listing, args[0]))
+            except ProviderError as exc:
+                lines.append(f"No se pudo {verb} `{args[0][:200].replace('`', '')}`: {exc}")
+        answers[request["number"]] = "\n".join(f"- {line}" for line in lines) or "No encontré ningún canal en la petición."
+    return answers
+
+
+def _add(listing: Path, url: str, feed: str | None = None) -> str:
+    provider = detect(url)
+    if feed:
+        try:
+            net.check_url(feed)
+        except (net.UnsafeURL, net.httpx.HTTPError) as exc:
+            raise ProviderError(f"el feed no es válido ({exc})")
+    try:
+        channel = provider.resolve(url, feed)
+    except ProviderError:
+        if provider.key != "x":
+            raise
+        channel = provider.offline(url, feed)  # se agrega y mostrará que falta el token
+    known = {(p.key, c.external_id) for p, c in read_list(listing)[0]}
+    if (provider.key, channel.external_id) in known:
+        if not feed:
+            return f"{channel.name} ya estaba en la lista."
+        _remove(listing, url if provider.key != "youtube" else channel.url)
+    text = listing.read_text(encoding="utf-8").rstrip("\n") if listing.is_file() else ""
+    listing.write_text(f"{text}\n{format_line(channel)}\n".lstrip("\n"), encoding="utf-8")
+    return f"{channel.name} ({provider.name}) agregado."
+
+
+def _remove(listing: Path, url: str) -> str:
+    provider = detect(url)
+    target = provider.offline(url).external_id
+    kept, removed = [], False
+    for line in listing.read_text(encoding="utf-8").splitlines():
+        text = line.strip()
+        if text and not text.startswith("#"):
+            other = detect(text.split()[0])
+            try:
+                if other.key == provider.key and other.offline(text.split()[0]).external_id == target:
+                    removed = True
+                    continue
+            except ProviderError:
+                pass
+        kept.append(line)
+    if not removed:
+        return "Ese canal no estaba en la lista."
+    listing.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    return "Canal quitado."
 
 
 def notify(news: list[dict]) -> None:
@@ -125,9 +197,12 @@ def main() -> None:
             news = build(Path(web))
             if rest:
                 Path(rest[0]).write_text(json.dumps(news, ensure_ascii=False), encoding="utf-8")
+        case ["apply", path, folder]:
+            for number, text in apply(json.loads(Path(path).read_text(encoding="utf-8"))).items():
+                (Path(folder) / f"{int(number)}.md").write_text(text, encoding="utf-8")
         case ["notify", path]:
             notify(json.loads(Path(path).read_text(encoding="utf-8")))
-        case ["export", target, repo] if re.fullmatch(r"[\w.-]+/[\w.-]+", repo) and repo.split("/")[1]:
+        case ["export", target, repo] if re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
             export(Path(target), repo)
         case _:
             sys.exit(__doc__)
