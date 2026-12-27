@@ -1,12 +1,12 @@
 {
- "next_id": 50,
+ "next_id": 51,
  "sources": [
   {
    "id": 1,
    "platform": "youtube",
    "external_id": "UCaYU-lrmVOvAP8_5shYBFXw",
    "avatar": null,
-   "last_success_at": "2026-12-27T19:38:23+00:00",
+   "last_success_at": "2026-12-27T19:50:25+00:00",
    "items": [
     {
      "id": 2,
@@ -146,7 +146,7 @@
    ],
    "name": "Libertalya",
    "url": "https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw",
-   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "last_check_at": "2026-12-27T19:50:25+00:00",
    "error": null
   },
   {
@@ -154,7 +154,7 @@
    "platform": "youtube",
    "external_id": "UCN0p9kL7SLlYD5HnFUy-9XA",
    "avatar": null,
-   "last_success_at": "2026-12-27T19:38:23+00:00",
+   "last_success_at": "2026-12-27T19:50:25+00:00",
    "items": [
     {
      "id": 18,
@@ -294,7 +294,7 @@
    ],
    "name": "Vibes of Cosmos",
    "url": "https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA",
-   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "last_check_at": "2026-12-27T19:50:25+00:00",
    "error": null
   },
   {
@@ -302,7 +302,7 @@
    "platform": "youtube",
    "external_id": "UC6d6vnoXlcsLrky6qmJQn3w",
    "avatar": null,
-   "last_success_at": "2026-12-27T19:38:23+00:00",
+   "last_success_at": "2026-12-27T19:50:25+00:00",
    "items": [
     {
      "id": 34,
@@ -442,7 +442,7 @@
    ],
    "name": "Divergent Libertalia",
    "url": "https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w",
-   "last_check_at": "2026-12-27T19:38:23+00:00",
+   "last_check_at": "2026-12-27T19:50:25+00:00",
    "error": null
   },
   {
@@ -454,9 +454,22 @@
    "items": [],
    "name": "Libertalya",
    "url": "https://rumble.com/c/Libertalya",
-   "last_check_at": "2026-12-27T19:38:23+00:00",
-   "error": "El servidor del feed respondió 503"
+   "last_check_at": "2026-12-27T19:50:25+00:00",
+   "error": "Open RSS no entregó el feed (503). Si el canal es nuevo para ellos, piden un token gratuito: openrss.org/feed/token"
+  },
+  {
+   "id": 50,
+   "platform": "x",
+   "external_id": "libertalya",
+   "avatar": null,
+   "last_success_at": null,
+   "items": [],
+   "name": "Libertalya",
+   "url": "https://x.com/libertalya",
+   "last_check_at": "2026-12-27T19:50:25+00:00",
+   "error": "X solo permite leer perfiles con un token de su API, que es de pago (X_BEARER_TOKEN), o con un feed propio"
   }
  ],
- "generated_at": "2026-12-27T19:38:23+00:00"
+ "generated_at": "2026-12-27T19:50:25+00:00",
+ "changed_at": "2026-12-27T19:50:25+00:00"
 }
