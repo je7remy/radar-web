@@ -429,7 +429,7 @@ def export(target: Path, repo: str) -> None:
         shutil.copy(FILE, target)
     index = target / "web/index.html"
     policy = ("default-src 'none'; script-src 'self' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; "
-              "frame-src https://www.youtube-nocookie.com; style-src 'self'; font-src 'self'; connect-src 'self'; "
+              "frame-src https://www.youtube-nocookie.com; style-src 'self'; font-src 'self'; connect-src 'self' https://workqjfdvosxqljqhzzd.supabase.co; "
               "img-src 'self' https: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'")
     text = index.read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="es" data-repo="{repo}">')
     index.write_text(re.sub(r'(<meta charset="utf-8">)', rf'\1\n<meta http-equiv="Content-Security-Policy" content="{policy}">',

@@ -68,5 +68,5 @@ export async function healthy() {
   if (!sub) return false;
   if (sub.endpoint !== last()) { await register(sub); return true; } // el navegador la renovó
   const { devices } = await api('preferences');
-  return devices.some((d) => d.endpoint === sub.endpoint && d.active);
+  return !devices || devices.some((d) => d.endpoint === sub.endpoint && d.active);
 }

@@ -1,26 +1,14 @@
 // Configuración de la versión de GitHub Pages.
-import { PLATFORMS, api, confirmDialog, download, html, icon, plural, soon, state, toast, when } from './core.js';
+import { PLATFORMS, api, confirmDialog, download, html, plural, soon, state, toast, when } from './core.js';
+import { accountPanel, accountEvents, pushPanel, pushEvents } from './account.js';
+import * as cloud from './cloud.js';
+import * as push from './push.js';
 import { displayFields, installPanel, quietFields } from './settings.js';
 import { REPO, addPending, backup, preferences, restore } from './static.js';
 import { forget } from './organizer.js';
 import { choice, setting } from './ui.js';
 
-const b64 = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
-/** Crea claves propias para este dispositivo y devuelve la línea que se guarda como secreto. */
-async function prepare() {
-  if (await Notification.requestPermission() !== 'granted') throw new Error('El navegador tiene bloqueadas las notificaciones de esta página.');
-  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-  const vapid = (await crypto.subtle.exportKey('jwk', pair.privateKey)).d;
-  const reg = await navigator.serviceWorker.ready;
-  await (await reg.pushManager.getSubscription())?.unsubscribe();
-  let sub;
-  try {
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: await crypto.subtle.exportKey('raw', pair.publicKey) });
-  } catch { throw new Error('El navegador no pudo conectar con su servicio de avisos.'); }
-  return JSON.stringify({ vapid, endpoint: sub.endpoint, keys: { p256dh: b64(sub.getKey('p256dh')), auth: b64(sub.getKey('auth')) } });
-}
+const supported = push.supported;
 
 // --- Cambios en la lista de canales ---
 // La página no guarda claves: abre una petición ya escrita en GitHub y la tarea programada la atiende.
@@ -74,45 +62,33 @@ export const xUsage = (u) => u && html`<li class="${u.posts >= u.limit - 4 && 'b
 
 export async function staticSettings(root) {
   const rows = await api('sources');
-  const o = state.overview, sub = supported && await soon(navigator.serviceWorker.getRegistration().then((reg) => reg?.pushManager.getSubscription()));
+  const o = state.overview, [sub, { devices }] = await Promise.all([push.current().catch(() => null), api('preferences')]);
   const on = supported && Notification.permission === 'granted' && await soon(ask('avisos-estado'));
   const zones = Intl.supportedValuesOf?.('timeZone') || [state.tz];
   if (!zones.includes(state.tz)) zones.unshift(state.tz);
   const p = preferences();
   root.innerHTML = html`<header class="page-head"><h1>Configuración</h1></header><div class="settings">
-    ${installPanel()}<section class="panel"><h2>Avisos</h2>
+    ${accountPanel()}${installPanel()}<section class="panel"><h2>Avisos</h2>
       <div class="setting"><span>Avisos de esta página<small>${!supported ? 'Este navegador no admite avisos. En iPhone y iPad, añade primero la página a la pantalla de inicio y ábrela desde ahí.'
     : 'Llegan mientras RADAR esté abierto, aunque sea en otra pestaña. Instalado como app en Chrome o Edge puede comprobarlo cerrado, pero el navegador decide cuándo y no lo garantiza.'}</small></span>
         <button class="btn ${!on && 'primary'}" id="simple" ${!supported && 'disabled'}>${on ? 'Desactivar' : 'Activar avisos'}</button></div>
       ${quietFields(p)}
-      <h3>Avisos push, con todo cerrado</h3><p class="muted">Los envía GitHub en cuanto lee los canales. Hay que guardar una vez la dirección de este dispositivo como secreto. No aplican el horario silencioso.</p>
-      <p class="muted">${sub ? 'Este dispositivo tiene una suscripción preparada. RADAR no puede comprobar desde aquí si el secreto está guardado.' : 'Este dispositivo no está preparado.'}</p>
-      <div class="row"><button class="btn" id="prepare" ${!supported && 'disabled'}>${sub ? 'Preparar de nuevo' : 'Preparar este dispositivo'}</button>${sub && html`<button class="btn" id="off">Quitar</button>`}</div>
-      <div id="secret" hidden><h3>1. Copia este texto</h3><p class="muted">Es privado. No lo pegues en ningún archivo ni chat.</p>
-        <button class="btn" id="copy">Copiar</button>
-        <h3>2. Guárdalo en GitHub</h3><p class="muted">Crea el secreto RADAR_PUSH y pega el texto como valor. Para otro dispositivo, añade su texto en una línea nueva.</p>
-        <a class="btn" href="https://github.com/${REPO}/settings/secrets/actions/new" target="_blank" rel="noopener">${icon('open')}Abrir secretos del repositorio</a></div></section>
+      ${pushPanel(sub, devices)}</section>
     <section class="panel" id="general"><h2>General</h2>
       ${setting('Zona horaria', '', choice('timezone', zones.map((z) => [z, z]), state.tz))}
       ${displayFields(p.display)}
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
         <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li>
         ${connection(rows, 'rumble')}${connection(rows, 'x')}${xUsage(o.x_usage)}</ul>
-      <h2>Copia de seguridad</h2><p class="muted">Lo completado y lo guardado vive solo en este navegador. Tus categorías, también. Exporta un archivo para llevarlo a otro, o a RADAR con servidor.</p>
+      <h2>Copia de seguridad</h2><p class="muted">${cloud.signedIn() ? 'Tu progreso ya está en tu cuenta. El archivo sirve de respaldo o para pasarlo a RADAR con servidor.' : 'Sin cuenta, lo completado, lo guardado y tus categorías viven solo en este navegador. Exporta un archivo para llevarlo a otro.'}</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>
       <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, así que te recuerda revisarlos cuando la misma persona publica en YouTube o, si no la sigues ahí, cada día. Se cambia dentro de cada canal, en Mis fuentes.</p></section></div>`;
   const $ = (id) => root.querySelector(id);
-  let line = '';
+  accountEvents(root, () => staticSettings(root));
+  pushEvents(root, sub, devices, () => staticSettings(root));
   $('#simple').onclick = async () => {
     try { await (on ? turnOff() : turnOn()); toast(on ? 'Avisos desactivados' : 'Avisos activados'); staticSettings(root); } catch (e) { toast(e.message); }
   };
-  $('#prepare').onclick = async (e) => {
-    e.currentTarget.disabled = true;
-    e.currentTarget.textContent = 'Conectando…';
-    try { line = await prepare(); $('#secret').hidden = false; $('#prepare').textContent = 'Preparado'; } catch (err) { toast(err.message); $('#prepare').disabled = false; $('#prepare').textContent = 'Preparar este dispositivo'; }
-  };
-  $('#copy').onclick = () => navigator.clipboard.writeText(line).then(() => toast('Copiado'), () => toast('El navegador no permitió copiar'));
-  if (sub) $('#off').onclick = async () => { await sub.unsubscribe(); toast('Este dispositivo ya no recibe avisos'); staticSettings(root); };
   root.onchange = async (e) => {
     const { name, value } = e.target, f = (n) => root.querySelector(`[name=${n}]`).value;
     if (e.target.id === 'import') {

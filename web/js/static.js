@@ -1,5 +1,6 @@
 // Modo GitHub Pages: responde lo mismo que la API usando data.json y el almacenamiento de este navegador.
 import { ApiError, dayKey, state } from './core.js';
+import * as cloud from './cloud.js';
 import { EMPTY } from './topics.js';
 
 export const REPO = document.documentElement.dataset.repo || '';
@@ -17,6 +18,7 @@ async function collectOpened() {
     for (const req of await box.keys()) {
       const key = decodeURIComponent(new URL(req.url).searchParams.get('id'));
       mine.pubs[key] = { ...mine.pubs[key], seen: true, read: true };
+      cloud.note(key, { seen: true, read: true });
       await box.delete(req);
     }
     save();
@@ -60,8 +62,47 @@ function find(id) {
   throw new ApiError('Esa publicación ya no existe', 404);
 }
 function patch(s, i, body) {
-  mine.pubs[keyOf(s, i)] = { ...mine.pubs[keyOf(s, i)], ...body, ...(body.seen || body.completed ? { read: true, seen: true } : {}) };
+  const change = { ...body, ...(body.seen || body.completed ? { read: true, seen: true } : {}) };
+  mine.pubs[keyOf(s, i)] = { ...mine.pubs[keyOf(s, i)], ...change };
+  cloud.note(keyOf(s, i), change);
 }
+
+// --- Lo que comparten los dispositivos con la misma cuenta ---
+const SETTINGS = {
+  prefs: [() => ({ tz: mine.tz, display: mine.display, quiet: mine.quiet }), (v) => { mine.display = v.display || {}; mine.quiet = v.quiet || {}; if (v.tz) mine.tz = state.tz = v.tz; }],
+  topics: [() => mine.topics, (v) => { mine.topics = v; }],
+  first: [() => mine.first, (v) => { if (v < mine.first) mine.first = v; }], // desde cuándo cuenta algo como nuevo: la fecha más antigua
+};
+const shared = (name) => cloud.note(`set:${name}`, SETTINGS[name][0]());
+const filled = (v) => (typeof v === 'string' ? v : Object.values(v || {}).some((x) => x && (typeof x !== 'object' || Object.values(x).some((y) => y !== null))));
+cloud.connect({
+  /** Primera unión: de este navegador se sube lo marcado, y las categorías se combinan. */
+  everything(rows) {
+    const remote = new Map(rows.map((r) => [r.key, r.value])), up = {};
+    Object.entries(mine.pubs).forEach(([key, own]) => {
+      const theirs = remote.get(key), part = theirs ? Object.fromEntries(Object.entries(own).filter(([k, v]) => v && !theirs[k])) : own;
+      if (Object.keys(part).length) up[key] = part;
+    });
+    if (filled(mine.topics)) {
+      const theirs = remote.get('set:topics');
+      if (theirs) restore({ radar: 1, pubs: {}, topics: theirs });
+      up['set:topics'] = mine.topics;
+    }
+    if (!remote.has('set:prefs')) up['set:prefs'] = SETTINGS.prefs[0]();
+    if (!remote.has('set:first') || mine.first < remote.get('set:first')) up['set:first'] = mine.first;
+    return up;
+  },
+  apply(rows) {
+    const before = JSON.stringify(mine), waiting = cloud.waiting();
+    rows.forEach(({ key, value }) => {
+      if (!key.startsWith('set:')) mine.pubs[key] = { ...mine.pubs[key], ...value, ...waiting[key] };
+      else if (!(key in waiting)) SETTINGS[key.slice(4)]?.[1](value);
+    });
+    const changed = before !== JSON.stringify(mine);
+    if (changed) save();
+    return changed;
+  },
+});
 
 const display = () => ({ start: '', per_channel: 10, group_inbox: false, ...mine.display });
 export const preferences = () => ({ push_mode: 'all', timezone: state.tz, quiet_start: null, quiet_end: null, ...mine.quiet, display: display() });
@@ -150,11 +191,12 @@ export function restore(copy) {
   if (copy?.radar !== 1 || typeof copy.pubs !== 'object') throw new ApiError('Ese archivo no es una copia de RADAR', 400);
   let marked = 0;
   Object.entries(copy.pubs).forEach(([key, flags]) => {
-    ['seen', 'completed', 'saved'].filter((k) => flags[k] === true && !mine.pubs[key]?.[k]).forEach((k) => { mine.pubs[key] = { ...mine.pubs[key], [k]: true }; marked += 1; });
+    ['seen', 'completed', 'saved'].filter((k) => flags[k] === true && !mine.pubs[key]?.[k]).forEach((k) => { mine.pubs[key] = { ...mine.pubs[key], [k]: true }; cloud.note(key, { [k]: true }); marked += 1; });
   });
   if (copy.topics?.v === 1) { // lo decidido en este navegador manda sobre la copia
     const here = { ...EMPTY, ...mine.topics }, ids = new Set(here.added.map((c) => c.id)), both = (k) => ({ ...copy.topics[k], ...here[k] });
     mine.topics = { ...here, names: both('names'), merged: both('merged'), assign: both('assign'), added: [...here.added, ...(copy.topics.added || []).filter((c) => !ids.has(c.id))], dismissed: [...new Set([...here.dismissed, ...(copy.topics.dismissed || [])])] };
+    shared('topics');
   }
   save();
   return marked;
@@ -165,6 +207,8 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
     mine.first ||= new Date().toISOString();
     state.tz = mine.tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
     save();
+    // Primero lo de los demás dispositivos; con mala conexión se abre igual y se actualiza después.
+    if (cloud.signedIn()) await Promise.race([cloud.sync().catch(() => {}), new Promise((r) => { setTimeout(r, 2500); })]);
     return { authenticated: true };
   }
   await load();
@@ -179,17 +223,22 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
       return s ? [{ at: s.last_check_at, ok: !s.error, new: 0, message: s.error }] : [];
     }
     if (head === 'sources') return [...data.sources].sort((a, b) => a.name.localeCompare(b.name)).map(sourceJson);
-    if (head === 'preferences') return { preferences: preferences() };
+    if (route === 'push/key') return cloud.pushKey();
+    if (head === 'preferences') return { preferences: preferences(), devices: cloud.signedIn() ? await cloud.devices().catch(() => null) : [] };
     if (head === 'topics') return topicData();
   }
+  if (route === 'push/devices') return cloud.addDevice(body);
+  if (route === 'push/test') return cloud.pushTest(body.endpoint);
+  if (route.startsWith('push/devices/') && method === 'DELETE') return cloud.removeDevice(tail);
   if (route === 'preferences' && method === 'PATCH') {
     if (body.display) mine.display = body.display;
     if ('quiet_start' in body) mine.quiet = { quiet_start: body.quiet_start, quiet_end: body.quiet_end };
     if (body.timezone) mine.tz = state.tz = body.timezone;
     save();
+    shared('prefs');
     return preferences();
   }
-  if (route === 'topics') { mine.topics = body; save(); return body; }
+  if (route === 'topics') { mine.topics = body; save(); shared('topics'); return body; }
   if (route === 'publications/read-all') {
     let updated = 0;
     data.sources.forEach((s) => s.items.forEach((i) => { if (!pub(s, i).read) { patch(s, i, { read: true }); updated += 1; } }));

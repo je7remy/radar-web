@@ -8,6 +8,7 @@ import { all, notifications, saved } from './lists.js';
 import * as push from './push.js';
 import { install, settings } from './settings.js';
 import { source, sources } from './sources.js';
+import * as cloud from './cloud.js';
 import { checkNews } from './static-settings.js';
 import { askCompleted, play, publicationAction } from './ui.js';
 
@@ -113,6 +114,7 @@ function login(session) {
 }
 
 async function start() {
+  const mail = isStatic ? await cloud.fromEmail() : '';
   const session = await api('session');
   if (!session.authenticated) { login(session); return; }
   layout();
@@ -121,9 +123,14 @@ async function start() {
   // Enlace recibido con «Compartir» desde otra aplicación (Android, con RADAR instalado).
   if (sent.has('url') || sent.has('text')) history.replaceState(null, '', `${location.pathname}#/agregar?${sent}`);
   if (!location.hash && first) history.replaceState(null, '', `#/${first}`);
+  if (mail) state.mail = mail;
   await route();
   if (isStatic) checkNews().catch(() => {});
-  else if (!await push.healthy().catch(() => true)) {
+  if (isStatic && cloud.account().expired) {
+    const banner = document.getElementById('banner');
+    banner.hidden = false;
+    banner.innerHTML = html`${icon('warn')}<span>Tu sesión terminó. Lo que marques se guardará aquí hasta que vuelvas a entrar.</span><a class="link" href="#/configuracion">Entrar</a>`;
+  } else if (!await push.healthy().catch(() => true)) {
     const banner = document.getElementById('banner');
     banner.hidden = false;
     banner.innerHTML = html`${icon('warn')}<span>Este dispositivo dejó de recibir avisos.</span><a class="link" href="#/configuracion">Volver a registrarlo</a>`;
@@ -166,6 +173,13 @@ document.addEventListener('auxclick', (e) => {
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 addEventListener('hashchange', route);
 addEventListener('radar:changed', recount);
+addEventListener('pagehide', () => cloud.flush());
+// Llegó algo de otro dispositivo: se repinta, salvo que haya un video o un diálogo abierto.
+addEventListener('radar:synced', async () => {
+  if (!document.getElementById('main') || !state.overview) return;
+  await recount();
+  if (refresh && !document.getElementById('dialog').open) refresh();
+});
 addEventListener('radar:install', () => { if (location.hash === '#/configuracion') route(); });
 addEventListener('radar:logout', () => { if (document.getElementById('main')) boot(); });
 
@@ -174,6 +188,7 @@ const fingerprint = () => {
   return JSON.stringify([o.pending, o.sources, o.week, o.today]);
 };
 async function update() {
+  if (!document.hidden) cloud.sync().catch(() => {});
   if (isStatic) checkNews().catch(() => {}); // también con la pestaña en segundo plano
   if (document.hidden || !document.getElementById('main') || !state.overview) return;
   const before = fingerprint();
@@ -184,7 +199,7 @@ async function update() {
 }
 setInterval(update, 60000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
+  if (document.hidden) { cloud.flush(); return; }
   askCompleted(() => refresh?.());
   update();
 });
