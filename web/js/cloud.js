@@ -1,6 +1,9 @@
 // Cuenta y sincronización de la versión de GitHub Pages, con Supabase. La clave de aquí es pública por diseño:
 // cada fila solo la puede leer o cambiar su dueño, y eso lo decide la base de datos.
-export const CLOUD = { url: 'https://workqjfdvosxqljqhzzd.supabase.co', key: 'sb_publishable_7LKb1wiU-8hIRB5xBd-nzA_u0GgHx3S' };
+export const CLOUD = {
+  url: 'https://workqjfdvosxqljqhzzd.supabase.co',
+  publishable: 'sb_publishable_7LKb1wiU-8hIRB5xBd-nzA_u0GgHx3S', // identifica la página, no da acceso a nada  gitleaks:allow
+};
 const KEY = 'radar-nube', EMPTY = { session: null, cursor: null, dirty: {}, joined: false, expired: false, at: null };
 
 // Siempre desde el almacenamiento: puede haber varias pestañas abiertas.
@@ -21,7 +24,7 @@ async function call(path, { method = 'POST', body, token, headers, keepalive } =
   let res;
   try {
     res = await fetch(CLOUD.url + path, { method, keepalive, body: body && JSON.stringify(body), signal: AbortSignal.timeout?.(path.includes('/functions/') ? 90000 : 15000),
-      headers: { apikey: CLOUD.key, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...headers } });
+      headers: { apikey: CLOUD.publishable, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...headers } });
   } catch { throw Object.assign(new Error('No hay conexión con la base de datos.'), { status: 0 }); }
   const data = await res.json().catch(() => null);
   if (res.ok) return data;
