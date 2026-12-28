@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      prueba:
+        description: Enviar un aviso de prueba a los dispositivos
+        type: boolean
+        default: false
   push:
     branches: [main]
   issues:
@@ -89,3 +94,4 @@ jobs:
         run: python -m radar.site notify "$RUNNER_TEMP/nuevas.json"
         env:
           RADAR_PUSH: ${{ secrets.RADAR_PUSH }}
+          RADAR_TEST: ${{ inputs.prueba }}

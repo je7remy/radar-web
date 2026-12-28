@@ -3,6 +3,7 @@
 python -m radar.site build WEB [NUEVAS]    lee fuentes.txt y actualiza WEB/data.json
     RADAR_FEEDS        secreto: "CANAL FEED" por línea, para Rumble y X
     RADAR_PUBLISHED    copia de la última data.json publicada, con las horas de cada lectura
+    RADAR_TEST=true    con notify, añade un aviso de prueba
     RADAR_FORCE=1      lee todo ahora, sin esperar el turno de cada plataforma
 python -m radar.site apply PETICIONES CARPETA [WEB]   atiende las peticiones hechas con el botón
 python -m radar.site notify NUEVAS         envía los avisos con el secreto RADAR_PUSH
@@ -375,6 +376,9 @@ def _remove(listing: Path, url: str, *_: str) -> tuple[str, str]:
 def notify(news: list[dict]) -> None:
     """RADAR_PUSH lleva una línea JSON por dispositivo. Nunca se imprime su contenido."""
     lines = [line for line in os.environ.get("RADAR_PUSH", "").splitlines() if line.strip()]
+    if os.environ.get("RADAR_TEST") == "true":
+        news = [*news, {"title": "RADAR está conectado", "body": "Los avisos llegarán a este dispositivo.", "url": "./#/notificaciones",
+                        "tag": "prueba", "id": None, "icon": None, "image": None, "kind": "test"}]
     if not news or not lines:
         print(f"{len(news)} novedades, {len(lines)} dispositivos: nada que enviar")
         return
