@@ -144,6 +144,14 @@ export function flush() {
   push(true).catch(() => {});
 }
 
+// --- Novedades al momento ---
+/** Videos que YouTube comunicó y que la lista publicada quizá no trae. No hace falta cuenta: son datos públicos. */
+export async function live() {
+  const get = (path) => fetch(`${CLOUD.url}/rest/v1/${path}`, { headers: { apikey: CLOUD.publishable }, signal: AbortSignal.timeout?.(4000) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  const [posts, [pulse]] = await Promise.all([get('posts?select=n,id,channel_id,title,published_at,detected_at&order=n.desc&limit=300'), get('pulse?select=checked_at')]);
+  return { posts, checked: pulse?.checked_at || null };
+}
+
 // --- Avisos con RADAR cerrado ---
 export const pushKey = () => mine('/functions/v1/avisos', { body: { action: 'key' } });
 export const pushTest = (endpoint) => mine('/functions/v1/avisos', { body: { action: 'test', endpoint } });

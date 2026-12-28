@@ -78,7 +78,7 @@ export async function staticSettings(root) {
       ${setting('Zona horaria', '', choice('timezone', zones.map((z) => [z, z]), state.tz))}
       ${displayFields(p.display)}
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
-        <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li>
+        <li><span>Frecuencia</span><span>YouTube avisa al publicar; respaldo cada 10 min</span></li>
         ${connection(rows, 'rumble')}${connection(rows, 'x')}${xUsage(o.x_usage)}</ul>
       <h2>Copia de seguridad</h2><p class="muted">${cloud.signedIn() ? 'Tu progreso ya está en tu cuenta. El archivo sirve de respaldo o para pasarlo a RADAR con servidor.' : 'Sin cuenta, lo completado, lo guardado y tus categorías viven solo en este navegador. Exporta un archivo para llevarlo a otro.'}</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>

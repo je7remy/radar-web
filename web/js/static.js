@@ -1,6 +1,7 @@
 // Modo GitHub Pages: responde lo mismo que la API usando data.json y el almacenamiento de este navegador.
 import { ApiError, dayKey, state } from './core.js';
 import * as cloud from './cloud.js';
+import { merge } from './live.js';
 import { EMPTY } from './topics.js';
 
 export const REPO = document.documentElement.dataset.repo || '';
@@ -27,9 +28,12 @@ async function collectOpened() {
 
 async function load() {
   if (data && Date.now() - loadedAt < 30000) return;
-  const res = await fetch('data.json', { cache: 'no-cache' }).catch(() => null);
+  const [res, live] = await Promise.all([fetch('data.json', { cache: 'no-cache' }).catch(() => null), cloud.live().catch(() => null)]);
   if (!res?.ok) { if (data) return; throw new ApiError('No se pudo cargar la lista de publicaciones', 0); }
-  data = await res.json();
+  const posts = live?.posts || data?.live || []; // sin conexión con la base se conserva lo último que dijo
+  data = merge(await res.json(), posts);
+  data.live = posts;
+  data.checked_at = live?.checked && live.checked > data.generated_at ? live.checked : data.generated_at;
   loadedAt = Date.now();
   await collectOpened();
 }
@@ -124,7 +128,7 @@ function overview() {
     sources: { total: data.sources.length, active: data.sources.length, failing },
     previous_visit_at: mine.previous,
     since_visit: mine.previous ? pubs.filter((p) => p.is_new && p.detected_at >= mine.previous).length : null,
-    worker: { at: data.generated_at, alive: Date.now() - new Date(data.generated_at) < 3 * 36e5 },
+    worker: { at: data.checked_at, alive: Date.now() - new Date(data.checked_at) < 3 * 36e5 },
     notifier: { at: null, alive: true }, quota: null, x_usage: data.usage?.x || null, display: display(),
     timezone: state.tz, username: '', capabilities: { x: data.sources.some((s) => s.platform === 'x') },
   };
