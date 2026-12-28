@@ -41,7 +41,7 @@ function reminderCard(p) {
   return html`<article class="pub note-card ${unread(p) && 'unread'} ${p.completed && 'completed'}" data-pub="${p.id}">
     <span class="note-icon">${icon('bell')}</span><div class="pub-body">
       <p class="meta">${dot(p.source.platform)}<a href="#/fuentes/${p.source.id}">${p.source.name}</a><span class="badge">Recordatorio</span>${whenPub(p)}</p>
-      <h3>${p.title}</h3><div class="actions">
+      <h3>${p.title}</h3>${p.text && html`<p class="why">${p.text}</p>`}<div class="actions">
         <a class="btn small" href="${link(p.url)}" target="_blank" rel="noopener" data-act="visit">${icon('open')}Abrir en ${PLATFORMS[p.source.platform]}</a>
         <button class="act ${p.completed && 'on'}" data-act="complete" aria-pressed="${p.completed}" title="${p.completed ? 'Quitar completado' : 'Marcar como completado'}">${icon('done')}<span>${p.completed ? 'Completado' : 'Completar'}</span></button>
         <button class="act" data-act="read" title="${p.read ? 'Marcar no leído' : 'Marcar leído'}">${icon(p.read ? 'dot' : 'check')}<span>${p.read ? 'Marcar no leído' : 'Marcar leído'}</span></button>
@@ -149,11 +149,13 @@ export const choice = (name, options, value) => html`<select name="${name}">${op
 /** Modalidad de seguimiento, siempre con las mismas palabras. */
 const EVERY = { 0: 'nunca', 1: 'cada día', 2: 'cada 2 días', 3: 'cada 3 días', 7: 'cada semana' };
 export const every = (days) => EVERY[days] || `cada ${days} días`;
+/** Cuándo recuerda revisar un canal: con cada video de YouTube de la misma persona o por calendario. */
+export const reminds = (s) => (s.follows.length ? `cuando ${s.follows.join(' o ')} publica en YouTube` : every(s.review_days));
 export const REVIEW_OPTIONS = Object.keys(EVERY).map((d) => [d, d === '0' ? 'Nunca' : `C${EVERY[d].slice(1)}`]);
 export const MODES = {
   auto: ['Automática', () => 'RADAR consulta el canal por su cuenta.'],
   feed: ['Feed externo', (s) => `RADAR lee un feed${s.feed_host ? ` de ${s.feed_host}` : ''}. Depende de ese servicio.`],
-  reminder: ['Recordatorio', (s) => `${PLATFORMS[s.platform]} no deja que RADAR lea este canal. ${s.review_days ? `Te recuerda revisarlo ${every(s.review_days)}, haya o no algo nuevo.` : 'Los recordatorios están apagados.'}`],
+  reminder: ['Recordatorio', (s) => `${PLATFORMS[s.platform]} no deja que RADAR lea este canal. ${s.review_days ? `Te recuerda revisarlo ${reminds(s)}, haya o no algo nuevo aquí.` : 'Los recordatorios están apagados.'}`],
 };
 export const modeBadge = (s) => html`<span class="badge ${s.mode}">${MODES[s.mode][0]}</span>`;
 

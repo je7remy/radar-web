@@ -1,10 +1,10 @@
 // Últimos videos de cada canal y punto donde se quedó el usuario.
 import { PLATFORMS, api, confirmDialog, html, icon, link, plural, state, toast } from './core.js';
 import { viewTabs } from './lists.js';
-import { $, avatar, dot, every, loading, modeBadge, remember, thumb, whenPub } from './ui.js';
+import { $, avatar, dot, loading, modeBadge, reminds, remember, thumb, whenPub } from './ui.js';
 
 const review = (s, p) => html`<div class="manual" ${p && html`data-pub="${p.id}"`}><p><strong>${!p ? 'Sin recordatorios' : p.completed ? 'Revisado' : 'Toca revisarlo'}</strong>
-  <small>${!p ? 'Puedes activarlos dentro del canal.' : p.completed ? `Te lo recordaré de nuevo ${every(s.review_days)}.` : html`Recordatorio de ${whenPub(p)}. ${PLATFORMS[s.platform]} no comunica si hay algo nuevo.`}</small></p>
+  <small>${!p ? 'Puedes activarlos dentro del canal.' : p.completed ? `Te lo recordaré de nuevo ${reminds(s)}.` : html`${p.text ? p.title : 'Recordatorio'}, ${whenPub(p)}. ${PLATFORMS[s.platform]} no comunica si hay algo nuevo.`}</small></p>
   <div class="row"><a class="btn ${p && !p.completed && 'primary'}" href="${link(s.url)}" target="_blank" rel="noopener" ${p && html`data-act="visit"`}>${icon('open')}Abrir en ${PLATFORMS[s.platform]}</a>
   ${p && html`<button class="btn" data-done="${p.id}" aria-pressed="${p.completed}">${icon('done')}${p.completed ? 'Completado' : 'Completar'}</button>`}</div></div>`;
 

@@ -100,7 +100,7 @@ export async function staticSettings(root) {
         ${connection(rows, 'rumble')}${connection(rows, 'x')}${xUsage(o.x_usage)}</ul>
       <h2>Copia de seguridad</h2><p class="muted">Lo completado y lo guardado vive solo en este navegador. Tus categorías, también. Exporta un archivo para llevarlo a otro, o a RADAR con servidor.</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>
-      <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, así que cada día te recuerda revisarlos. La frecuencia se cambia dentro de cada canal, en Mis fuentes.</p></section></div>`;
+      <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, así que te recuerda revisarlos cuando la misma persona publica en YouTube o, si no la sigues ahí, cada día. Se cambia dentro de cada canal, en Mis fuentes.</p></section></div>`;
   const $ = (id) => root.querySelector(id);
   let line = '';
   $('#simple').onclick = async () => {

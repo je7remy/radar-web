@@ -48,7 +48,7 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
     stamp = now.isoformat(timespec="seconds")
     force = os.environ.get("RADAR_FORCE") == "1"
     _carry(previous, data.get("generated_at", ""))
-    sources, news = [], []
+    sources, news, first_id = [], [], data["next_id"]  # desde este id, detectado en esta lectura
     channels, problems = read_list(listing)
     problems += [f"RADAR_FEEDS, {p}" for p in private_feeds(channels, os.environ.get("RADAR_FEEDS", ""))]
     month, spent = f"{now:%Y-%m}", data.get("usage", {}).get("x", {})
@@ -70,10 +70,12 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         else:
             key = f"{provider.key}:{external_id}"
             news.append(core.payload(kind, platform=provider.name, source=source["name"], title=title, url=url,
-                                     tag=key, id=key, icon=source["avatar"], image=image))
+                                     tag=key, id=key, icon=source["avatar"], image=image, text=text))
         source["items"].append(entry)
 
-    for provider, channel in channels:
+    # YouTube va primero: lo que publique decide los recordatorios de Rumble y X de la misma persona.
+    order = [(p.key, c.external_id) for p, c in channels]
+    for provider, channel in sorted(channels, key=lambda pc: pc[0].key != "youtube"):
         source = previous.get((provider.key, channel.external_id))
         if not source:
             source = {"id": data["next_id"], "platform": provider.key, "external_id": channel.external_id,
@@ -91,7 +93,11 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         sources.append(source)
         last = max((i["published_at"] for i in source["items"] if _kind(i) == core.REVIEW), default=None)
         last_day = datetime.fromisoformat(last).astimezone(ZONE).date() if last else None
-        due = core.reminder_due(last_day, now, ZONE, channel.review_days)
+        others = [s for k, s in previous.items() if k in order and s not in sources]
+        guides = [] if provider.key == "youtube" else core.leaders(source, [*sources, *others])
+        fresh = max(((i["published_at"], g["name"], i) for g in guides for i in g["items"]
+                     if i["id"] >= first_id and not i.get("history")), key=lambda x: x[0], default=None)
+        due = bool(fresh and channel.review_days) if guides else core.reminder_due(last_day, now, ZONE, channel.review_days)
 
         def mode() -> str:
             return provider.mode(channel.feed_url, source.get("feed_verified", False))
@@ -100,17 +106,25 @@ def build(web: Path, listing: Path = FILE) -> list[dict]:
         if (due or source.get("mode") is None) if mode() == core.REMINDER else force or _turn(source, provider, now):
             _read(source, provider, channel, now, stamp, add, quiet=mode() == core.REMINDER)
         source["mode"] = mode()
+        source.pop("follows", None)
+        if guides and source["mode"] == core.REMINDER:
+            source["follows"] = [g["name"] for g in guides]
         if source["mode"] != core.REMINDER:
             source["items"] = [i for i in source["items"] if _kind(i) != core.REVIEW]
         elif due or not channel.review_days:
             source["items"] = [i for i in source["items"] if _kind(i) != core.REVIEW]
-            if due:
+            if fresh and due:
+                _, leader, post = fresh
+                title, text = core.follow_text(leader, provider.name, post["title"])
+                add(source, provider, core.REVIEW, f"revisar:{post['external_id']}", title, channel.url, stamp, text=text)
+            elif due:
                 local = now.astimezone(ZONE).date()
                 add(source, provider, core.REVIEW, f"revisar:{local}", core.reminder_text(name, provider.name),
                     channel.url, stamp)
         source["items"] = sorted(source["items"], key=lambda i: i["published_at"], reverse=True)[:keep]
         pause = "" if source.get("last_check_at") == stamp or source["mode"] == core.REMINDER else ", no tocaba leerla"
         print(f"{source['name']} ({provider.name}, {source['mode']}{pause}): {source['error'] or 'bien'}")
+    sources.sort(key=lambda s: order.index((s["platform"], s["external_id"])))
     for problem in problems:
         print(f"Omitida {problem}")
     if set(previous) != {(s["platform"], s["external_id"]) for s in sources}:

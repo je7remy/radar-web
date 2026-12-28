@@ -7,13 +7,14 @@ import { changeReview, removeChannel } from './static-settings.js';
 import { lastRequest, pendingChanges } from './static.js';
 import { members } from './topics.js';
 import {
-  $, MODES, REVIEW_OPTIONS, avatar, choice, dot, every, failed, list, loading, modeBadge, onPills, pills, platformPills, setting, toggle,
+  $, MODES, REVIEW_OPTIONS, avatar, choice, dot, failed, list, loading, modeBadge, onPills, pills, platformPills, reminds, setting, toggle,
 } from './ui.js';
 
+const reviewChoice = (s) => (s.follows.length ? choice('review', [['1', 'Cuando publique en YouTube'], ['0', 'Nunca']], s.review_days ? 1 : 0) : choice('review', REVIEW_OPTIONS, s.review_days));
 const checked = (s) => (s.last_check_at ? `Comprobado ${when(s.last_check_at)}` : 'Aún sin comprobar');
 const status = (s) => (s.paused ? html`<span class="state">En pausa</span>`
   : s.error ? html`<span class="state bad">${icon('warn')}${s.error}</span>`
-    : s.mode === 'reminder' ? html`<span class="state">${s.review_days ? `Te lo recuerda ${every(s.review_days)}` : 'Sin recordatorios'}</span>`
+    : s.mode === 'reminder' ? html`<span class="state">${s.review_days ? `Te lo recuerda ${reminds(s)}` : 'Sin recordatorios'}</span>`
       : html`<span class="state">${checked(s)}${s.next_check_at && `, próxima ${inFuture(s.next_check_at)}`}</span>`);
 
 /** Qué pasó con la última petición hecha en GitHub, durante un día. */
@@ -83,7 +84,7 @@ const history = (root, s) => list($('#list', root), () => ({ view: 'all', source
 async function staticSource(root, s, data) {
   root.innerHTML = html`${head(s)}<div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
     <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)} ${s.mode !== 'reminder' && `${checked(s)}.`}</p>${categoryPanel(s, data)}
-      ${s.mode === 'reminder' && setting('Recordarme que lo revise', 'El cambio se confirma en GitHub.', choice('review', REVIEW_OPTIONS, s.review_days))}
+      ${s.mode === 'reminder' && setting('Recordarme que lo revise', 'El cambio se confirma en GitHub.', reviewChoice(s))}
       <button class="btn danger" id="remove">${icon('trash')}Quitar canal</button></section></div>`;
   $('#category', root).onclick = () => pickCategory(s, () => source(root, s.id)).catch((e) => toast(e.message));
   $('#remove', root).onclick = () => removeChannel(s);
@@ -104,7 +105,7 @@ export async function source(root, id) {
     <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)}</p>${categoryPanel(s, data)}
       ${setting('Avisarme de este canal', selective ? '' : html`Ahora se avisa de todas las fuentes. Se cambia en <a href="#/configuracion">Configuración</a>.`, toggle('push', s.push || !selective, !selective))}
       ${readable ? setting('Frecuencia', 'Puede espaciarse para respetar los límites de la plataforma.', choice('interval', [['', `Normal (${span(s.default_interval)})`], ...MINUTES.filter((m) => m >= s.min_interval).map((m) => [m, `Cada ${span(m)}`])], s.interval || ''))
-    : setting('Recordarme que lo revise', 'A partir de las 6 de la tarde.', choice('review', REVIEW_OPTIONS, s.review_days))}
+    : setting('Recordarme que lo revise', s.follows.length ? '' : 'A partir de las 6 de la tarde.', reviewChoice(s))}
       ${s.platform !== 'youtube' && html`<form id="feed" class="feed-form"><label class="field block"><span>Feed RSS o MRSS del canal</span><input name="feed" type="url" maxlength="1000" placeholder="https://…" value="${s.feed_url && (s.feed_url.includes('?') || !s.feed_url.startsWith('https://openrss.org/rumble.com/')) ? s.feed_url : ''}"></label>
         <p class="muted">Del creador o de un servicio como RSS.app. Se prueba antes de guardarlo.</p><p class="error" role="alert"></p><button class="btn">Guardar feed</button></form>`}
       ${readable && html`<h2>Comprobaciones</h2><ul class="checks">${checks.map((c) => html`<li class="${!c.ok && 'bad'}"><span>${when(c.at)}</span><span>${c.ok ? html`${c.new ? plural(c.new, 'nueva', 'nuevas') : 'Sin novedades'}, por ${METHODS[c.method] || c.method}${c.message && html`. ${c.message}`}` : c.message}</span></li>`)}</ul>`}

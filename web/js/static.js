@@ -48,7 +48,7 @@ const isPost = (p) => p.kind !== 'reminder'; // un recordatorio no es una public
 const everything = () => data.sources.flatMap((s) => s.items.map((i) => pub(s, i))).sort(byDate);
 const sourceJson = (s) => ({
   id: s.id, key: `${s.platform}:${s.external_id}`, handle: s.handle || null, added_at: s.added_at || null, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: (s.error && s.retry_at) || null,
-  mode: s.mode || 'auto', review_days: s.review_days ?? 1, paused: false, push: true,
+  mode: s.mode || 'auto', review_days: s.review_days ?? 1, follows: s.follows || [], paused: false, push: true,
   last_check_at: s.last_check_at, last_success_at: s.last_success_at, error: s.error, failures: s.error ? 1 : 0,
   publications: s.items.filter((i) => (i.kind || 'post') !== 'reminder' && !i.reminder).length,
 });

@@ -3,6 +3,7 @@
 Aquí no hay red, base de datos ni archivos: solo decisiones. monitor.py y site.py guardan el resultado.
 """
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -85,6 +86,32 @@ def reminder_text(name: str, platform: str) -> str:
     return f"Toca revisar {name} en {platform}"
 
 
+# --- La misma persona en varias plataformas ---
+
+def _key(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", name.lower())) or name
+
+
+def leaders(target: dict, sources: list[dict]) -> list[dict]:
+    """Canales de YouTube de la misma persona que `target`, una fuente de Rumble o X.
+
+    Lo son los que se llaman igual y los que enlazan en su descripción alguna cuenta con ese nombre.
+    Cada fuente es un dict con platform, name, url, handle y about.
+    """
+    name = _key(target["name"])
+    same = [s for s in sources if _key(s["name"]) == name]
+    links = {re.sub(r"^https?://(www\.)?", "", s["url"]).lower().rstrip("/") for s in [target, *same]}
+    links |= {f"youtube.com/{s['handle']}".lower() for s in same if s.get("handle")}
+    mention = re.compile("(?:" + "|".join(map(re.escape, sorted(links))) + r")(?![\w.-]*\w)", re.I)
+    return [s for s in sources if s["platform"] == "youtube" and (s in same or mention.search(s.get("about") or ""))]
+
+
+def follow_text(leader: str, platform: str, title: str) -> tuple[str, str]:
+    """Título y explicación del aviso: lo de YouTube es seguro; lo de la otra plataforma, solo probable."""
+    return (f"{leader} publicó en YouTube. Revisa {platform}",
+            f"«{title[:150]}». Puede haber algo también en {platform}; ábrelo para comprobarlo.")
+
+
 # --- Avisos ---
 
 def quiet_until(now: datetime, zone: ZoneInfo, start: str | None, end: str | None) -> datetime | None:
@@ -102,10 +129,10 @@ def quiet_until(now: datetime, zone: ZoneInfo, start: str | None, end: str | Non
 
 
 def payload(kind: str, *, platform: str, source: str, title: str, url: str, tag: str, id=None,
-            icon: str | None = None, image: str | None = None) -> dict:
+            icon: str | None = None, image: str | None = None, text: str | None = None) -> dict:
     """Contenido de un aviso. Siempre dice de qué plataforma y canal viene."""
     if kind == REVIEW:
-        head, body = title, f"{platform} no comunica si hay algo nuevo. Ábrelo para comprobarlo."
+        head, body = title, text or f"{platform} no comunica si hay algo nuevo. Ábrelo para comprobarlo."
     elif kind == RELEASE:
         head, body = f"Ya disponible: {source}", title[:300]
     else:

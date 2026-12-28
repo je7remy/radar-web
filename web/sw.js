@@ -1,5 +1,5 @@
 // Service worker: recibe los avisos con la app cerrada y guarda la interfaz para abrir sin conexión.
-const CACHE = 'radar-14';
+const CACHE = 'radar-15';
 const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/ui.js', 'js/player.js', 'js/home.js', 'js/latest.js', 'js/lists.js',
   'js/sources.js', 'js/settings.js', 'js/push.js', 'js/static.js', 'js/static-settings.js', 'js/add.js', 'js/categories.js',
   'js/organizer.js', 'js/topics.js', 'js/links.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
@@ -61,7 +61,7 @@ const checkNews = () => (checking = checking.then(async () => {
   }
   for (const { s, i, key, review } of fresh) {
     await self.registration.showNotification(review ? i.title : `${s.name} publicó en ${NAMES[s.platform]}`, {
-      ...base, body: review ? `${NAMES[s.platform]} no comunica si hay algo nuevo. Ábrelo para comprobarlo.` : i.title, tag: key, icon: s.avatar || asset('icons/icon-192.png'),
+      ...base, body: review ? i.text || `${NAMES[s.platform]} no comunica si hay algo nuevo. Ábrelo para comprobarlo.` : i.title, tag: key, icon: s.avatar || asset('icons/icon-192.png'),
       ...(i.thumbnail ? { image: i.thumbnail } : {}), data: { url: i.url, id: key },
     });
   }
