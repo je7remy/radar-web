@@ -5,7 +5,7 @@ Página: https://je7remy.github.io/radar-web/
 Los últimos videos de los canales de `fuentes.txt`, leídos de sus feeds públicos con GitHub Actions, programado cada media hora. Los videos de YouTube se ven dentro de la página y quedan completados al terminar. Lo que marcas como visto, leído o guardado queda solo en tu navegador.
 
 - **Agregar o quitar canales:** con los botones de la página, uno a uno o importando los favoritos del navegador. El archivo no sale de tu dispositivo; los canales que confirmes sí quedan a la vista, porque este repositorio es público. Abren una petición (issue) ya escrita; al crearla, la tarea la aplica y la cierra. Solo se atienden las del dueño del repositorio.
-- **Rumble y X:** con una conexión externa, sus publicaciones llegan solas a la misma lista: [cómo conectarlos](CONECTAR.md). Sin ella, RADAR recuerda cuándo toca revisarlos (cada día desde las 6 p. m., o lo que elijas dentro del canal). El recordatorio no significa que haya algo nuevo.
+- **Rumble y X:** no permiten que un programa lea sus páginas, así que RADAR recuerda cuándo toca revisarlos (cada día desde las 6 p. m., o lo que elijas dentro del canal). El recordatorio no significa que haya algo nuevo.
 - **Recibir avisos:** en la página, Configuración → Activar avisos. Funcionan con RADAR abierto o instalado como app.
 - **Avisos inmediatos con todo cerrado:** Configuración → Preparar este dispositivo. Pega el texto en Settings → Secrets and variables → Actions con el nombre `RADAR_PUSH`, una línea por dispositivo. Ese texto es privado: no lo pongas en ningún archivo.
 

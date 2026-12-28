@@ -3,7 +3,7 @@ import {
   PLATFORMS, api, confirmDialog, html, icon, inFuture, isStatic, link, plural, toast, when,
 } from './core.js';
 import { byName, catTag, forget, pickCategory, topics, why } from './organizer.js';
-import { GUIDE, changeReview, removeChannel } from './static-settings.js';
+import { changeReview, removeChannel } from './static-settings.js';
 import { lastRequest, pendingChanges } from './static.js';
 import { members } from './topics.js';
 import {
@@ -84,7 +84,6 @@ async function staticSource(root, s, data) {
   root.innerHTML = html`${head(s)}<div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
     <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)} ${s.mode !== 'reminder' && `${checked(s)}.`}</p>${categoryPanel(s, data)}
       ${s.mode === 'reminder' && setting('Recordarme que lo revise', 'El cambio se confirma en GitHub.', choice('review', REVIEW_OPTIONS, s.review_days))}
-      ${s.mode === 'reminder' && html`<a class="link" href="${GUIDE}" target="_blank" rel="noopener">Recibir sus publicaciones automáticamente</a>`}
       <button class="btn danger" id="remove">${icon('trash')}Quitar canal</button></section></div>`;
   $('#category', root).onclick = () => pickCategory(s, () => source(root, s.id)).catch((e) => toast(e.message));
   $('#remove', root).onclick = () => removeChannel(s);

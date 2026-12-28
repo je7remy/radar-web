@@ -62,14 +62,12 @@ async function turnOff() {
 }
 export const checkNews = async () => { if (supported && Notification.permission === 'granted') await ask('avisos-ver'); };
 
-export const GUIDE = `https://github.com/${REPO}/blob/main/CONECTAR.md`;
-
-/** Estado de Rumble y X en una línea: conectado, con error o pendiente de configurar. */
+/** Estado de Rumble y X en una línea. Con recordatorios no hay lecturas de las que informar. */
 function connection(rows, platform) {
   const mine = rows.filter((s) => s.platform === platform), read = mine.filter((s) => s.mode !== 'reminder'), bad = read.filter((s) => s.error);
-  if (!mine.length) return '';
+  if (!read.length) return '';
   const last = read.map((s) => s.last_success_at).filter(Boolean).sort().pop();
-  const text = !read.length ? 'Sin conectar, solo recordatorios' : [bad.length && `${bad.length} de ${read.length} con error`, last ? `última lectura correcta ${when(last)}` : 'aún sin leer', read.length < mine.length && `${mine.length - read.length} sin conectar`].filter(Boolean).join(', ');
+  const text = [bad.length && `${bad.length} de ${read.length} con error`, last ? `última lectura correcta ${when(last)}` : 'aún sin leer', read.length < mine.length && `${mine.length - read.length} con recordatorio`].filter(Boolean).join(', ');
   return html`<li class="${bad.length > 0 && 'bad'}"><span>${PLATFORMS[platform]}</span><span>${text[0].toUpperCase()}${text.slice(1)}</span></li>`;
 }
 export const xUsage = (u) => u && html`<li class="${u.posts >= u.limit - 4 && 'bad'}"><span>Gasto de X este mes</span><span>${u.posts} de ${u.limit} publicaciones, unos $${u.usd.toFixed(2)}</span></li>`;
@@ -98,12 +96,11 @@ export async function staticSettings(root) {
       ${setting('Zona horaria', '', choice('timezone', zones.map((z) => [z, z]), state.tz))}
       ${displayFields(p.display)}
       <h2>Estado</h2><ul class="checks"><li class="${!o.worker.alive && 'bad'}"><span>Última lectura de los canales</span><span>${when(o.worker.at)}</span></li>
-        <li><span>Frecuencia</span><span>Cada 30 min; Rumble y X, cada hora. GitHub puede retrasarla</span></li>
+        <li><span>Frecuencia</span><span>Cada 30 min; GitHub puede retrasarla</span></li>
         ${connection(rows, 'rumble')}${connection(rows, 'x')}${xUsage(o.x_usage)}</ul>
       <h2>Copia de seguridad</h2><p class="muted">Lo completado y lo guardado vive solo en este navegador. Tus categorías, también. Exporta un archivo para llevarlo a otro, o a RADAR con servidor.</p>
       <div class="row"><button class="btn" id="export">Exportar</button><label class="btn">Importar<input type="file" id="import" accept="application/json,.json" class="sr"></label></div>
-      <h2>Rumble y X</h2><p class="muted">No dejan leer sus páginas directamente. Con una conexión externa, sus publicaciones llegan solas como las de YouTube; sin ella, RADAR te recuerda cuándo revisarlas.</p>
-      <a class="link" href="${GUIDE}" target="_blank" rel="noopener">Cómo conectarlos</a></section></div>`;
+      <h2>Rumble y X</h2><p class="muted">No dejan que RADAR lea sus páginas, así que cada día te recuerda revisarlos. La frecuencia se cambia dentro de cada canal, en Mis fuentes.</p></section></div>`;
   const $ = (id) => root.querySelector(id);
   let line = '';
   $('#simple').onclick = async () => {

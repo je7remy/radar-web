@@ -153,7 +153,7 @@ export const REVIEW_OPTIONS = Object.keys(EVERY).map((d) => [d, d === '0' ? 'Nun
 export const MODES = {
   auto: ['Automática', () => 'RADAR consulta el canal por su cuenta.'],
   feed: ['Feed externo', (s) => `RADAR lee un feed${s.feed_host ? ` de ${s.feed_host}` : ''}. Depende de ese servicio.`],
-  reminder: ['Recordatorio', (s) => `${PLATFORMS[s.platform]} no deja leer este canal sin una conexión externa. ${s.review_days ? `Te recuerda revisarlo ${every(s.review_days)}, haya o no algo nuevo.` : 'Los recordatorios están apagados.'}`],
+  reminder: ['Recordatorio', (s) => `${PLATFORMS[s.platform]} no deja que RADAR lea este canal. ${s.review_days ? `Te recuerda revisarlo ${every(s.review_days)}, haya o no algo nuevo.` : 'Los recordatorios están apagados.'}`],
 };
 export const modeBadge = (s) => html`<span class="badge ${s.mode}">${MODES[s.mode][0]}</span>`;
 
