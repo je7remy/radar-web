@@ -6,7 +6,7 @@
 "platform": "youtube",
 "external_id": "UCaYU-lrmVOvAP8_5shYBFXw",
 "avatar": "https://yt3.googleusercontent.com/jqmPybjvVyUPBI7cC0g2ZDS_3TvuHAXwXhJAiVBVmmaZxrKmwX8ic7AmFq5-8XjeN9Ocg0IG=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "items": [
 {"id":2,"external_id":"TxdZ1vhwCJk","title":"Mira ESTO bajo tu propio Riesgo","url":"https://www.youtube.com/watch?v=TxdZ1vhwCJk","thumbnail":"https://i1.ytimg.com/vi/TxdZ1vhwCJk/hqdefault.jpg","published_at":"2026-12-26T19:49:23+00:00","detected_at":"2026-12-27T19:38:23+00:00","history":true},
 {"id":3,"external_id":"0Q7qEou6vvY","title":"Si Entras AQUI, es el FIN","url":"https://www.youtube.com/watch?v=0Q7qEou6vvY","thumbnail":"https://i1.ytimg.com/vi/0Q7qEou6vvY/hqdefault.jpg","published_at":"2026-12-24T16:54:17+00:00","detected_at":"2026-12-27T19:38:23+00:00","history":true},
@@ -26,8 +26,8 @@
 ],
 "name": "Libertalya",
 "url": "https://www.youtube.com/channel/UCaYU-lrmVOvAP8_5shYBFXw",
-"last_check_at": "2026-12-28T00:23:07+00:00",
-"error": null,
+"last_check_at": "2026-12-28T06:09:54+00:00",
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
 "feed_verified": false,
 "mode": "auto",
@@ -47,7 +47,7 @@
 "platform": "youtube",
 "external_id": "UCN0p9kL7SLlYD5HnFUy-9XA",
 "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_k_mnsbzzxDiudwB-R744LwDELzPDcj2uiCNq0pitmOAi4=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "items": [
 {"id":18,"external_id":"51eZvfUfadM","title":"The Sun","url":"https://www.youtube.com/watch?v=51eZvfUfadM","thumbnail":"https://i2.ytimg.com/vi/51eZvfUfadM/hqdefault.jpg","published_at":"2026-12-25T19:10:31+00:00","detected_at":"2026-12-27T19:38:23+00:00","history":true},
 {"id":19,"external_id":"y1IhzMNpqPE","title":"Urbano Monte Map and the Uknown Continents","url":"https://www.youtube.com/watch?v=y1IhzMNpqPE","thumbnail":"https://i2.ytimg.com/vi/y1IhzMNpqPE/hqdefault.jpg","published_at":"2026-12-21T11:18:43+00:00","detected_at":"2026-12-27T19:38:23+00:00","history":true},
@@ -67,8 +67,8 @@
 ],
 "name": "Vibes of Cosmos",
 "url": "https://www.youtube.com/channel/UCN0p9kL7SLlYD5HnFUy-9XA",
-"last_check_at": "2026-12-28T00:23:07+00:00",
-"error": null,
+"last_check_at": "2026-12-28T06:09:54+00:00",
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
 "feed_verified": false,
 "mode": "auto",
@@ -83,7 +83,7 @@
 "platform": "youtube",
 "external_id": "UC6d6vnoXlcsLrky6qmJQn3w",
 "avatar": "https://yt3.googleusercontent.com/bzOHhlbCiy9JvBtYOWCGKIK7olFe4Wfh9Lx6KjzNQ8ovCMheSazATR2-rW55HgvmjE-hYE9QSFk=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "items": [
 {"id":53,"external_id":"s3NZmWrcrHg","kind":"post","title":"I want eternal life in New Jerusalem Hyperborea North Pole where Jesus Christ is with the Saints","url":"https://www.youtube.com/watch?v=s3NZmWrcrHg","thumbnail":"https://i4.ytimg.com/vi/s3NZmWrcrHg/hqdefault.jpg","published_at":"2026-12-27T20:39:06+00:00","detected_at":"2026-12-27T20:52:38+00:00"},
 {"id":34,"external_id":"MtsdlhgANzk","title":"Watch THIS at your own risk","url":"https://www.youtube.com/watch?v=MtsdlhgANzk","thumbnail":"https://i2.ytimg.com/vi/MtsdlhgANzk/hqdefault.jpg","published_at":"2026-12-26T18:33:36+00:00","detected_at":"2026-12-27T19:38:23+00:00","history":true},
@@ -104,8 +104,8 @@
 ],
 "name": "Divergent Libertalia",
 "url": "https://www.youtube.com/channel/UC6d6vnoXlcsLrky6qmJQn3w",
-"last_check_at": "2026-12-28T00:23:07+00:00",
-"error": null,
+"last_check_at": "2026-12-28T06:09:54+00:00",
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
 "feed_verified": false,
 "mode": "auto",
@@ -162,7 +162,7 @@
 "platform": "youtube",
 "external_id": "UCN6it37wGfDCuOjF8f238bw",
 "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mLWgb_gfE3O-DlOqqNs43Mb0xRv5Z0yPYtf-fZGpHKYA=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":55,"external_id":"dST5w7VN9xo","kind":"post","title":"ESTE CELULAR ES UNA BESTIA GAMA ALTA Y MUY BARATO PARA 2027 🥇 ¡DURO RIVAL DEL POCO X9 PRO Y MAX!","url":"https://www.youtube.com/watch?v=dST5w7VN9xo","thumbnail":"https://i1.ytimg.com/vi/dST5w7VN9xo/hqdefault.jpg","published_at":"2026-12-25T23:15:17+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -190,9 +190,9 @@
 "more": []
 },
 "url": "https://www.youtube.com/channel/UCN6it37wGfDCuOjF8f238bw",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "¡Consigue un 87% de descuento en Internxt y hasta 3TB de almacenamiento en la nube. 👉 ¡Oferta por tiempo limitado. Únete a este canal para acceder a sus beneficios: ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ ► ¡Sígueme. • Suscríbete al Canal : • Instagram :. ¡ENLACE DE COMPRA. • Suscríbete al Canal :https. ¡APROVECHA HASTA 53% DE DESCUENTO EN EL BLACK FRIDAY. Tronsmart Mexico website: Mercado Libre: Únete a este canal para acceder a sus beneficios: ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ ► ¡Sígueme. • Suscríbete al Ca. Disfruta de un sonido potente, espectaculares luces RGB y una experiencia musical increíble. Ya sea para una fiesta, una sesión de karaoke o simplemente escuchar tus canciones favoritas, ¡Bang Max está listo para acompañarte en cualquier momento. ¿Te gustaría tener una. ¡Consigue tu Tronsmart Bang M. CUENTA DE TIKTOK: CUENTA DE INSTAGRAM: ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ Únete a este canal para acceder a sus beneficios:. UGREEN NAS DH4300Plus on Cyber (5% off): Discos Duros para NAS Toshiba: Únete a este canal para acceder a sus beneficios: ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ ► ¡Sígueme. • Suscríbete al",
 "mode": "auto"
@@ -202,7 +202,7 @@
 "platform": "youtube",
 "external_id": "UCFOSg71CRAJ58IPuV_-jMbw",
 "avatar": "https://yt3.googleusercontent.com/38MMkdYMaKnMI69tFrDKZk8Fgr_h2YjmPQ0HZ-GMKmFjA-yTHnO6R-vWPbzmmmUm8pVu8uqzbQ=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":71,"external_id":"FaDAP8gx1Ws","kind":"post","title":"AY APPLE → LA COSA SE PONE PEOR!!!!","url":"https://www.youtube.com/watch?v=FaDAP8gx1Ws","thumbnail":"https://i3.ytimg.com/vi/FaDAP8gx1Ws/hqdefault.jpg","published_at":"2026-12-26T17:30:36+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -233,9 +233,9 @@
 ]
 },
 "url": "https://www.youtube.com/channel/UCFOSg71CRAJ58IPuV_-jMbw",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "• Calificación: TP - Todos los públicos • SUSCRÍBETE A TECNONAUTA. Gracias a ReciclaTecnologia. com por ayudarnos a desvelar el misterio. Si necesitas una reparación cuenta con ellos. • Últimos Vídeos →. Calificación: apto para todas las edades. Calificación: apto para todos los públicos. Productos cedidos por Amazon - Opinión libre. Calificación: todos los públicos. • Calificación por edades: 12 • SUSCRÍBETE A TECNONAUTA. → • Nuestra nueva web → SORTEO EN DIRECTO: 4 copias de GTA VI + PS5 Pro con GTA VI o iPhone Duo • Copias de GTA VI: una por cada vídeo del sorteo, entre quien. → • Últimos Vídeos → • Web → Vive el Futuro con Tecnonauta. Lo mejor de la. Gana la PS5 Pro y el GTA 6 aquí → • Calificación: +18 En este vídeo ponemos a prueba la PlayStation 5, la PlayStation 5 Pro y la Xbox Series X con GTA VI para d. Analizamos tiempos de carga, calidad gráfica, sombras,. Calificación: TP (Todos los Públicos) - OPPO nos invitó al partido y me dejó este teléfono para probarlo; me lo he quedado. Nadie de OPPO ha visto ni pedido este vídeo. Partido de Champions League entre el Barça y el Manchester City #barcelona #manchestercity #championsleague #haaland #oppo. iPhone Duo me tiene doblad",
 "mode": "auto"
@@ -245,7 +245,7 @@
 "platform": "youtube",
 "external_id": "UCwGX2cE21VPBEJ49hcprP9w",
 "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mjZj7QfEdvFKrMVMVwgCFg9zOhN9JG8Ctq7eXsWjF5FPc=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":87,"external_id":"pbjJDOCejh0","kind":"post","title":"Lo más raro que traje de Japón 🇯🇵","url":"https://www.youtube.com/watch?v=pbjJDOCejh0","thumbnail":"https://i1.ytimg.com/vi/pbjJDOCejh0/hqdefault.jpg","published_at":"2026-12-24T15:40:18+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -275,9 +275,9 @@
 ]
 },
 "url": "https://www.youtube.com/channel/UCwGX2cE21VPBEJ49hcprP9w",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "⎯⎯ 📦 Haciendo lugar ▸ Productos → ↪︎ Consultas y compras por mail dentro del link ⎯⎯ 🏯 En este video (lo que encontré por ahí, suele ser MUCHO más barato en 🇯🇵). ⎯⎯ 😎 RayNeo ▸ GT Max en Amazon 🇺🇸 → ▸ GT en Amazon 🇺🇸 → ↪︎ Links de afiliado ▸ GT Max en web oficial → ▸ GT en web oficial → ↪︎ Código RAYNEO para 5% off (excep. ⎯⎯ 📦 Haciendo lugar ▸ Productos → ↪︎ Consultas y compras por mail dentro del link ⎯⎯ 🔗 Redes y Equipo ▸ Seguinos → ↪︎ Instagram, TikTok, X, Telegram, WhatsApp y. ⎯⎯ 📦 Haciendo lugar ▸ Productos → ↪︎ Consultas y compras por mail dentro del link ⎯⎯ ✨ En este video ▸ #FiiOK17R2R → ▸ #FiiOM27 → ▸ #MezeArta →. ⎯⎯ 📦 Haciendo lugar ▸ Productos → ↪︎ Consultas y compras por mail dentro del link ⎯⎯ 🏪 #iPhone18Pro, #PoloshingCloth y más en TecnoStore ▸ Web → ▸ WhatsApp → ▸ . ⎯⎯ 💖 KeysOff ▸ SP50 para 50% off en Windows 11 Pro → ▸ SP62 para 62% off en Office y paquetes → ↪︎ Licencias legítimas con envío inmediato ⎯⎯ ✨ En este video ▸ . ⎯⎯ 💖 KeysOff ▸ SP50 para 50% off en Windows 11 Pro → ▸ SP62 para 62% off en Office y paquetes → ↪︎ Licencias legítimas con envío inmediato ⎯⎯ ✨ Huawei ▸ Mate X7. ⎯⎯ 📦 Haciendo lugar ▸ Productos → ↪︎ Consultas y compras por mail dentro del link ⎯",
 "mode": "auto"
@@ -287,7 +287,7 @@
 "platform": "youtube",
 "external_id": "UCTyCe-0QDRju-yC5Cr83eeQ",
 "avatar": "https://yt3.googleusercontent.com/KlkcTulQb7w35sG2BUBMH9V9MvKuL3QDJ0OWfq5wuZ7rHJiniG9At_jwWdgkE_pabB5qzvXnUw=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":103,"external_id":"C3nRxGY6Jgc","kind":"post","title":"«El archivo está abierto en otro programa»: lo que tu script de Python deja sin cerrar","url":"https://www.youtube.com/watch?v=C3nRxGY6Jgc","thumbnail":"https://i4.ytimg.com/vi/C3nRxGY6Jgc/hqdefault.jpg","published_at":"2026-12-27T18:53:42+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -315,9 +315,9 @@
 "more": []
 },
 "url": "https://www.youtube.com/channel/UCTyCe-0QDRju-yC5Cr83eeQ",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Error 32 de Windows: «La acción no se puede completar porque Python tiene abierto el archivo». Tu script terminó hace rato y el Excel ni siquiera está abierto. En este video te muestro quién tiene el archivo, por qué Linux no se queja con el mismo script y cómo soltarlo con with, finally y un reinte. ¿Por qué el RUT puede terminar en K. Ese último carácter es un dígito verificador: una cuenta que revisa lo que digitaste, sin consultar ninguna base de datos. En este video hago el cálculo de módulo 11 paso a paso con un RUT ficticio, lo paso a 6 líneas de Python y mido con 10. 000 casos por cada ti. El 29 de febrero de 1900 no existió, pero Excel lo acepta como fecha. Y si conviertes a mano sus números de serie en Python, el 25 de diciembre de 2026 te sale 27. En este video vemos por qué el día falso está ahí a propósito (la herencia de Lotus 1-2-3), qué devuelve cada forma de convertir (a mano. 000 sorteos de amigo secreto con Python y en 9. 956 el resultado salió roto: alguien se sacó a sí mismo o alguien se quedó sin regalo. Con otro método, de solo 3 líneas, salieron 0 rotos de 10. En este video armamos ese sorteo y un script que avisa a cada persona por WhatsApp, sin pagar A. Mi",
 "mode": "auto"
@@ -327,7 +327,7 @@
 "platform": "youtube",
 "external_id": "UC8IPcF4sxZt1TCs7la4EYtw",
 "avatar": "https://yt3.googleusercontent.com/_4fuBwXLZcF3T8AIysQfaFMQ_d_UKzWD0yw-FJDLqeBVMxbDB8RORYFJjHk5PYqBd9VE3pwyxGw=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":119,"external_id":"8sqqE9nxQKY","kind":"post","title":"Por fin los IMPRIMÍ a TODOS!","url":"https://www.youtube.com/watch?v=8sqqE9nxQKY","thumbnail":"https://i1.ytimg.com/vi/8sqqE9nxQKY/hqdefault.jpg","published_at":"2026-12-27T16:05:37+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -355,9 +355,9 @@
 "more": []
 },
 "url": "https://www.youtube.com/channel/UC8IPcF4sxZt1TCs7la4EYtw",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Por fin completé el Pokedex de la Primera generación. Todas las pokebolas fueron impresas en 3D. El diseñador es N3D Melbourne y sigue creando nuevos diseños aún a días de hoy. Así seria mi Teléfono Perfecto: - Diseño del Xiaomi 18 Pro Max y transparente en blanco - Pantalla OLED a 120 Hz con el modo privacidad y el antirreflejos del S. Todo lo bueno del iPhone Duo viene con un pero 👀 Y aun así. es el “Teléfono del año” 😭 Yo esperaría al Duo 2. Comparación de Cámaras Frontales en Topes de Gama. Gracias a Spigen por Patrocinar este video. Su promoción Last Minute Gift dura hasta el 20 de diciembre: ↪ Spigen Last Minute Gift: ↪ Accesorios para iPhone Spigen: ↪ Tienda de Spigen en Amazon: Hace tres. El mejor plegable, el más emocionante y el más frustrante del año 👀 Este fue un año muy bueno para plegables, y estos tres se quedarán en mi memoria por diferen. 🔏 ¡Proteje tu privacidad con Surfshark / 🦈 Usa el cupón NEWESC para conseguir 4 Meses Gratis. Si quieres un plegable, seguramente estés entre estos dos. Su gran ventaja es el formato tipo pasaporte, y al final, lo que debería decidir tu compra es el sistema en el que te. Busca \"ESR magsafe charger\" en o míralo aquí: ESR Cyclone 25",
 "mode": "auto"
@@ -367,7 +367,7 @@
 "platform": "youtube",
 "external_id": "UChdPXdtVTI59BNvcR1osKSw",
 "avatar": "https://yt3.googleusercontent.com/PxHsJWpkz6FAxcb0x4aluuNxO1YCm5m14QaPDCsHxZrADEUjScRlLa8SahU0e0z_wAqbiI20cqU=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":135,"external_id":"aWgfTwOcaPc","kind":"post","title":"Por qué los CIBERS se NIEGAN a desaparecer","url":"https://www.youtube.com/watch?v=aWgfTwOcaPc","thumbnail":"https://i2.ytimg.com/vi/aWgfTwOcaPc/hqdefault.jpg","published_at":"2026-12-20T20:45:26+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -397,9 +397,9 @@
 ]
 },
 "url": "https://www.youtube.com/channel/UChdPXdtVTI59BNvcR1osKSw",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Recordamos la época dorada del ciber en México y cómo estos espacios definieron nuestra primera conexión a internet. Durante años, el ciber fue el punto de encuentro obligatorio para hacer la tarea, chatear en Hotmail o descargar música en Ares. Analizamos cómo el acceso a la red pasó de depender de. Recordamos los televisores infantiles de los 2000 que marcaron nuestra infancia con diseños de personajes inolvidables. En los años 2000, tener una tele en tu cuarto era un lujo, pero algunos niños tenían modelos temáticos de Mickey Mouse, Rayo McQueen o Shrek. Analizamos este fenómeno de marketing. No olvides suscribirte y dejar un like si te gusta el video. Me ayudaría muchísimo con el algoritmo de YouTube para que más personas puedan descubrir mi contenido. Gracias 🙌 ✉️ Contacto comercial: jonndezz@nextlytalent. com 💀 Mis redes:. Viaja al pasado para ver la piratería de PS2 y cómo funcionaba el mercado negro de videojuegos hace más de 20 años. Este reportaje documenta los laboratorios clandestinos en Tepito donde se realizaban copias ilegales y se instalaban chips en consolas. Es un vistazo a una era donde el acceso a título. 🔥Prueba Opera GX totalmente gratis🔥: No olvides suscribir",
 "mode": "auto"
@@ -409,7 +409,7 @@
 "platform": "youtube",
 "external_id": "UCRwelLbgIjYjmhf3p8UEJjQ",
 "avatar": "https://yt3.googleusercontent.com/iSybDpsHJEsXMGyNvpIWFW9YnK-NTxeXe7tOxZivseOrRuxFtgDztP5ELTAVaWBVdip9MWBU=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":151,"external_id":"NoS6xpDyqgU","kind":"post","title":"Por qué los celulares son cada vez MEJORES pero más ABURRIDOS","url":"https://www.youtube.com/watch?v=NoS6xpDyqgU","thumbnail":"https://i3.ytimg.com/vi/NoS6xpDyqgU/hqdefault.jpg","published_at":"2026-12-27T03:02:14+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -437,9 +437,9 @@
 "more": []
 },
 "url": "https://www.youtube.com/channel/UCRwelLbgIjYjmhf3p8UEJjQ",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Estamos en la mejor época para comprar tecnología, pero por qué los celulares son aburridos hoy en día. Analizamos la evolución smartphones a través de modelos antiguos y actuales, comparando dispositivos como el Nexus 4 y el Galaxy S4. Aunque hoy podemos adquirir equipos económicos capaces de reali. No olvides suscribirte y dejar un like si te gusta el video. Me ayudaría muchísimo con el algoritmo de YouTube para que más personas puedan descubrir mi contenido. Gracias 🙌 Discord: ✉️ Contacto comercial: jonndezz@nextlytalent. com 💀 Mis redes:. Cómo Seekee logró meter piratería en la Play Store. Analizamos la app con millones de descargas que facilita ver contenido gratis. Existe una aplicación que medio Latam utiliza para acceder a películas, series y anime sin recurrir a fuentes externas. A diferencia de otras plataformas que requieren i. 🔥 90% de descuento en Internxt y última oportunidad de conseguir 5 TB en el plan Lifetime Ultimate. Link: HarmonyOS ha logrado superar a Android en China, consolidándose en más de 100 millones de dispositivos en solo dos años. Huawei ha dado un giro radical a su estrategia. 🔥Black Friday: 90% de descuento y última oportunidad de conseguir 5TB en e",
 "mode": "auto"
@@ -449,7 +449,7 @@
 "platform": "youtube",
 "external_id": "UCR3OEVNfhx8_5_sqJWrPQbg",
 "avatar": "https://yt3.googleusercontent.com/BgAFpiLcx0xoCa0wip4OaL3VdDCyFGUrpEI_bzTKzBx2RlyPCXhLlJsPuVEo384Wwp8-AMzP=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":167,"external_id":"xxQz1Vuacbo","kind":"post","title":"Personajes Secundarios Tan Buenos Que Se Volvieron Protagonistas","url":"https://www.youtube.com/watch?v=xxQz1Vuacbo","thumbnail":"https://i1.ytimg.com/vi/xxQz1Vuacbo/hqdefault.jpg","published_at":"2026-12-26T18:30:58+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -477,9 +477,9 @@
 "more": []
 },
 "url": "https://www.youtube.com/channel/UCR3OEVNfhx8_5_sqJWrPQbg",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Tiktok: Instagram: Playlist de Spotify de ANIMU: Contacto Negocios: darttvoficial@gmail. com Integrantes del Equipo: Jennifer Martinez (Redactora) Instagram: @mjennifers Mike. 0:00 - La mala fama del anime y el caso Urotsukidōji 1:05 - El auge del VHS, las OVAs y los años 80 en Japón 2:19 - El origen de Urotsukidōji y su alto nivel té. com 0:00 - Introducción y el origen de los clichés del anime 0:27 - El personaje de ojos cerrados y oculto poder 1:41 -. Pensé que NIKKE era solo acción y waifus… pero su historia me voló la cabeza. 🔥 Hoy les hablo de GODDESS OF VICTORY: NIKKE, su 4º Aniversario y los nuevos capítulos 49 y 50 con la batalla más grande del juego. Ahora con subtítulos en español y Modo Historia para empezar desde cero. 🎮 Juega gratis de. Descarga Nikke y disfruta de una \"trama\" incredible: #NIKKE #NIKKE4thAnniversary #NIKKEespañol Tiktok: Instagram: Playlist de Spotify de ANIMU: Contacto Negocio. com 0:00 - Nuevo proyecto animado de Ghost in the Shell y película de Made in Abyss 1:26 - La verdad sobre el presupues. com 0:00 - Introducción y repaso de la temporada de otoño de 2026 0:27 - Animes que no cumplen expectativas: Tougen Ank. com 0:00 - La actriz de voz de Goku",
 "mode": "auto"
@@ -489,7 +489,7 @@
 "platform": "youtube",
 "external_id": "UCechBw_tbRenJSIoEbbw8WA",
 "avatar": "https://yt3.googleusercontent.com/G4pmsVzhbzKS59NwU15jxD4rGL07f8d49R7ACh620Llet8i2lPfwfo9KTbrE9s76kfcBPBgYrw=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":183,"external_id":"k9IuDK6NpJA","kind":"post","title":"Salseo con el traje de Spider-Man #spiderman #CineEnTikTok #AvengersDoomsday #doomsday #marvel","url":"https://www.youtube.com/watch?v=k9IuDK6NpJA","thumbnail":"https://i4.ytimg.com/vi/k9IuDK6NpJA/hqdefault.jpg","published_at":"2026-12-23T22:12:53+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -519,9 +519,9 @@
 ]
 },
 "url": "https://www.youtube.com/channel/UCechBw_tbRenJSIoEbbw8WA",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "¡FREEZER HA DESTRUIDO LA TIERRA. Y esta vez Dragon Ball Super nos ha dejado una de las escenas más impactantes de toda la historia. El episodio de 2026 de Dragon Ball Super: Beerus adapta de nuevo el episodio 27 de la serie original, pero aunque conserva los mismos acontecimientos y diálogos. Construyendo mi propio Spider Man con el traje IRON SPIDER - Fascículos del 92 al 98. Esto va a ser gigantesco #spiderman #ironspider #AvengersDoomsday #Doomsday #marvel. Conviértete en miembro de este canal para disfrutar de ventajas: SÍGUEME EN RRSS ▶▶▶ #anime #sekkyoku. ¡Black Clover acaba de dejarnos una de las mayores revelaciones de su historia. Yuno despierta un segundo grimorio, Zenon protagoniza un enfrentamiento cargado de paralelismos y Lucifero demuestra que su amenaza está muy lejos de haber term. Pero hay algo más detrás de todo esto. ¿Y si Asta no. La batalla entre Goku y Freezer acaba de cambiar por completo. El episodio 10 de Dragon Ball Super: Beerus nos presenta una reconstrucción del enfrentamiento que conocimos en la película La Resurrección de F, pero también d. En este vídeo comparamos las tres versiones par. ¿Y si Steve Rogers nunca hubiera abandonado realmente la línea",
 "mode": "auto"
@@ -531,7 +531,7 @@
 "platform": "youtube",
 "external_id": "UCsMzBY3X_RS6GhGBiHXW19A",
 "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_klt60F1T8PnhOY92_Okj0jJNB5HnQseb9qSukNaUiQo_M=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":199,"external_id":"vS_Gx3VO62A","kind":"post","title":"Confirmado CAST Avengers Secret Wars: Thanos, Kang, Spider-Men #AvengersSecretWars #SpiderMan","url":"https://www.youtube.com/watch?v=vS_Gx3VO62A","thumbnail":"https://i3.ytimg.com/vi/vS_Gx3VO62A/hqdefault.jpg","published_at":"2026-12-26T20:36:48+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -559,9 +559,9 @@
 "more": []
 },
 "url": "https://www.youtube.com/channel/UCsMzBY3X_RS6GhGBiHXW19A",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "#AvengersSecretWars #DoctorDoom #Thanos #SpiderMan #Marvel. Todos los personajes que aparecerán en Avengers Secret Wars, Thanos, Kang, Deadpool, Wolverine, Blade, Spider-Man Tobey Maguire y Andrew Garfield, Miles Morales. Conviértete en un peli miembro aquí: Contacto: pelicomic@gmail. #AvengersDoomsday #SteveRogers #Loki #Marvel #Peliculas #AvengersSecretWars. Escenas eliminadas Avengers Doomsday, media hora de material cortado y fuera de cámara, Deadpool, escena post créditos con Wolverine y Spider-Man Tobey Maguire,. Conviértete en un peli miembro aquí: Contacto: pelicomic@g. #SecretWars #AvengersSecretWars #AvengersDoomsday #DoctorDoom #Wanda #Loki #Thor. Todo lo que pasó fuera de cámara en Avengers Doomsday #AvengersDoomsday #SecretWars #Loki #DoctorDoom #SpiderMan. Curiosidades, cosas que no notaste, easter eggs y referencias de Avengers Doomsday, escena eliminadas o fuera de cámara, Spider-Man Tobey Maguire no es una vari. Conviértete en un peli miembro aquí:. #AvengersDoomsday #SecretWars #DoctorDoom #AntMan #Marvel. #AvengersDoomsday #SpiderMan #TobeyMaguire #Wolverine #Deadpool. Avengers Secret Wars qué pasará, Iron Man vs Doctor Doom, Thor y Loki en el Valhalla, escena po",
 "mode": "auto"
@@ -571,7 +571,7 @@
 "platform": "youtube",
 "external_id": "UCwjCYFVd5M836OdL4AJ0-sw",
 "avatar": "https://yt3.googleusercontent.com/oCej-8_eq_lj5CrkyHGAtxaH2wiDNkItcgkrDGfQ1fDl0G1HW5mt0g9FkauKoriSWgXhZzw8pw=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":215,"external_id":"he9Hm4naXHM","kind":"post","title":"ORÁCULO de ELBAPH🏴‍☠️ ONE PIECE 1202 🔥con CREADORES| Full Haki Marco","url":"https://www.youtube.com/watch?v=he9Hm4naXHM","thumbnail":"https://i1.ytimg.com/vi/he9Hm4naXHM/hqdefault.jpg","published_at":"2026-12-22T04:18:50+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -597,9 +597,9 @@
 },
 "name": "Full Haki Marco",
 "url": "https://www.youtube.com/channel/UCwjCYFVd5M836OdL4AJ0-sw",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Oráculo de Elbaph con creadores de contenido de One Piece en español. Hablando del manga One Piece 1202 y más. 🟢KICK: 🟣TWITCH: 👉INSTAGRAM: 🟢FULL HAKI PoDcast:. PoDcast Posada hablando del manga One Piece 1202 y mucho más. 🟢KICK: 🟣TWITCH: 🟢SPOTIFY: 👉MISA: 👉LUIS: 👉FELKY:. Reaccionando y analizando el manga One Piece 1202. 🟢KICK: 🟣TWITCH: 🟢SPOTIFY (PoDcast): 👉INSTAGRAM: 🎮CÓDIGO ·D· EPIC GAMES: ELMARCOLUP FONDO D MINIATURA:. Resumen del #manga de #onepiece 1201 rápido y con memes. 🟢KICK: 🟣TWITCH: 🟢SPOTIFY: 🔴MANGA ANIMADO: 🏴‍☠️PATREON:. PoDcast hablando del manga One Piece 1201 y mucho más. Hablando del manga One Piece 1201 y más. Resumen del #manga de #onepiece 1196, 1197 1198, 1199 y 1200 en 1 video. (Estos resúmenes se suben individualmente todas las semanas con capítulo del manga en este canal. ) 🟢KICK: 🟣TWITCH: 🟢SPOTIFY:. Reaccionando y analizando el manga One Piece 1201. 🟢KICK: 🟣TWITCH: 🟢SPOTIFY (PoDcast): 👉INSTAGRAM: 🎮CÓDIGO ·D· EPIC GAMES: ELMARCOLUP 🏴‍☠️PATREON (Anime Reacciones):. Resumen del #manga de #onepiece 1200 rápido y con memes. Hablando del manga One Piece 1200 y más. PoDcast hablando del manga One Piece 1200 y mucho más. Reaccionando y analizando el manga One Piece 1",
 "mode": "auto",
@@ -611,7 +611,7 @@
 "platform": "youtube",
 "external_id": "UC3fwcYRn_kq5xs4OP1ZiLkw",
 "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mkXJa2XHG7c66zXlVmjaL_OEaFSGgdnVgjiY26MNi8Sqw=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":231,"external_id":"owRzI7TXncQ","kind":"post","title":"¿Qué tan buenos son los ZAPPIES HÉROE?? - BENIJU","url":"https://www.youtube.com/watch?v=owRzI7TXncQ","thumbnail":"https://i4.ytimg.com/vi/owRzI7TXncQ/hqdefault.jpg","published_at":"2026-12-27T16:00:03+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -637,9 +637,9 @@
 },
 "name": "BENIJU",
 "url": "https://www.youtube.com/channel/UC3fwcYRn_kq5xs4OP1ZiLkw",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "Espero que te haya encantado este video :3 Canal de Balegg: Canal secundario:. Espero que te haya encantado este video :3 TV Royale Original: Canal secundario:. Espero que te haya encantado este video :3 Canal secundario:. Espero que te haya encantado este video :3 Video chispitas evo original: Canal secundario:",
 "mode": "auto",
@@ -651,7 +651,7 @@
 "platform": "youtube",
 "external_id": "UCYa_KPNyOR0pVr6wWslcQ_g",
 "avatar": "https://yt3.googleusercontent.com/oM7mA9jr8LsUKqprh7ffXKqWMQt078bTCqa9-uAeoiozt4L1v__pGTIo75w2_mzfRxu7aMmOkg=s900-c-k-c0x00ffffff-no-rj",
-"last_success_at": "2026-12-28T00:23:07+00:00",
+"last_success_at": "2026-12-28T01:25:25+00:00",
 "added_at": "2026-12-27T22:15:14+00:00",
 "items": [
 {"id":247,"external_id":"JujK5BGC40o","kind":"post","title":"¡PASS ROYALE GRATIS YA! 🎁 | Llega una NUEVA CARTA? 🤔 - noticias clash royale season 91","url":"https://www.youtube.com/watch?v=JujK5BGC40o","thumbnail":"https://i3.ytimg.com/vi/JujK5BGC40o/hqdefault.jpg","published_at":"2026-12-27T15:00:24+00:00","detected_at":"2026-12-27T22:15:14+00:00","history":true},
@@ -677,9 +677,9 @@
 },
 "name": "CLASH CON MAWI",
 "url": "https://www.youtube.com/channel/UCYa_KPNyOR0pVr6wWslcQ_g",
-"error": null,
+"error": "El servidor del feed respondió 503",
 "review_days": 1,
-"last_check_at": "2026-12-28T00:23:07+00:00",
+"last_check_at": "2026-12-28T06:09:54+00:00",
 "feed_verified": false,
 "sample": "PASS ROYALE GRATIS +- NUEVA CARTA. - Enteráte de todas las noticias de la temporada 90 de clash royale (season 90). Bienvenidos a información royale en Clash con Mawi. --------------------------------- 🎁 COSITAS GRATIS 🎁 🎁 EMOTE REINA EVO: 🎁 EMOTE CABALLERO:. ¡NUEVA EVOLUCION y NUEVOS HÉROES. 🫪 - Enteráte de todas las noticias de la temporada 90 de clash royale (season 90). --------------------------------- 🎁 COSITAS GRATIS 🎁 🎁 EMOTE REINA EVO: 🎁 EMOTE CABALLERO. ¡FELIZ CLASHVIDAD. 🎁🎄 - Enteráte de todas las noticias de la temporada 90 de clash royale (season 90). --------------------------------- 🎁 COSITAS GRATIS 🎁 🎁 EMOTE REINA EVO: 🎁 2 COFRES GRATIS:. ¡PASS ROYALE GRATIS. 🎁 - Enteráte de todas las noticias de la temporada 90 de clash royale (season 90). --------------------------------- 🎁 COSITAS GRATIS 🎁 🎁 BANNER REY BÁRBARO: 🎁 2 COFRES GRATIS: http. ELECTROCUTADORES HÉROES +- CHISPITAS EVO. 🫪 - Enteráte de todas las noticias de la temporada 91 de clash royale (season 91). --------------------------------- 🎁 COSITAS GRATIS 🎁 🎁 BANNER REY BÁRBARO: 🎁 2 CO. NUEVA EVOLUCIÓN. CHISPITAS EVO. --------------------------------- CANAL ME GRAPHICS: --------------------------------- 🎁 COSI",
 "mode": "auto",
@@ -687,6 +687,6 @@
 "detail_at": "2026-12-27T23:45:14+00:00"
 }
 ],
-"generated_at": "2026-12-28T00:23:07+00:00",
+"generated_at": "2026-12-28T06:09:54+00:00",
 "changed_at": "2026-12-27T22:15:14+00:00"
 }
