@@ -9,6 +9,8 @@ Los últimos videos de los canales de `fuentes.txt`, leídos de sus feeds públi
 - **Tu cuenta:** en Configuración, crea la cuenta con tu correo y entra con ella en cada dispositivo. Se comparten los completados, guardados, leídos, categorías y preferencias. Solo se admite una cuenta. Los datos están en Supabase y solo los puede leer su dueño; la clave que se ve en `web/js/cloud.js` es pública por diseño.
 - **Recibir avisos:** Configuración → Avisos con RADAR cerrado → Activar, en cada dispositivo donde los quieras. Salen en cuanto YouTube comunica el video, y respetan tu horario silencioso.
 
+- **Elegir de quién te avisa:** la campana de cada canal, en Mis fuentes. Silenciado, el canal sigue en RADAR, pero no avisa ni aparece en Notificaciones, y tampoco provoca recordatorios de Rumble y X. «Silenciar todos» sirve para luego activar solo algunos. Se comparte entre tus dispositivos.
+
 Secretos opcionales:
 
 | Nombre | Para qué |

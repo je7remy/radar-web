@@ -9,7 +9,7 @@ import * as push from './push.js';
 import { install, settings } from './settings.js';
 import { source, sources } from './sources.js';
 import * as cloud from './cloud.js';
-import { checkNews } from './static-settings.js';
+import { checkNews, tellNotices } from './static-settings.js';
 import { askCompleted, play, publicationAction } from './ui.js';
 
 const root = document.getElementById('root');
@@ -177,6 +177,7 @@ addEventListener('pagehide', () => cloud.flush());
 // Llegó algo de otro dispositivo: se repinta, salvo que haya un video o un diálogo abierto.
 addEventListener('radar:synced', async () => {
   if (!document.getElementById('main') || !state.overview) return;
+  tellNotices().catch(() => {});
   await recount();
   if (refresh && !document.getElementById('dialog').open) refresh();
 });

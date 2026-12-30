@@ -144,6 +144,7 @@ dialog.wide { width: min(760px, calc(100vw - 32px)); } .deliveries { margin-top:
 /* Fuentes y configuración */
 .avatar { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--raise); overflow: hidden; flex: none; font-weight: 600; color: var(--muted); } .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+.notify-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 6px; color: var(--muted); font-size: 14px; } .notify-bar .link { min-height: 40px; } .bell { color: var(--accent); } .bell.off { color: var(--muted); }
 .sources li { display: flex; align-items: center; gap: 6px; padding-right: 10px; background: var(--panel); border-radius: var(--r); } .sources .paused .avatar, .sources .paused strong { opacity: .55; }
 .src-main { flex: 1; min-width: 0; display: flex; gap: 14px; padding: 14px; align-items: center; border-radius: var(--r); } .src-main:hover strong { color: var(--accent); } .src-main > span:last-child { min-width: 0; } .src-main strong { display: block; font-weight: 600; overflow-wrap: anywhere; } .src-main small { display: block; font-size: 14px; color: var(--muted); }
 .state { display: flex; gap: 6px; font-size: 13px; color: var(--muted); } .state.bad, .bad { color: var(--bad); } .state .icon { width: 16px; height: 16px; margin-top: 1px; }

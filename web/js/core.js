@@ -47,7 +47,7 @@ export const PLATFORMS = { youtube: 'YouTube', rumble: 'Rumble', x: 'X' };
 const PATHS = {
   home: 'M4 5h7v7H4zM15 5h5v4h-5zM15 13h5v6h-5zM4 16h7v3H4z',
   week: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
-  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',
+  mute: 'M9 5.7A6 6 0 0 1 18 11v4M6 9.5V16l-1.5 2H17M10 21h4M4 4l16 16', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',
   sources: 'M5 19a1 1 0 1 0 0-.01M4 12a8 8 0 0 1 8 8M4 5a15 15 0 0 1 15 15',
   latest: 'M4 7h16v12H4zM7 4h10M10 10.5v5l4-2.5z',
   save: 'M7 4h10v16l-5-4-5 4z',

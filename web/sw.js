@@ -1,5 +1,5 @@
 // Service worker: recibe los avisos con la app cerrada y guarda la interfaz para abrir sin conexión.
-const CACHE = 'radar-18';
+const CACHE = 'radar-19';
 const SHELL = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/ui.js', 'js/player.js', 'js/cloud.js', 'js/live.js', 'js/account.js', 'js/home.js', 'js/latest.js', 'js/lists.js',
   'js/sources.js', 'js/settings.js', 'js/push.js', 'js/static.js', 'js/static-settings.js', 'js/add.js', 'js/categories.js',
   'js/organizer.js', 'js/topics.js', 'js/links.js', 'fonts/geist.woff2', 'fonts/barlow-condensed-600.woff2', 'icons/icon.svg'];
@@ -49,10 +49,13 @@ const checkNews = () => (checking = checking.then(async () => {
   if (!mark || Notification.permission !== 'granted') return;
   if (isQuiet(mark.quiet)) return; // no se pierde nada: `since` no avanza y se avisa al terminar
   const data = await (await fetch(asset('data.json'), { cache: 'no-store' })).json();
-  const fresh = data.sources.flatMap((s) => s.items.filter((i) => !i.history && i.detected_at > mark.since && !mark.done.includes(`${s.platform}:${i.external_id}`))
+  const news = data.sources.flatMap((s) => s.items.filter((i) => !i.history && i.detected_at > mark.since && !mark.done.includes(`${s.platform}:${i.external_id}`))
     .map((i) => ({ s, i, key: `${s.platform}:${i.external_id}`, review: i.kind === 'reminder' || i.reminder })));
+  const muted = new Set(mark.quiet?.muted), silent = ({ s, i, review }) => muted.has(`${s.platform}:${s.external_id}`) || (review && data.sources.some((y) => muted.has(`${y.platform}:${y.external_id}`)
+    && y.items.some((v) => `revisar:${v.external_id}` === i.external_id))); // como isMuted en live.js
   await writeMark({ ...mark, since: data.generated_at > mark.since ? data.generated_at : mark.since, done: mark.done.slice(-200) });
   const base = { badge: asset('icons/badge-96.png') }, NAMES = { youtube: 'YouTube', rumble: 'Rumble', x: 'X' };
+  const fresh = news.filter((f) => !silent(f));
   if (fresh.length >= 4) {
     const posts = fresh.filter((f) => !f.review).length;
     await self.registration.showNotification(posts ? `${posts} publicaciones nuevas` : `${fresh.length} canales por revisar`, {

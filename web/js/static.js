@@ -1,14 +1,14 @@
 // Modo GitHub Pages: responde lo mismo que la API usando data.json y el almacenamiento de este navegador.
 import { ApiError, dayKey, state } from './core.js';
 import * as cloud from './cloud.js';
-import { merge } from './live.js';
+import { isMuted, merge } from './live.js';
 import { EMPTY } from './topics.js';
 
 export const REPO = document.documentElement.dataset.repo || '';
 const KEY = 'radar-estado';
 let data = null, loadedAt = 0;
 
-let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [], display: {}, quiet: {}, topics: {} };
+let mine = { pubs: {}, first: null, last: null, previous: null, tz: null, pending: [], display: {}, quiet: {}, topics: {}, muted: {} };
 try { mine = { ...mine, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* almacenamiento bloqueado */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* solo dura esta visita */ } };
 
@@ -45,7 +45,7 @@ function pub(s, i) {
   return {
     id: i.id, title: i.title, url: i.url, thumbnail: i.thumbnail, published_at: i.published_at, detected_at: i.detected_at, text: i.text || null, media: i.media || null,
     is_new: isNew, read: own.read ?? !isNew, saved: !!own.saved, dismissed: !!own.dismissed, seen: own.seen ?? done, completed: done,
-    kind: i.kind || (i.reminder ? 'reminder' : 'post'),
+    kind: i.kind || (i.reminder ? 'reminder' : 'post'), muted: isMuted(data, mine.muted, s, i),
     source: { id: s.id, name: s.name, platform: s.platform, avatar: s.avatar },
   };
 }
@@ -54,11 +54,11 @@ const isPost = (p) => p.kind !== 'reminder'; // un recordatorio no es una public
 const everything = () => data.sources.flatMap((s) => s.items.map((i) => pub(s, i))).sort(byDate);
 const sourceJson = (s) => ({
   id: s.id, key: `${s.platform}:${s.external_id}`, handle: s.handle || null, added_at: s.added_at || null, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, feed_url: null, feed_host: null, next_check_at: (s.error && s.retry_at) || null,
-  mode: s.mode || 'auto', review_days: s.review_days ?? 1, follows: s.follows || [], paused: false, push: true,
+  mode: s.mode || 'auto', review_days: s.review_days ?? 1, follows: s.follows || [], paused: false, push: !mine.muted[`${s.platform}:${s.external_id}`],
   last_check_at: s.last_check_at, last_success_at: s.last_success_at, error: s.error, failures: s.error ? 1 : 0,
   publications: s.items.filter((i) => (i.kind || 'post') !== 'reminder' && !i.reminder).length,
 });
-const inbox = (p) => p.is_new && !p.dismissed;
+const inbox = (p) => p.is_new && !p.dismissed && !p.muted; // Notificaciones: solo lo que avisa
 const plain = (t) => t.toLowerCase();
 
 function find(id) {
@@ -74,6 +74,7 @@ function patch(s, i, body) {
 // --- Lo que comparten los dispositivos con la misma cuenta ---
 const SETTINGS = {
   prefs: [() => ({ tz: mine.tz, display: mine.display, quiet: mine.quiet }), (v) => { mine.display = v.display || {}; mine.quiet = v.quiet || {}; if (v.tz) mine.tz = state.tz = v.tz; }],
+  muted: [() => mine.muted, (v) => { mine.muted = v || {}; }], // canales de los que no se avisa
   topics: [() => mine.topics, (v) => { mine.topics = v; }],
   first: [() => mine.first, (v) => { if (v < mine.first) mine.first = v; }], // desde cuándo cuenta algo como nuevo: la fecha más antigua
 };
@@ -92,6 +93,7 @@ cloud.connect({
       if (theirs) restore({ radar: 1, pubs: {}, topics: theirs });
       up['set:topics'] = mine.topics;
     }
+    if (!remote.has('set:muted') && filled(mine.muted)) up['set:muted'] = mine.muted;
     if (!remote.has('set:prefs')) up['set:prefs'] = SETTINGS.prefs[0]();
     if (!remote.has('set:first') || mine.first < remote.get('set:first')) up['set:first'] = mine.first;
     return up;
@@ -108,6 +110,7 @@ cloud.connect({
   },
 });
 
+export const mutedKeys = () => Object.keys(mine.muted);
 const display = () => ({ start: '', per_channel: 10, group_inbox: false, ...mine.display });
 export const preferences = () => ({ push_mode: 'all', timezone: state.tz, quiet_start: null, quiet_end: null, ...mine.quiet, display: display() });
 
@@ -176,7 +179,7 @@ function topicData() {
     const posts = s.items.map((i) => pub(s, i)).filter(isPost).sort(byDate);
     return { id: s.id, key: `${s.platform}:${s.external_id}`, platform: s.platform, name: s.name, url: s.url, avatar: s.avatar, handle: s.handle || null,
       listed: s.category || null, description: s.about || '', sample: s.sample || '', topics: s.topics || [], titles: posts.slice(0, 30).map((p) => p.title),
-      recent: posts.filter((p) => new Date(p.published_at).toISOString() >= week).length, unread: posts.filter((p) => inbox(p) && !p.read).length, last_at: posts[0]?.published_at || null };
+      recent: posts.filter((p) => new Date(p.published_at).toISOString() >= week).length, unread: posts.filter((p) => p.is_new && !p.dismissed && !p.read).length, last_at: posts[0]?.published_at || null };
   }) };
 }
 /** Resultado de la última petición que atendió la tarea de GitHub. */
@@ -241,6 +244,15 @@ export async function staticApi(path, { method = 'GET', body } = {}) {
     save();
     shared('prefs');
     return preferences();
+  }
+  if (head === 'sources' && method === 'PATCH' && typeof body.push === 'boolean') {
+    const s = data.sources.find((x) => x.id === Number(id));
+    if (!s) throw new ApiError('Esa fuente ya no existe', 404);
+    mine.muted = { ...mine.muted, [`${s.platform}:${s.external_id}`]: true };
+    if (body.push) delete mine.muted[`${s.platform}:${s.external_id}`];
+    save();
+    shared('muted');
+    return sourceJson(s);
   }
   if (route === 'topics') { mine.topics = body; save(); shared('topics'); return body; }
   if (route === 'publications/read-all') {

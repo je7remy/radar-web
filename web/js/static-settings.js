@@ -4,7 +4,7 @@ import { accountPanel, accountEvents, pushPanel, pushEvents } from './account.js
 import * as cloud from './cloud.js';
 import * as push from './push.js';
 import { displayFields, installPanel, quietFields } from './settings.js';
-import { REPO, addPending, backup, preferences, restore } from './static.js';
+import { REPO, addPending, backup, mutedKeys, preferences, restore } from './static.js';
 import { forget } from './organizer.js';
 import { choice, setting } from './ui.js';
 
@@ -35,7 +35,7 @@ const ask = (type, value) => navigator.serviceWorker.ready.then((reg) => new Pro
   reg.active.postMessage({ type, value }, [channel.port2]);
 }));
 
-const quiet = () => { const p = preferences(); return { start: p.quiet_start, end: p.quiet_end, tz: p.timezone }; };
+const quiet = () => { const p = preferences(); return { start: p.quiet_start, end: p.quiet_end, tz: p.timezone, muted: mutedKeys() }; };
 
 async function turnOn() {
   if (await Notification.requestPermission() !== 'granted') throw new Error('El navegador tiene bloqueadas las notificaciones de esta página. Permítelas en los permisos del sitio.');
@@ -48,7 +48,9 @@ async function turnOff() {
   await ask('avisos-off');
   await (await navigator.serviceWorker.ready).periodicSync?.unregister('radar').catch(() => {});
 }
-export const checkNews = async () => { if (supported && Notification.permission === 'granted') await ask('avisos-ver'); };
+/** El service worker guarda su copia del horario y de los canales silenciados. */
+export const tellNotices = async () => { if (supported && Notification.permission === 'granted') await ask('avisos-silencio', quiet()); };
+export const checkNews = async () => { await tellNotices(); if (supported && Notification.permission === 'granted') await ask('avisos-ver'); };
 
 /** Estado de Rumble y X en una línea. Con recordatorios no hay lecturas de las que informar. */
 function connection(rows, platform) {

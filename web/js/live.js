@@ -2,6 +2,14 @@
 const NAMES = { rumble: 'Rumble', x: 'X' };
 const isReminder = (i) => i.kind === 'reminder' || Boolean(i.reminder);
 
+/** ¿No hay que avisar de esto? `muted` es { "youtube:ID": true }. Silenciar un canal calla también los recordatorios que provoca. */
+export function isMuted(data, muted, s, i) {
+  if (muted?.[`${s.platform}:${s.external_id}`]) return true;
+  if (!isReminder(i) || !i.external_id.startsWith('revisar:')) return false;
+  const cause = i.external_id.slice(8);
+  return data.sources.some((y) => y.platform === 'youtube' && muted?.[`youtube:${y.external_id}`] && y.items.some((v) => v.external_id === cause));
+}
+
 /** Añade a `data` los videos que la lista publicada todavía no trae, y los recordatorios de Rumble y X que provocan. */
 export function merge(data, posts) {
   const channels = new Map(data.sources.filter((s) => s.platform === 'youtube').map((s) => [s.external_id, s])), fresh = [];

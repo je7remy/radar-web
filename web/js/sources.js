@@ -3,7 +3,7 @@ import {
   PLATFORMS, api, confirmDialog, html, icon, inFuture, isStatic, link, plural, toast, when,
 } from './core.js';
 import { byName, catTag, forget, pickCategory, topics, why } from './organizer.js';
-import { changeReview, removeChannel } from './static-settings.js';
+import { changeReview, removeChannel, tellNotices } from './static-settings.js';
 import { lastRequest, pendingChanges } from './static.js';
 import { members } from './topics.js';
 import {
@@ -16,6 +16,22 @@ const status = (s) => (s.paused ? html`<span class="state">En pausa</span>`
   : s.error ? html`<span class="state bad">${icon('warn')}${s.error}</span>`
     : s.mode === 'reminder' ? html`<span class="state">${s.review_days ? `Te lo recuerda ${reminds(s)}` : 'Sin recordatorios'}</span>`
       : html`<span class="state">${checked(s)}${s.next_check_at && `, próxima ${inFuture(s.next_check_at)}`}</span>`);
+
+/** Activa o silencia los avisos de unos canales. El canal sigue en RADAR igual que antes. */
+async function setNotify(chosen, on, rows) {
+  if (!isStatic) { // con servidor, elegir canales es una preferencia: al silenciar el primero se activa, con los demás encendidos
+    const { preferences } = await api('preferences');
+    if (preferences.push_mode === 'all') {
+      if (on) return;
+      for (const s of rows.filter((x) => !x.push)) await api(`sources/${s.id}`, { method: 'PATCH', body: { push: true } });
+      await api('preferences', { method: 'PATCH', body: { push_mode: 'selected' } });
+    }
+  }
+  for (const s of chosen) await api(`sources/${s.id}`, { method: 'PATCH', body: { push: on } });
+  if (isStatic) tellNotices().catch(() => {});
+  dispatchEvent(new Event('radar:changed'));
+}
+const told = (s, on) => (on ? `Te avisaremos de ${s.name}` : `Sin avisos de ${s.name}. Sus publicaciones siguen aquí`);
 
 /** Qué pasó con la última petición hecha en GitHub, durante un día. */
 function requestReport(last) {
@@ -31,19 +47,22 @@ export async function sources(root) {
   root.innerHTML = html`<header class="page-head"><h1>Mis fuentes</h1></header><div id="news"></div>
     <div class="filters">${pills('Plataforma', platformPills(), '')}<label class="field"><span class="sr">Categoría</span><select id="cat"><option value="">Todas las categorías</option></select></label><label class="field grow"><span class="sr">Buscar</span><input type="search" placeholder="Buscar en mis fuentes"></label></div>
     <div id="sources">${loading}</div>`;
-  let rows = [], platform = '', data = null;
+  let rows = [], shown = [], platform = '', data = null, all = false;
+  const notifies = (s) => s.push || all;
   const paint = () => {
     const q = $('input', root).value.trim().toLowerCase();
     const cat = $('#cat', root).value, inside = cat && data && new Set(members(cat, data.sources, data.org).map((s) => s.id));
     const found = rows.filter((s) => (!platform || s.platform === platform) && (!inside || inside.has(s.id)) && s.name.toLowerCase().includes(q));
+    shown = found;
+    const loud = found.filter(notifies).length;
     const waiting = isStatic ? pendingChanges() : [], tag = (s) => { const at = data?.org.result.get(s.key)?.main; return at && catTag(data.org.cats.get(at)); };
     $('#news', root).innerHTML = isStatic ? requestReport(lastRequest()) : '';
     $('#sources', root).innerHTML = html`${waiting.length > 0 && html`<p class="note">${icon('refresh')}<span class="break">En camino: ${waiting.join(', ')}. Aparecerá aquí uno o dos minutos después de confirmar en GitHub.</span></p>`}${
-      found.length ? html`<ul class="sources">${found.map((s) => {
+      found.length ? html`<div class="notify-bar"><span role="status">${loud === found.length ? 'Te avisa de todos' : loud ? `Te avisa de ${loud} de ${found.length}` : 'No te avisa de ninguno'}</span><button class="link" data-all="${loud ? 0 : 1}">${loud ? 'Silenciar todos' : 'Avisar de todos'}</button></div><ul class="sources">${found.map((s) => {
         const verb = s.paused ? 'Reactivar' : 'Pausar';
         return html`<li class="${s.paused && 'paused'}">
           <a class="src-main" href="#/fuentes/${s.id}">${avatar(s)}<span><strong>${s.name}</strong><small>${dot(s.platform)}${PLATFORMS[s.platform]}${s.publications > 0 && `, ${plural(s.publications, 'publicación', 'publicaciones')}`}</small>${status(s)}</span></a>${tag(s)}
-          ${modeBadge(s)}${!isStatic && html`<button class="act" data-src="${s.id}" title="${verb}" aria-label="${verb} ${s.name}">${icon(s.paused ? 'play' : 'pause')}</button>`}</li>`;
+          ${modeBadge(s)}<button class="act bell ${!notifies(s) && 'off'}" data-notify="${s.id}" aria-pressed="${notifies(s)}" title="${notifies(s) ? 'Silenciar' : 'Avisarme'}" aria-label="Avisos de ${s.name} en ${PLATFORMS[s.platform]}">${icon(notifies(s) ? 'bell' : 'mute')}</button>${!isStatic && html`<button class="act" data-src="${s.id}" title="${verb}" aria-label="${verb} ${s.name}">${icon(s.paused ? 'play' : 'pause')}</button>`}</li>`;
       })}</ul>` : html`<div class="empty">${icon('sources')}<p>${rows.length ? 'Ninguna fuente coincide.' : 'Todavía no sigues ningún canal.'}</p>${!rows.length && html`<button class="btn primary" data-act="add">${icon('plus')}Agregar fuentes</button>`}</div>`}`;
   };
   const fill = () => {
@@ -51,12 +70,23 @@ export async function sources(root) {
     if (data) el.innerHTML = html`<option value="">Todas las categorías</option>${byName(data.org.cats).filter((c) => members(c.id, data.sources, data.org).length).map((c) => html`<option value="${c.id}" ${c.id === at && 'selected'}>${c.name}</option>`)}`;
   };
   const load = async () => {
-    try { [rows, data] = await Promise.all([api('sources'), topics().catch(() => null)]); fill(); paint(); } catch (e) { $('#sources', root).innerHTML = failed(e); }
+    try { let prefs; [rows, data, prefs] = await Promise.all([api('sources'), topics().catch(() => null), isStatic ? null : api('preferences')]); all = prefs?.preferences.push_mode === 'all'; fill(); paint(); } catch (e) { $('#sources', root).innerHTML = failed(e); }
   };
   $('#cat', root).onchange = paint;
   onPills(root, (v) => { platform = v; paint(); });
   $('input', root).oninput = paint;
   $('#sources', root).addEventListener('click', async (e) => {
+    const bell = e.target.closest('[data-notify]'), every = e.target.closest('[data-all]');
+    if (bell || every) {
+      const one = bell && rows.find((x) => x.id === Number(bell.dataset.notify)), on = bell ? !notifies(one) : every.dataset.all === '1';
+      try {
+        await setNotify(one ? [one] : shown, on, rows);
+        toast(one ? told(one, on) : on ? 'Te avisaremos de todos los de esta lista' : 'Lista silenciada. Activa la campana de los que quieras');
+        await load();
+        if (one) $(`[data-notify="${one.id}"]`, root)?.focus();
+      } catch (err) { toast(err.message); }
+      return;
+    }
     const b = e.target.closest('[data-src]');
     if (!b) return;
     const s = rows.find((x) => x.id === Number(b.dataset.src));
@@ -84,10 +114,12 @@ const history = (root, s) => list($('#list', root), () => ({ view: 'all', source
 async function staticSource(root, s, data) {
   root.innerHTML = html`${head(s)}<div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
     <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)} ${s.mode !== 'reminder' && `${checked(s)}.`}</p>${categoryPanel(s, data)}
+      ${setting('Avisarme de este canal', 'Si lo apagas, sigue en RADAR, pero sin avisos ni en Notificaciones.', toggle('push', s.push))}
       ${s.mode === 'reminder' && setting('Recordarme que lo revise', 'El cambio se confirma en GitHub.', reviewChoice(s))}
       <button class="btn danger" id="remove">${icon('trash')}Quitar canal</button></section></div>`;
   $('#category', root).onclick = () => pickCategory(s, () => source(root, s.id)).catch((e) => toast(e.message));
   $('#remove', root).onclick = () => removeChannel(s);
+  $('[name=push]', root).onchange = (e) => setNotify([s], e.target.checked).then(() => toast(told(s, e.target.checked)), (err) => { e.target.checked = !e.target.checked; toast(err.message); });
   if (s.mode === 'reminder') $('[name=review]', root).onchange = (e) => changeReview(s, e.target.value);
   await history(root, s);
 }
@@ -103,7 +135,7 @@ export async function source(root, id) {
       <button class="btn" id="pause">${icon(s.paused ? 'play' : 'pause')}${s.paused ? 'Reactivar' : 'Pausar'}</button></div>`)}
     <div class="split"><section><h2>Publicaciones</h2><div class="list" id="list"></div></section>
     <section class="panel"><h2>Seguimiento</h2><p class="muted">${MODES[s.mode][1](s)}</p>${categoryPanel(s, data)}
-      ${setting('Avisarme de este canal', selective ? '' : html`Ahora se avisa de todas las fuentes. Se cambia en <a href="#/configuracion">Configuración</a>.`, toggle('push', s.push || !selective, !selective))}
+      ${setting('Avisarme de este canal', 'Si lo apagas, sigue en RADAR, pero sin avisos.', toggle('push', s.push || !selective))}
       ${readable ? setting('Frecuencia', 'Puede espaciarse para respetar los límites de la plataforma.', choice('interval', [['', `Normal (${span(s.default_interval)})`], ...MINUTES.filter((m) => m >= s.min_interval).map((m) => [m, `Cada ${span(m)}`])], s.interval || ''))
     : setting('Recordarme que lo revise', s.follows.length ? '' : 'A partir de las 6 de la tarde.', reviewChoice(s))}
       ${s.platform !== 'youtube' && html`<form id="feed" class="feed-form"><label class="field block"><span>Feed RSS o MRSS del canal</span><input name="feed" type="url" maxlength="1000" placeholder="https://…" value="${s.feed_url && (s.feed_url.includes('?') || !s.feed_url.startsWith('https://openrss.org/rumble.com/')) ? s.feed_url : ''}"></label>
@@ -115,7 +147,7 @@ export async function source(root, id) {
   };
   const again = () => source(root, id).catch((e) => toast(e.message));
   const on = (name, fn) => { const el = $(`[name=${name}]`, root); if (el) el.onchange = (e) => fn(e.target); };
-  on('push', (el) => patch({ push: el.checked }, el.checked ? 'Avisos activados' : 'Avisos desactivados'));
+  on('push', (el) => setNotify([s], el.checked, rows).then(() => toast(told(s, el.checked)), (e) => { el.checked = !el.checked; toast(e.message); }));
   on('interval', (el) => patch({ interval: Number(el.value) || null }, 'Frecuencia guardada'));
   on('review', async (el) => { if (await patch({ review_days: Number(el.value) }, 'Recordatorio guardado')) again(); });
   $('#category', root).onclick = () => pickCategory(s, again).catch((e) => toast(e.message));
